@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrafficTide preview</title>
+<meta name="claude:search" content="TrafficTide clickable website preview: auto-surf traffic exchange with Social Spotlight, member dashboard and admin panel, sample data">
+<meta name="color-scheme" content="light">
+<style>
+/* TrafficTide: ocean gradient, coral accent, foam surfaces. No build step needed. */
+:root {
+    --deep: #0f2a4a;
+    --ocean: #1e6fb8;
+    --coral: #ff7a59;
+    --coral-dark: #e85f3d;
+    --foam: #e6f4ff;
+    --ink: #10243a;
+    --muted: #5b6f86;
+    --line: #d6e4f2;
+    --ok: #1f9d6b;
+    --bad: #d64545;
+    --card: #ffffff;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(15, 42, 74, .10);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: #f4f9ff;
+    line-height: 1.55;
+}
+a { color: var(--ocean); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 1em; }
+small, .muted { color: var(--muted); }
+code { background: var(--foam); padding: 2px 6px; border-radius: 6px; font-size: .9em; word-break: break-all; }
+
+.container { width: min(1120px, 100% - 32px); margin-inline: auto; }
+
+/* Header */
+.topbar {
+    background: linear-gradient(120deg, var(--deep), var(--ocean));
+    color: #fff;
+}
+.topbar .container { display: flex; align-items: center; gap: 20px; min-height: 64px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 1.25rem; letter-spacing: .2px; }
+.brand:hover { text-decoration: none; }
+.brand .wave { width: 32px; height: 32px; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; align-items: center; }
+.nav a, .nav button.linklike {
+    color: #e6f4ff; padding: 8px 12px; border-radius: 10px; font-size: .95rem; background: none; border: 0; cursor: pointer; font: inherit;
+}
+.nav a:hover, .nav button.linklike:hover { background: rgba(255,255,255,.12); text-decoration: none; }
+.nav a.active { background: rgba(255,255,255,.18); color: #fff; }
+.nav .credits-pill { background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #fff; }
+
+/* Buttons */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer;
+    font: inherit; font-weight: 700; text-decoration: none !important;
+    background: var(--coral); color: #fff; transition: background .15s, transform .05s;
+}
+.btn:hover { background: var(--coral-dark); }
+.btn:active { transform: translateY(1px); }
+.btn.secondary { background: var(--foam); color: var(--deep); }
+.btn.secondary:hover { background: #d3e9fb; }
+.btn.ghost { background: transparent; color: var(--ocean); border: 1px solid var(--line); }
+.btn.danger { background: var(--bad); }
+.btn.small { padding: 6px 12px; font-size: .88rem; }
+.btn.big { padding: 14px 28px; font-size: 1.1rem; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(160deg, var(--deep) 0%, var(--ocean) 70%, #3fa0e8 100%);
+    color: #fff; padding: 72px 0 120px; position: relative; overflow: hidden;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); max-width: 720px; }
+.hero p.lead { font-size: 1.2rem; max-width: 620px; color: #d7ebff; }
+.hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.hero .waves { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 90px; }
+.counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-top: -60px; position: relative; }
+.counter { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+.counter b { display: block; font-size: 1.7rem; color: var(--deep); }
+.counter span { color: var(--muted); font-size: .92rem; }
+
+/* Layout pieces */
+main { padding: 32px 0 56px; }
+.section { padding: 40px 0; }
+.grid { display: grid; gap: 18px; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid.four { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+.card h2, .card h3 { margin-top: 0; }
+.card.highlight { border: 2px solid var(--coral); }
+.feature .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--foam); display: grid; place-items: center; font-size: 1.4rem; margin-bottom: 12px; }
+.stat b { display: block; font-size: 1.6rem; color: var(--deep); }
+.stat span { color: var(--muted); font-size: .9rem; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.page-head h1 { margin: 0; }
+.stack > * + * { margin-top: 18px; }
+
+/* Forms */
+.form { display: grid; gap: 14px; }
+.form.inline { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+label { font-weight: 600; font-size: .92rem; display: block; margin-bottom: 4px; }
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], input[type=search], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #9fd0ff; border-color: var(--ocean); }
+.form.inline input, .form.inline select { width: auto; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.auth-card { max-width: 440px; margin: 20px auto; }
+.error { color: var(--bad); font-size: .88rem; margin-top: 4px; }
+
+/* Alerts */
+.alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; }
+.alert.ok { background: #e3f7ee; color: #145c40; }
+.alert.bad { background: #fde8e8; color: #8a2121; }
+.alert.info { background: var(--foam); color: var(--deep); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .4px; }
+td.num, th.num { text-align: right; }
+.pos { color: var(--ok); font-weight: 600; }
+.neg { color: var(--bad); font-weight: 600; }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--foam); color: var(--deep); }
+.badge.active, .badge.paid { background: #e3f7ee; color: #145c40; }
+.badge.pending { background: #fff4d6; color: #7a5600; }
+.badge.paused { background: #eef1f5; color: #4b5563; }
+.badge.rejected, .badge.failed, .badge.banned { background: #fde8e8; color: #8a2121; }
+.badge.premium { background: linear-gradient(90deg, var(--coral), #ffb35c); color: #fff; }
+.badge.flagged { background: #ffe9dc; color: #9a3412; }
+
+/* Progress */
+.progress { height: 10px; background: var(--foam); border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--ocean), var(--coral)); }
+
+/* Pricing */
+.price { font-size: 2rem; font-weight: 800; color: var(--deep); }
+.price small { font-size: .95rem; font-weight: 500; }
+.plan ul { padding-left: 18px; margin: 0 0 16px; }
+.pay-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Pagination */
+.pagination { display: flex; gap: 6px; list-style: none; padding: 0; margin: 18px 0 0; flex-wrap: wrap; }
+.pagination a, .pagination span { padding: 6px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
+.pagination .current { background: var(--ocean); color: #fff; border-color: var(--ocean); }
+
+/* Footer */
+footer { background: var(--deep); color: #b8d4ef; padding: 30px 0; font-size: .92rem; }
+footer .container { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { color: #e6f4ff; margin-right: 14px; }
+
+/* Details (site settings) */
+details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; color: var(--ocean); }
+
+/* FAQ */
+.faq h3 { margin-top: 1.4em; }
+
+@media (max-width: 640px) {
+    h1 { font-size: 1.6rem; }
+    .hero { padding: 48px 0 100px; }
+    .nav { margin-left: 0; }
+}
+
+/* Tabs and platform icons (Social Spotlight) */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { background: #fff; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; font-weight: 600; color: var(--deep); }
+.tab:hover { text-decoration: none; background: var(--foam); }
+.pf { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #fff; font-size: .8rem; font-weight: 800; vertical-align: middle; }
+.pf-instagram { background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af); }
+.pf-facebook { background: #1877f2; font-family: Georgia, serif; font-size: 1rem; }
+.pf-x { background: #000; }
+.pf-youtube { background: #ff0000; font-size: .7rem; }
+.pf-web { background: var(--foam); }
+.pf.big { width: 64px; height: 64px; border-radius: 18px; font-size: 1.6rem; }
+.social-stage { max-width: 560px; margin: 0 auto; text-align: center; }
+.social-stage .timer-big { font-size: 3rem; font-weight: 800; color: var(--deep); line-height: 1; }
+.social-stage .hint { font-size: .9rem; color: var(--muted); }
+
+.view-surf{ position: fixed; inset: 0; overflow: hidden; z-index: 40; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #0f2a4a; color: #fff; }
+.view-surf .surfbar{
+    height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 16px;
+    background: linear-gradient(120deg, #0f2a4a, #1e6fb8); box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    position: relative; z-index: 2;
+}
+.view-surf .surfbar a{ color: #e6f4ff; text-decoration: none; }
+.view-surf .surfbar .brand{ font-weight: 800; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.view-surf .surfbar .brand svg{ width: 28px; height: 28px; }
+.view-surf .timer{
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 800; font-size: 1.15rem; flex: none;
+    background: conic-gradient(#ff7a59 var(--p, 0%), rgba(255,255,255,.15) 0);
+}
+.view-surf .timer span{ width: 38px; height: 38px; border-radius: 50%; background: #123559; display: grid; place-items: center; }
+.view-surf .info{ min-width: 0; flex: 1; }
+.view-surf .info .title{ font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view-surf .info .status{ font-size: .85rem; color: #b8d4ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view-surf .stats{ display: flex; gap: 16px; font-size: .9rem; white-space: nowrap; }
+.view-surf .stats b{ color: #fff; }
+.view-surf .controls{ display: flex; gap: 8px; }
+.view-surf .controls button, .view-surf .controls a, .view-surf .check-options button{
+    background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; font-size: .9rem;
+}
+.view-surf .controls button:hover, .view-surf .controls a:hover{ background: rgba(255,255,255,.24); }
+.view-surf .controls .primary{ background: #ff7a59; font-weight: 700; }
+.view-surf .frame-wrap{ position: absolute; top: 64px; left: 0; right: 0; bottom: 0; background: #fff; }
+.view-surf .frame-wrap iframe{ width: 100%; height: 100%; border: 0; display: block; }
+.view-surf .overlay{
+    position: absolute; inset: 64px 0 0 0; display: none; place-items: center; z-index: 3;
+    background: rgba(15, 42, 74, .92); text-align: center; padding: 20px;
+}
+.view-surf .overlay.show{ display: grid; }
+.view-surf .overlay .box{ background: #fff; color: #10243a; border-radius: 16px; padding: 28px; max-width: 460px; width: 100%; }
+.view-surf .overlay h2{ margin-top: 0; }
+.view-surf .check-options{ display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.view-surf .check-options button{ background: #e6f4ff; color: #0f2a4a; width: 72px; height: 72px; padding: 0; display: grid; place-items: center; }
+.view-surf .check-options button:hover{ background: #cfe6fb; }
+.view-surf .check-options svg, .view-surf .check-target svg{ width: 36px; height: 36px; }
+.view-surf .check-target{ display: inline-grid; place-items: center; background: #ff7a59; color: #fff; border-radius: 14px; width: 64px; height: 64px; }
+.view-surf .toast{ position: fixed; right: 16px; top: 76px; background: #145c40; color: #fff; padding: 8px 14px; border-radius: 10px; z-index: 5; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.view-surf .toast.show{ opacity: 1; }
+.view-surf .toast.bad{ background: #8a2121; }
+.view-surf select.report{ background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 8px; font: inherit; font-size: .9rem; max-width: 120px; }
+.view-surf select.report option{ color: #10243a; }
+@media (max-width: 760px) {.view-surf .stats{ display: none; }
+.view-surf .surfbar .brand span{ display: none; }}
+/* Preview-only bits */
+.pv-bar { position: relative; z-index: 60; background: #10243a; color: #e6f4ff; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.pv-bar .in { max-width: 1100px; margin: 0 auto; padding: 7px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pv-bar b { color: #ff7a59; }
+.pv-bar .grow { flex: 1; min-width: 180px; }
+.pv-bar a { color: #e6f4ff; background: rgba(255,255,255,.12); padding: 4px 10px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
+.pv-bar a:hover, .pv-bar a.on { background: #ff7a59; color: #fff; }
+body.pv-surfing .pv-bar { display: none; }
+.view-surf { top: 0; }
+#pv-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #10243a; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 100; max-width: min(92vw, 520px); text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; font: 14px/1.45 system-ui, sans-serif; }
+#pv-toast.show { opacity: 1; }
+.fake-frame { width: 100%; height: 100%; overflow: auto; background: #fff; color: #1d2b3a; font-family: Georgia, "Times New Roman", serif; }
+.fake-frame .fs-hero { padding: 64px 24px 48px; text-align: center; color: #fff; }
+.fake-frame .fs-hero h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 3rem); }
+.fake-frame .fs-hero p { margin: 0 auto; max-width: 560px; opacity: .92; font-size: 1.1rem; }
+.fake-frame .fs-btn { display: inline-block; margin-top: 22px; background: #fff; color: #222; padding: 12px 22px; border-radius: 999px; font-family: system-ui, sans-serif; font-weight: 700; }
+.fake-frame .fs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; max-width: 900px; margin: 34px auto; padding: 0 20px; }
+.fake-frame .fs-card { border: 1px solid #e3e8ee; border-radius: 14px; padding: 18px; }
+.fake-frame .fs-card .ph { height: 110px; border-radius: 10px; margin-bottom: 12px; opacity: .85; }
+.fake-frame .fs-note { text-align: center; font: 13px system-ui, sans-serif; color: #6b7a8a; padding: 0 20px 40px; }
+#pv-popup { position: fixed; inset: 0; z-index: 90; background: rgba(9, 22, 38, .55); display: none; place-items: center; padding: 16px; }
+#pv-popup.show { display: grid; }
+#pv-popup .win { width: min(380px, 100%); background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.4); font-family: system-ui, sans-serif; color: #10243a; }
+#pv-popup .chrome { background: #eef1f5; padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #55606c; }
+#pv-popup .chrome .url { flex: 1; background: #fff; border-radius: 999px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pv-popup .chrome button { border: 0; background: #ff5f57; color: #fff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+#pv-popup .prof { padding: 22px; text-align: center; }
+#pv-popup .avatar { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; color: #fff; font-size: 2rem; font-weight: 800; }
+#pv-popup .counts { display: flex; justify-content: center; gap: 18px; margin: 12px 0; font-size: 13px; color: #55606c; }
+#pv-popup .counts b { display: block; color: #10243a; font-size: 1.05rem; }
+#pv-popup .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+#pv-popup .tiles div { aspect-ratio: 1; border-radius: 4px; }
+#pv-popup .foot { font-size: 12px; color: #6b7a8a; padding: 0 18px 16px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="pv-bar"><div class="in">
+  <span class="grow"><b>Preview</b> with sample data. Nothing you do here is saved, and payments are off.</span>
+  <a href="#home" data-pv="g">Visitor</a><a href="#dashboard" data-pv="m">Member</a><a href="#surf" data-pv="s">Surf</a><a href="#social" data-pv="so">Social</a><a href="#admin" data-pv="a">Admin</a>
+</div></div>
+<section class="view" data-route="home" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<section class="hero">
+<div class="container">
+<h1>Ride the wave of free website traffic.</h1>
+<p class="lead">TrafficTide is an auto-surf traffic exchange. Leave the surf page open, earn credits while member sites roll past, and spend them on visitors to your own website.</p>
+<div class="actions">
+<a class="btn big" href="#register">Join free: get 50 credits</a>
+<a class="btn big secondary" href="#faq">How it works</a>
+</div>
+</div>
+<svg aria-hidden="true" class="waves" preserveaspectratio="none" viewbox="0 0 1440 90"><path d="M0 40c120 30 240 30 360 0s240-30 360 0 240 30 360 0 240-30 360 0v50H0z" fill="#f4f9ff"></path></svg>
+</section>
+<main>
+<div class="container">
+<div class="counters">
+<div class="counter"><b>31</b><span>members (+1 today)</span></div>
+<div class="counter"><b>15</b><span>sites being promoted</span></div>
+<div class="counter"><b>6,155</b><span>visits delivered today</span></div>
+<div class="counter"><b>20s</b><span>per site for free members</span></div>
+</div>
+<section class="section">
+<h2>How it works</h2>
+<div class="grid three">
+<div class="card feature"><div class="icon">🌊</div><h3>1. Add your website</h3><p>Sign up, add your site and give it credits. Each credit buys one visit.</p></div>
+<div class="card feature"><div class="icon">⏱️</div><h3>2. Let the surf page run</h3><p>Member sites load one after another. Every site you finish earns you credits automatically.</p></div>
+<div class="card feature"><div class="icon">📈</div><h3>3. Get visitors</h3><p>Your site is shown to other surfers. Set daily and hourly limits so visits arrive steadily.</p></div>
+</div>
+</section>
+<section class="section">
+<div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+<div style="display:flex;gap:8px">
+<span class="pf pf-instagram" title="Instagram">IG</span> <span class="pf pf-facebook" title="Facebook">f</span> <span class="pf pf-x" title="X (Twitter)">𝕏</span> <span class="pf pf-youtube" title="YouTube">▶</span> </div>
+<div style="flex:1 1 320px">
+<h2 style="margin:0 0 6px">New: Social Spotlight</h2>
+<p style="margin:0">Promote your Instagram, Facebook, X and YouTube profiles to real people. Members visit your profile, and anyone who likes what they see can follow you. Nobody is paid to follow, so your account stays within each platform's rules.</p>
+</div>
+</div>
+</section>
+<section class="section">
+<h2>More ways to earn credits</h2>
+<div class="grid three">
+<div class="card feature"><div class="icon">🔗</div><h3>Promotion link</h3><p>Share your personal link anywhere. Each unique visitor (once per day) earns you credits.</p></div>
+<div class="card feature"><div class="icon">🤝</div><h3>Referrals</h3><p>Earn 10–20% of everything your referrals earn by surfing, for life.</p></div>
+<div class="card feature"><div class="icon">🎯</div><h3>Daily goals</h3><p>Surf
+            100, 250 or 500            sites in a day for bonus credits.</p></div>
+</div>
+</section>
+<section class="section">
+<h2>Free or Premium</h2>
+<div class="grid two">
+<div class="card plan">
+<h3>Free </h3>
+<ul>
+<li>20-second timer per site</li>
+<li>0.5 credits per site viewed</li>
+<li>3 website slots + 4 social profile slots</li>
+<li>10% referral commission</li>
+<li>Up to 1,500 paid views a day</li>
+</ul>
+</div>
+<div class="card plan highlight">
+<h3>Premium <span class="badge premium">Best value</span></h3>
+<ul>
+<li>10-second timer per site</li>
+<li>0.8 credits per site viewed</li>
+<li>15 website slots + 12 social profile slots</li>
+<li>20% referral commission</li>
+<li>Up to 3,000 paid views a day</li>
+</ul>
+<a class="btn" href="#login">See Premium plans</a>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="faq" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>How TrafficTide works</h1>
+<h3>What is an auto-surf traffic exchange?</h3>
+<p>Members show each other's websites. You open the surf page and sites load one after another on their own. Each site you finish earns credits, and each credit buys one visit to your own website.</p>
+<h3>How many credits do I earn?</h3>
+<p>Free members earn 0.5 credits per site with a 20-second timer. Premium members earn 0.8 credits with a 10-second timer. You also earn from your promotion link, your referrals and daily goals.</p>
+<h3>Why does the timer stop?</h3>
+<p>The timer only runs while the surf tab is open and visible. Minimized or hidden tabs do not earn credits. This keeps the visits you receive real.</p>
+<h3>What is the "matching icon" check?</h3>
+<p>Every so often we ask you to click an icon that matches the one shown. It proves a person is at the screen. Missing many checks flags your account for review.</p>
+<h3>Can I use bots, scripts, VPNs or several accounts?</h3>
+<p>No. One account per person, one account surfing per IP address, no proxies, VPNs, auto-clickers or scripts. Accounts that break these rules lose their credits and are suspended.</p>
+<h3>How do I get visitors to my site?</h3>
+<p>Add it under <b>My sites</b>, wait for approval, then assign credits to it. Each visit uses one credit. You can set daily and hourly limits so visits are spread out, and pause or take credits back at any time.</p>
+<h3>What websites are allowed?</h3>
+<p>Family-friendly sites that load inside a frame, with no pop-ups, redirects, frame-breaking, malware, scams or adult content. See the <a href="#terms">terms</a>.</p>
+<h3>What is Social Spotlight?</h3>
+<p>Add your Instagram, Facebook, X (Twitter) or YouTube profile or channel under <b>My sites</b>. Other members open it in a small window for 20 seconds (15 for Premium) and earn credits for the visit. Each visit costs you one credit, just like a website visit.</p>
+<h3>Will I get followers, likes or subscribers?</h3>
+<p>Maybe, but only from people who genuinely like your profile. We never pay anyone to follow, like or subscribe, and we never check whether they did. Instagram, Facebook, X and YouTube all forbid paying for followers, likes or subscribers, and they punish the account that receives them. Visits-only keeps your account within their rules.</p>
+<h3>Which social links are allowed?</h3>
+<p>Profile, page and channel links only, such as <code>instagram.com/yourname</code>, <code>facebook.com/yourpage</code>, <code>x.com/yourname</code> or <code>youtube.com/@yourchannel</code>. Single posts, reels, videos and shorts are not accepted; a paid visit to a video would be a paid view, which YouTube forbids. Titles asking for "follow for follow", "like4like" or "sub4sub" are refused.</p>
+<h3>What is the promotion (PTP) link?</h3>
+<p>Your personal link sends each visitor to a member site. You earn 0.5 credits (0.8 for Premium) per unique visitor, counted once per IP address every 24 hours. Do not spam it or use traffic bots.</p>
+<h3>Is this traffic good for ad networks like AdSense?</h3>
+<p>No. Traffic-exchange visits are surfers, not buyers, and many ad networks forbid them. Promote landing pages, sign-up pages, blogs and offers instead of pages that show pay-per-click ads.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="top" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Top surfers</h1></div>
+<div class="grid two">
+<div class="card">
+<h2>Today</h2>
+<table>
+<thead><tr><th>#</th><th>Member</th><th class="num">Sites viewed</th></tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>lena_yoga <span class="badge premium">Premium</span></td>
+<td class="num">420</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sunrise_bakery </td>
+<td class="num">419</td>
+</tr>
+<tr>
+<td>3</td>
+<td>music_ray </td>
+<td class="num">402</td>
+</tr>
+<tr>
+<td>4</td>
+<td>gardenguru </td>
+<td class="num">394</td>
+</tr>
+<tr>
+<td>5</td>
+<td>photo_rina <span class="badge premium">Premium</span></td>
+<td class="num">382</td>
+</tr>
+<tr>
+<td>6</td>
+<td>nadia.travels </td>
+<td class="num">379</td>
+</tr>
+<tr>
+<td>7</td>
+<td>fixit_frank </td>
+<td class="num">352</td>
+</tr>
+<tr>
+<td>8</td>
+<td>learnenglish </td>
+<td class="num">307</td>
+</tr>
+<tr>
+<td>9</td>
+<td>sportzone <span class="badge premium">Premium</span></td>
+<td class="num">254</td>
+</tr>
+<tr>
+<td>10</td>
+<td>tutorpro </td>
+<td class="num">253</td>
+</tr>
+<tr>
+<td>11</td>
+<td>dhaka_deals </td>
+<td class="num">239</td>
+</tr>
+<tr>
+<td>12</td>
+<td>bookworm_ali </td>
+<td class="num">237</td>
+</tr>
+<tr>
+<td>13</td>
+<td>travelbug <span class="badge premium">Premium</span></td>
+<td class="num">234</td>
+</tr>
+<tr>
+<td>14</td>
+<td>startup_sara </td>
+<td class="num">216</td>
+</tr>
+<tr>
+<td>15</td>
+<td>gamerzone </td>
+<td class="num">213</td>
+</tr>
+<tr>
+<td>16</td>
+<td>urban_eats <span class="badge premium">Premium</span></td>
+<td class="num">193</td>
+</tr>
+<tr>
+<td>17</td>
+<td>wanderlust_zoe </td>
+<td class="num">190</td>
+</tr>
+<tr>
+<td>18</td>
+<td>fitwithomar </td>
+<td class="num">181</td>
+</tr>
+<tr>
+<td>19</td>
+<td>rifat </td>
+<td class="num">137</td>
+</tr>
+<tr>
+<td>20</td>
+<td>greenleaf </td>
+<td class="num">131</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Last 7 days</h2>
+<table>
+<thead><tr><th>#</th><th>Member</th><th class="num">Sites viewed</th></tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>sunrise_bakery </td>
+<td class="num">1,764</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sportzone <span class="badge premium">Premium</span></td>
+<td class="num">1,693</td>
+</tr>
+<tr>
+<td>3</td>
+<td>nadia.travels </td>
+<td class="num">1,612</td>
+</tr>
+<tr>
+<td>4</td>
+<td>urban_eats <span class="badge premium">Premium</span></td>
+<td class="num">1,580</td>
+</tr>
+<tr>
+<td>5</td>
+<td>dev_karim <span class="badge premium">Premium</span></td>
+<td class="num">1,562</td>
+</tr>
+<tr>
+<td>6</td>
+<td>gardenguru </td>
+<td class="num">1,550</td>
+</tr>
+<tr>
+<td>7</td>
+<td>startup_sara </td>
+<td class="num">1,401</td>
+</tr>
+<tr>
+<td>8</td>
+<td>wanderlust_zoe </td>
+<td class="num">1,158</td>
+</tr>
+<tr>
+<td>9</td>
+<td>mindful_mo </td>
+<td class="num">1,145</td>
+</tr>
+<tr>
+<td>10</td>
+<td>tutorpro </td>
+<td class="num">1,131</td>
+</tr>
+<tr>
+<td>11</td>
+<td>fitwithomar </td>
+<td class="num">1,076</td>
+</tr>
+<tr>
+<td>12</td>
+<td>greenleaf </td>
+<td class="num">1,034</td>
+</tr>
+<tr>
+<td>13</td>
+<td>petpals </td>
+<td class="num">969</td>
+</tr>
+<tr>
+<td>14</td>
+<td>dhaka_deals </td>
+<td class="num">937</td>
+</tr>
+<tr>
+<td>15</td>
+<td>rafi_bd <span class="badge premium">Premium</span></td>
+<td class="num">934</td>
+</tr>
+<tr>
+<td>16</td>
+<td>bookworm_ali </td>
+<td class="num">920</td>
+</tr>
+<tr>
+<td>17</td>
+<td>maria_art </td>
+<td class="num">919</td>
+</tr>
+<tr>
+<td>18</td>
+<td>homechef_tania </td>
+<td class="num">903</td>
+</tr>
+<tr>
+<td>19</td>
+<td>travelbug <span class="badge premium">Premium</span></td>
+<td class="num">892</td>
+</tr>
+<tr>
+<td>20</td>
+<td>learnenglish </td>
+<td class="num">887</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="login" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card auth-card">
+<h1>Welcome back</h1>
+<form class="form" data-action="/login" method="POST">
+ <div><label for="email">Email</label><input autocomplete="email" autofocus="" id="email" name="email" required="" type="email" value=""/></div>
+<div><label for="password">Password</label><input autocomplete="current-password" id="password" name="password" required="" type="password"/></div>
+<label class="check"><input name="remember" type="checkbox" value="1"/> Keep me signed in</label>
+<button class="btn" type="submit">Sign in</button>
+<p class="muted"><a href="#forgot">Forgot your password?</a> · <a href="#register">Create an account</a></p>
+</form>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="register" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card auth-card">
+<h1>Create your free account</h1>
+<p class="muted">Get 50 free credits once you confirm your email.</p>
+<form class="form" data-action="/register" method="POST">
+ <div><label for="username">Username</label><input autocomplete="username" id="username" maxlength="20" minlength="3" name="username" pattern="[A-Za-z0-9_\-]+" required="" type="text" value=""/></div>
+<div><label for="email">Email</label><input autocomplete="email" id="email" name="email" required="" type="email" value=""/></div>
+<div><label for="password">Password</label><input autocomplete="new-password" id="password" minlength="8" name="password" required="" type="password"/></div>
+<div><label for="password_confirmation">Repeat password</label><input autocomplete="new-password" id="password_confirmation" name="password_confirmation" required="" type="password"/></div>
+<label class="check"><input name="terms" required="" type="checkbox" value="1"/> I accept the <a href="#terms" target="_blank">terms of service</a></label>
+<button class="btn" type="submit">Join free</button>
+<p class="muted">Already a member? <a href="#login">Sign in</a></p>
+</form>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="terms" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>Terms of service</h1>
+<p class="muted">Please review and adapt these terms with a legal adviser before launch.</p>
+<h3>1. Accounts</h3>
+<p>You must be at least 18 years old. One account per person. Registering with temporary email addresses, or using proxies, VPNs, TOR or any tool that hides your real IP address, is not allowed.</p>
+<h3>2. Surfing</h3>
+<p>Credits are earned only by viewing sites in person. Bots, scripts, auto-clickers, browser automation and running several accounts are forbidden. One account may surf per IP address at a time. We may remove credits earned in breach of these rules.</p>
+<h3>3. Promoted websites</h3>
+<p>Sites must be legal and family-friendly. Not allowed: adult content, malware, phishing, scams, get-rich-quick or pyramid schemes, hate, violence, pop-ups, pop-unders, redirects, frame-breaking code, sites that play sound automatically, and pages whose only purpose is showing pay-per-click ads. We may reject, pause or remove any site.</p>
+<h3>4. Social Spotlight</h3>
+<p>You may promote only social profiles, pages and channels that you own. Credits are paid for visits only. You must not offer, ask for or trade follows, likes, subscribes, comments or shares, in your title, your profile or anywhere else, and you must not use the service to break the rules of Instagram, Facebook, X or YouTube. Members visit at their own choice and may follow or not as they wish.</p>
+<h3>5. Promotion (PTP) links</h3>
+<p>Do not spam your link in chats, forums, email or comment sections, and do not send it bot or incentivised traffic. Each IP address pays once per 24 hours.</p>
+<h3>6. Credits and payments</h3>
+<p>Credits have no cash value and cannot be withdrawn as money. Purchases of credits and Premium are delivered instantly and are non-refundable once used, except where the law requires otherwise.</p>
+<h3>7. Suspension</h3>
+<p>We may suspend accounts that break these terms, with or without notice. Suspended accounts lose their credits and purchases.</p>
+<h3>8. No guarantee</h3>
+<p>The service is provided "as is". We do not promise any sales, sign-ups or results from the visits you receive.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="privacy" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>Privacy policy</h1>
+<p class="muted">Please review and adapt this policy with a legal adviser before launch.</p>
+<h3>What we collect</h3>
+<p>Your username, email address, password (stored encrypted), the IP addresses you use, the sites you add and your surf and credit history.</p>
+<h3>Why</h3>
+<p>To run your account, deliver visits, prevent cheating (IP checks and activity patterns) and process payments.</p>
+<h3>Payments</h3>
+<p>Card payments are processed by Stripe and crypto payments by NOWPayments. We never see or store your card details.</p>
+<h3>Sharing</h3>
+<p>We do not sell your data. We share it only with payment providers to complete purchases, or when the law requires it.</p>
+<h3>Your choices</h3>
+<p>You can ask us to delete your account and data at any time by contacting support.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="forgot" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a href="#faq">How it works</a>
+<a href="#top">Top surfers</a>
+<a href="#login">Sign in</a>
+<a class="btn small" href="#register">Join free</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card auth-card">
+<h1>Reset your password</h1>
+<p class="muted">Enter your email and we will send you a reset link.</p>
+<form class="form" data-action="/forgot-password" method="POST">
+ <div><label for="email">Email</label><input autofocus="" id="email" name="email" required="" type="email" value=""/></div>
+<button class="btn" type="submit">Send reset link</button>
+</form>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#faq">How it works</a>
+<a href="#terms">Terms</a>
+<a href="#privacy">Privacy</a>
+<a href="#top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="m-home" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<section class="hero">
+<div class="container">
+<h1>Ride the wave of free website traffic.</h1>
+<p class="lead">TrafficTide is an auto-surf traffic exchange. Leave the surf page open, earn credits while member sites roll past, and spend them on visitors to your own website.</p>
+<div class="actions">
+<a class="btn big" href="#surf">Start surfing</a>
+<a class="btn big secondary" href="#dashboard">Dashboard</a>
+</div>
+</div>
+<svg aria-hidden="true" class="waves" preserveaspectratio="none" viewbox="0 0 1440 90"><path d="M0 40c120 30 240 30 360 0s240-30 360 0 240 30 360 0 240-30 360 0v50H0z" fill="#f4f9ff"></path></svg>
+</section>
+<main>
+<div class="container">
+<div class="counters">
+<div class="counter"><b>31</b><span>members (+1 today)</span></div>
+<div class="counter"><b>15</b><span>sites being promoted</span></div>
+<div class="counter"><b>6,155</b><span>visits delivered today</span></div>
+<div class="counter"><b>20s</b><span>per site for free members</span></div>
+</div>
+<section class="section">
+<h2>How it works</h2>
+<div class="grid three">
+<div class="card feature"><div class="icon">🌊</div><h3>1. Add your website</h3><p>Sign up, add your site and give it credits. Each credit buys one visit.</p></div>
+<div class="card feature"><div class="icon">⏱️</div><h3>2. Let the surf page run</h3><p>Member sites load one after another. Every site you finish earns you credits automatically.</p></div>
+<div class="card feature"><div class="icon">📈</div><h3>3. Get visitors</h3><p>Your site is shown to other surfers. Set daily and hourly limits so visits arrive steadily.</p></div>
+</div>
+</section>
+<section class="section">
+<div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+<div style="display:flex;gap:8px">
+<span class="pf pf-instagram" title="Instagram">IG</span> <span class="pf pf-facebook" title="Facebook">f</span> <span class="pf pf-x" title="X (Twitter)">𝕏</span> <span class="pf pf-youtube" title="YouTube">▶</span> </div>
+<div style="flex:1 1 320px">
+<h2 style="margin:0 0 6px">New: Social Spotlight</h2>
+<p style="margin:0">Promote your Instagram, Facebook, X and YouTube profiles to real people. Members visit your profile, and anyone who likes what they see can follow you. Nobody is paid to follow, so your account stays within each platform's rules.</p>
+</div>
+</div>
+</section>
+<section class="section">
+<h2>More ways to earn credits</h2>
+<div class="grid three">
+<div class="card feature"><div class="icon">🔗</div><h3>Promotion link</h3><p>Share your personal link anywhere. Each unique visitor (once per day) earns you credits.</p></div>
+<div class="card feature"><div class="icon">🤝</div><h3>Referrals</h3><p>Earn 10–20% of everything your referrals earn by surfing, for life.</p></div>
+<div class="card feature"><div class="icon">🎯</div><h3>Daily goals</h3><p>Surf
+            100, 250 or 500            sites in a day for bonus credits.</p></div>
+</div>
+</section>
+<section class="section">
+<h2>Free or Premium</h2>
+<div class="grid two">
+<div class="card plan">
+<h3>Free </h3>
+<ul>
+<li>20-second timer per site</li>
+<li>0.5 credits per site viewed</li>
+<li>3 website slots + 4 social profile slots</li>
+<li>10% referral commission</li>
+<li>Up to 1,500 paid views a day</li>
+</ul>
+</div>
+<div class="card plan highlight">
+<h3>Premium <span class="badge premium">Best value</span></h3>
+<ul>
+<li>10-second timer per site</li>
+<li>0.8 credits per site viewed</li>
+<li>15 website slots + 12 social profile slots</li>
+<li>20% referral commission</li>
+<li>Up to 3,000 paid views a day</li>
+</ul>
+<a class="btn" href="#upgrade">See Premium plans</a>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="m-faq" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>How TrafficTide works</h1>
+<h3>What is an auto-surf traffic exchange?</h3>
+<p>Members show each other's websites. You open the surf page and sites load one after another on their own. Each site you finish earns credits, and each credit buys one visit to your own website.</p>
+<h3>How many credits do I earn?</h3>
+<p>Free members earn 0.5 credits per site with a 20-second timer. Premium members earn 0.8 credits with a 10-second timer. You also earn from your promotion link, your referrals and daily goals.</p>
+<h3>Why does the timer stop?</h3>
+<p>The timer only runs while the surf tab is open and visible. Minimized or hidden tabs do not earn credits. This keeps the visits you receive real.</p>
+<h3>What is the "matching icon" check?</h3>
+<p>Every so often we ask you to click an icon that matches the one shown. It proves a person is at the screen. Missing many checks flags your account for review.</p>
+<h3>Can I use bots, scripts, VPNs or several accounts?</h3>
+<p>No. One account per person, one account surfing per IP address, no proxies, VPNs, auto-clickers or scripts. Accounts that break these rules lose their credits and are suspended.</p>
+<h3>How do I get visitors to my site?</h3>
+<p>Add it under <b>My sites</b>, wait for approval, then assign credits to it. Each visit uses one credit. You can set daily and hourly limits so visits are spread out, and pause or take credits back at any time.</p>
+<h3>What websites are allowed?</h3>
+<p>Family-friendly sites that load inside a frame, with no pop-ups, redirects, frame-breaking, malware, scams or adult content. See the <a href="#m-terms">terms</a>.</p>
+<h3>What is Social Spotlight?</h3>
+<p>Add your Instagram, Facebook, X (Twitter) or YouTube profile or channel under <b>My sites</b>. Other members open it in a small window for 20 seconds (15 for Premium) and earn credits for the visit. Each visit costs you one credit, just like a website visit.</p>
+<h3>Will I get followers, likes or subscribers?</h3>
+<p>Maybe, but only from people who genuinely like your profile. We never pay anyone to follow, like or subscribe, and we never check whether they did. Instagram, Facebook, X and YouTube all forbid paying for followers, likes or subscribers, and they punish the account that receives them. Visits-only keeps your account within their rules.</p>
+<h3>Which social links are allowed?</h3>
+<p>Profile, page and channel links only, such as <code>instagram.com/yourname</code>, <code>facebook.com/yourpage</code>, <code>x.com/yourname</code> or <code>youtube.com/@yourchannel</code>. Single posts, reels, videos and shorts are not accepted; a paid visit to a video would be a paid view, which YouTube forbids. Titles asking for "follow for follow", "like4like" or "sub4sub" are refused.</p>
+<h3>What is the promotion (PTP) link?</h3>
+<p>Your personal link sends each visitor to a member site. You earn 0.5 credits (0.8 for Premium) per unique visitor, counted once per IP address every 24 hours. Do not spam it or use traffic bots.</p>
+<h3>Is this traffic good for ad networks like AdSense?</h3>
+<p>No. Traffic-exchange visits are surfers, not buyers, and many ad networks forbid them. Promote landing pages, sign-up pages, blogs and offers instead of pages that show pay-per-click ads.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="m-terms" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>Terms of service</h1>
+<p class="muted">Please review and adapt these terms with a legal adviser before launch.</p>
+<h3>1. Accounts</h3>
+<p>You must be at least 18 years old. One account per person. Registering with temporary email addresses, or using proxies, VPNs, TOR or any tool that hides your real IP address, is not allowed.</p>
+<h3>2. Surfing</h3>
+<p>Credits are earned only by viewing sites in person. Bots, scripts, auto-clickers, browser automation and running several accounts are forbidden. One account may surf per IP address at a time. We may remove credits earned in breach of these rules.</p>
+<h3>3. Promoted websites</h3>
+<p>Sites must be legal and family-friendly. Not allowed: adult content, malware, phishing, scams, get-rich-quick or pyramid schemes, hate, violence, pop-ups, pop-unders, redirects, frame-breaking code, sites that play sound automatically, and pages whose only purpose is showing pay-per-click ads. We may reject, pause or remove any site.</p>
+<h3>4. Social Spotlight</h3>
+<p>You may promote only social profiles, pages and channels that you own. Credits are paid for visits only. You must not offer, ask for or trade follows, likes, subscribes, comments or shares, in your title, your profile or anywhere else, and you must not use the service to break the rules of Instagram, Facebook, X or YouTube. Members visit at their own choice and may follow or not as they wish.</p>
+<h3>5. Promotion (PTP) links</h3>
+<p>Do not spam your link in chats, forums, email or comment sections, and do not send it bot or incentivised traffic. Each IP address pays once per 24 hours.</p>
+<h3>6. Credits and payments</h3>
+<p>Credits have no cash value and cannot be withdrawn as money. Purchases of credits and Premium are delivered instantly and are non-refundable once used, except where the law requires otherwise.</p>
+<h3>7. Suspension</h3>
+<p>We may suspend accounts that break these terms, with or without notice. Suspended accounts lose their credits and purchases.</p>
+<h3>8. No guarantee</h3>
+<p>The service is provided "as is". We do not promise any sales, sign-ups or results from the visits you receive.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="m-privacy" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="card faq">
+<h1>Privacy policy</h1>
+<p class="muted">Please review and adapt this policy with a legal adviser before launch.</p>
+<h3>What we collect</h3>
+<p>Your username, email address, password (stored encrypted), the IP addresses you use, the sites you add and your surf and credit history.</p>
+<h3>Why</h3>
+<p>To run your account, deliver visits, prevent cheating (IP checks and activity patterns) and process payments.</p>
+<h3>Payments</h3>
+<p>Card payments are processed by Stripe and crypto payments by NOWPayments. We never see or store your card details.</p>
+<h3>Sharing</h3>
+<p>We do not sell your data. We share it only with payment providers to complete purchases, or when the law requires it.</p>
+<h3>Your choices</h3>
+<p>You can ask us to delete your account and data at any time by contacting support.</p>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="dashboard" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="active" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head">
+<h1>Hi rifat</h1>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="btn big" href="#surf">Surf websites</a>
+<a class="btn big secondary" href="#social">⭐ Social Spotlight</a>
+</div>
+</div>
+<div class="grid four">
+<div class="card stat"><b>1,284.50</b><span>credits to spend</span></div>
+<div class="card stat"><b>137</b><span>sites viewed today (limit 1,500)</span></div>
+<div class="card stat">
+<b>Free</b>
+<span>
+<a href="#upgrade">Upgrade to Premium</a>
+</span>
+</div>
+<div class="card stat"><b>9</b><span><a href="#referrals">referrals</a></span></div>
+</div>
+<div class="grid two" style="margin-top:18px">
+<div class="card">
+<h2>Today's surf goals</h2>
+<div style="margin-bottom:14px">
+<div style="display:flex;justify-content:space-between"><span>100 sites → <b>+10 credits</b></span><span class="muted">100/100  ✅ </span></div>
+<div class="progress"><span style="width: 100%"></span></div>
+</div>
+<div style="margin-bottom:14px">
+<div style="display:flex;justify-content:space-between"><span>250 sites → <b>+30 credits</b></span><span class="muted">137/250 </span></div>
+<div class="progress"><span style="width: 55%"></span></div>
+</div>
+<div style="margin-bottom:14px">
+<div style="display:flex;justify-content:space-between"><span>500 sites → <b>+75 credits</b></span><span class="muted">137/500 </span></div>
+<div class="progress"><span style="width: 27%"></span></div>
+</div>
+<p class="muted">Timer: 20 seconds · 0.5 credits per site</p>
+</div>
+<div class="card">
+<h2>Your links</h2>
+<p><b>Promotion (PTP) link</b>: earn 0.5 credits per unique visitor. Paid visits today: 13.</p>
+<p><code>https://traffictide.example/p/fubdqechq2</code></p>
+<p><b>Referral link</b>: earn 10% of what your referrals earn.</p>
+<p><code>https://traffictide.example/r/rifat</code></p>
+</div>
+</div>
+<div class="grid two" style="margin-top:18px">
+<div class="card">
+<div class="page-head"><h2 style="margin:0">My sites</h2><a class="btn small secondary" href="#sites">Manage</a></div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+<span><span class="pf pf-web" title="Website">🌐</span>
+ Rifat Gadget Shop <span class="badge active">active</span></span>
+<span class="muted">640 cr · 91 today</span>
+</div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+<span><span class="pf pf-web" title="Website">🌐</span>
+ Tech tips blog <span class="badge pending">pending</span></span>
+<span class="muted">150 cr · 0 today</span>
+</div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+<span><span class="pf pf-instagram" title="Instagram">IG</span> Street photography from Dhaka <span class="badge active">active</span></span>
+<span class="muted">320 cr · 21 today</span>
+</div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+<span><span class="pf pf-youtube" title="YouTube">▶</span> Rifat Tech: phone reviews in Bangla <span class="badge active">active</span></span>
+<span class="muted">410 cr · 29 today</span>
+</div>
+</div>
+<div class="card">
+<div class="page-head"><h2 style="margin:0">Recent credits</h2><a class="btn small secondary" href="#history">All history</a></div>
+<table>
+<tbody><tr><td>Welcome bonus</td><td class="num pos">+50.00</td></tr>
+<tr><td>Assigned to Rifat Tech: phone reviews in Bangla</td><td class="num neg">-100.00</td></tr>
+<tr><td>Surf view #48176</td><td class="num pos">+0.50</td></tr>
+<tr><td>Commission from fitwithomar</td><td class="num pos">+0.05</td></tr>
+<tr><td>Surf view #48190</td><td class="num pos">+0.50</td></tr>
+<tr><td>Assigned to Rifat Gadget Shop</td><td class="num neg">-200.00</td></tr>
+<tr><td>PTP visit to Sunrise Bakery: fresh bread daily</td><td class="num pos">+0.50</td></tr>
+<tr><td>Commission from nadia.travels</td><td class="num pos">+0.05</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="sites" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="active" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head">
+<h1>My sites &amp; profiles</h1>
+<span class="muted">1,284.50 credits available · 1 credit = 1 visit</span>
+</div>
+<div class="tabs">
+<a class="tab" href="#m-home">🌐 Websites (2/3)</a>
+<a class="tab" href="#m-home">⭐ Social profiles (2/4)</a>
+</div>
+<section class="stack" id="websites" style="margin-top:18px">
+<div class="card">
+<h2>Add a website</h2>
+<form class="form inline" data-action="/sites" method="POST">
+ <input name="kind" type="hidden" value="website"/>
+<div style="flex:2 1 280px"><label for="url">Address</label><input id="url" name="url" placeholder="https://your-site.com/" required="" style="width:100%" type="url" value=""/></div>
+<div style="flex:1 1 200px"><label for="title">Title</label><input id="title" maxlength="80" name="title" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add website</button>
+</form>
+<p class="muted" style="margin-top:10px">Shown in the auto-surf frame. The site must open inside a frame and follow the <a href="#m-terms">rules</a>: no pop-ups, redirects or adult content.</p>
+</div>
+<div class="card">
+<div class="page-head" style="margin-bottom:8px">
+<div style="min-width:0">
+<h3 style="margin:0"><span class="pf pf-web" title="Website">🌐</span>
+ Rifat Gadget Shop <span class="badge active">active</span></h3>
+<a class="muted" data-ext="https://rifat-shop.example.com/" href="#" rel="noopener noreferrer" style="word-break:break-all">https://rifat-shop.example.com/</a>
+</div>
+<div class="grid four" style="min-width:min(100%,420px);gap:10px">
+<div class="stat"><b>640</b><span>credits</span></div>
+<div class="stat"><b>91</b><span>visits today</span></div>
+<div class="stat"><b>8,213</b><span>total visits</span></div>
+</div>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<form class="form inline" data-action="/sites/1/assign" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small" type="submit">Assign</button>
+</form>
+<form class="form inline" data-action="/sites/1/withdraw" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small secondary" type="submit">Take back</button>
+</form>
+<form data-action="/sites/1/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/1" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+ <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
+</form>
+</div>
+<details>
+<summary>Settings</summary>
+<form class="form inline" data-action="/sites/1" method="POST" style="margin-top:10px">
+ <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Rifat Gadget Shop"/></div>
+<div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value="500"/></div>
+<div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
+<button class="btn small" type="submit">Save</button>
+</form>
+</details>
+</div>
+<div class="card">
+<div class="page-head" style="margin-bottom:8px">
+<div style="min-width:0">
+<h3 style="margin:0"><span class="pf pf-web" title="Website">🌐</span>
+ Tech tips blog <span class="badge pending">pending</span></h3>
+<a class="muted" data-ext="https://rifat-blog.example.com/" href="#" rel="noopener noreferrer" style="word-break:break-all">https://rifat-blog.example.com/</a>
+</div>
+<div class="grid four" style="min-width:min(100%,420px);gap:10px">
+<div class="stat"><b>150</b><span>credits</span></div>
+<div class="stat"><b>0</b><span>visits today</span></div>
+<div class="stat"><b>0</b><span>total visits</span></div>
+</div>
+</div>
+<div class="alert info">Waiting for approval. You can already assign credits.</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<form class="form inline" data-action="/sites/2/assign" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small" type="submit">Assign</button>
+</form>
+<form class="form inline" data-action="/sites/2/withdraw" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small secondary" type="submit">Take back</button>
+</form>
+<form data-action="/sites/2" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+ <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
+</form>
+</div>
+<details>
+<summary>Settings</summary>
+<form class="form inline" data-action="/sites/2" method="POST" style="margin-top:10px">
+ <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Tech tips blog"/></div>
+<div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value="500"/></div>
+<div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
+<button class="btn small" type="submit">Save</button>
+</form>
+</details>
+</div>
+</section>
+<section class="stack" id="social" style="margin-top:36px">
+<div class="card">
+<h2>Add a social profile</h2>
+<form class="form inline" data-action="/sites" method="POST">
+ <div style="flex:0 1 170px">
+<label for="kind">Platform</label>
+<select id="kind" name="kind" required="" style="width:100%">
+<option value="instagram">Instagram</option>
+<option value="facebook">Facebook</option>
+<option value="x">X (Twitter)</option>
+<option value="youtube">YouTube</option>
+</select>
+</div>
+<div style="flex:2 1 260px"><label for="social-url">Profile or channel link</label><input id="social-url" name="url" placeholder="https://www.instagram.com/yourname" required="" style="width:100%" type="text" value=""/></div>
+<div style="flex:1 1 200px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="Travel photos from Bali" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add profile</button>
+</form>
+<div class="alert info" style="margin:14px 0 0">
+<b>How Social Spotlight works:</b> members visit your profile for 20 seconds and are paid for the <b>visit</b>.
+            Following, liking and subscribing are up to them and are <b>never rewarded</b>, because Instagram, Facebook, X and YouTube forbid paying for them, and your account would be the one punished.
+            Profile and channel links only: no posts, videos or shorts. Titles like "follow for follow" or "sub4sub" are refused.
+        </div>
+</div>
+
+<div class="card">
+<div class="page-head" style="margin-bottom:8px">
+<div style="min-width:0">
+<h3 style="margin:0"><span class="pf pf-instagram" title="Instagram">IG</span> Street photography from Dhaka <span class="badge active">active</span></h3>
+<a class="muted" data-ext="https://www.instagram.com/rifat.clicks/" href="#" rel="noopener noreferrer" style="word-break:break-all">https://www.instagram.com/rifat.clicks/</a>
+</div>
+<div class="grid four" style="min-width:min(100%,420px);gap:10px">
+<div class="stat"><b>320</b><span>credits</span></div>
+<div class="stat"><b>21</b><span>visits today</span></div>
+<div class="stat"><b>1,940</b><span>total visits</span></div>
+</div>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<form class="form inline" data-action="/sites/3/assign" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small" type="submit">Assign</button>
+</form>
+<form class="form inline" data-action="/sites/3/withdraw" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small secondary" type="submit">Take back</button>
+</form>
+<form data-action="/sites/3/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/3" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+ <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
+</form>
+</div>
+<details>
+<summary>Settings</summary>
+<form class="form inline" data-action="/sites/3" method="POST" style="margin-top:10px">
+ <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Street photography from Dhaka"/></div>
+<div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value=""/></div>
+<div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
+<button class="btn small" type="submit">Save</button>
+</form>
+</details>
+</div>
+<div class="card">
+<div class="page-head" style="margin-bottom:8px">
+<div style="min-width:0">
+<h3 style="margin:0"><span class="pf pf-youtube" title="YouTube">▶</span> Rifat Tech: phone reviews in Bangla <span class="badge active">active</span></h3>
+<a class="muted" data-ext="https://www.youtube.com/@rifattech" href="#" rel="noopener noreferrer" style="word-break:break-all">https://www.youtube.com/@rifattech</a>
+</div>
+<div class="grid four" style="min-width:min(100%,420px);gap:10px">
+<div class="stat"><b>410</b><span>credits</span></div>
+<div class="stat"><b>29</b><span>visits today</span></div>
+<div class="stat"><b>2,675</b><span>total visits</span></div>
+</div>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<form class="form inline" data-action="/sites/4/assign" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small" type="submit">Assign</button>
+</form>
+<form class="form inline" data-action="/sites/4/withdraw" method="POST">
+ <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
+<button class="btn small secondary" type="submit">Take back</button>
+</form>
+<form data-action="/sites/4/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/4" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+ <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
+</form>
+</div>
+<details>
+<summary>Settings</summary>
+<form class="form inline" data-action="/sites/4" method="POST" style="margin-top:10px">
+ <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Rifat Tech: phone reviews in Bangla"/></div>
+<div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value=""/></div>
+<div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
+<button class="btn small" type="submit">Save</button>
+</form>
+</details>
+</div>
+</section>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view view-surf" data-route="surf" hidden></section>
+<section class="view view-social" data-route="social" hidden></section>
+<section class="view" data-route="referrals" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="active" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Referrals</h1></div>
+<div class="grid three">
+<div class="card stat"><b>9</b><span>members you invited</span></div>
+<div class="card stat"><b>0.10</b><span>credits earned from them</span></div>
+<div class="card stat"><b>10%</b><span>your commission on their surfing</span></div>
+</div>
+<div class="card" style="margin-top:18px">
+<h2>Your referral link</h2>
+<p><code>https://traffictide.example/r/rifat</code></p>
+<p class="muted">Share it on your blog, social media or email list. Anyone who joins within 30 days of clicking it becomes your referral.</p>
+</div>
+<div class="card" style="margin-top:18px">
+<h2>Your referrals</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Joined</th><th>Last surfed</th></tr></thead>
+<tbody>
+<tr><td>nadia.travels </td><td>Dec 11, 2026</td><td>1 day ago</td></tr>
+<tr><td>dhaka_deals </td><td>Nov 25, 2026</td><td>3 days ago</td></tr>
+<tr><td>fitwithomar </td><td>Nov 22, 2026</td><td>1 day ago</td></tr>
+<tr><td>codewithsam </td><td>Nov 12, 2026</td><td>1 day ago</td></tr>
+<tr><td>techbyte <span class="badge premium">Premium</span></td><td>Nov 4, 2026</td><td>8 hours ago</td></tr>
+<tr><td>sunrise_bakery </td><td>Oct 31, 2026</td><td>2 days ago</td></tr>
+<tr><td>maria_art </td><td>Oct 15, 2026</td><td>2 days ago</td></tr>
+<tr><td>lena_yoga <span class="badge premium">Premium</span></td><td>Oct 14, 2026</td><td>3 days ago</td></tr>
+<tr><td>rafi_bd <span class="badge premium">Premium</span></td><td>Sep 18, 2026</td><td>11 hours ago</td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="history" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Credit history</h1></div>
+<div class="card">
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Type</th><th>Description</th><th class="num">Credits</th></tr></thead>
+<tbody>
+<tr>
+<td>Dec 15, 08:43</td>
+<td><span class="badge">signup</span></td>
+<td>Welcome bonus</td>
+<td class="num pos">+50.00</td>
+</tr>
+<tr>
+<td>Dec 15, 08:06</td>
+<td><span class="badge">assign</span></td>
+<td>Assigned to Rifat Tech: phone reviews in Bangla</td>
+<td class="num neg">-100.00</td>
+</tr>
+<tr>
+<td>Dec 15, 07:29</td>
+<td><span class="badge">surf</span></td>
+<td>Surf view #48176</td>
+<td class="num pos">+0.50</td>
+</tr>
+<tr>
+<td>Dec 15, 06:52</td>
+<td><span class="badge">referral</span></td>
+<td>Commission from fitwithomar</td>
+<td class="num pos">+0.05</td>
+</tr>
+<tr>
+<td>Dec 15, 06:15</td>
+<td><span class="badge">surf</span></td>
+<td>Surf view #48190</td>
+<td class="num pos">+0.50</td>
+</tr>
+<tr>
+<td>Dec 15, 05:38</td>
+<td><span class="badge">assign</span></td>
+<td>Assigned to Rifat Gadget Shop</td>
+<td class="num neg">-200.00</td>
+</tr>
+<tr>
+<td>Dec 15, 05:01</td>
+<td><span class="badge">ptp</span></td>
+<td>PTP visit to Sunrise Bakery: fresh bread daily</td>
+<td class="num pos">+0.50</td>
+</tr>
+<tr>
+<td>Dec 15, 04:24</td>
+<td><span class="badge">referral</span></td>
+<td>Commission from nadia.travels</td>
+<td class="num pos">+0.05</td>
+</tr>
+<tr>
+<td>Dec 15, 03:47</td>
+<td><span class="badge">goal</span></td>
+<td>Daily goal: 100 views</td>
+<td class="num pos">+10.00</td>
+</tr>
+<tr>
+<td>Dec 15, 03:10</td>
+<td><span class="badge">surf</span></td>
+<td>Surf view #48211</td>
+<td class="num pos">+0.50</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="account" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="active" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Account</h1></div>
+<div class="grid two">
+<div class="card">
+<h2>Details</h2>
+<p><b>Username:</b> rifat<br/><b>Email:</b> rifat@example.com<br/><b>Member since:</b> Nov 5, 2026<br/><b>Level:</b> Free</p>
+</div>
+<div class="card">
+<h2>Change password</h2>
+<form class="form" data-action="/account/password" method="POST">
+ <input name="_method" type="hidden" value="PUT"/> <div><label>Current password</label><input autocomplete="current-password" name="current_password" required="" type="password"/></div>
+<div><label>New password</label><input autocomplete="new-password" minlength="8" name="password" required="" type="password"/></div>
+<div><label>Repeat new password</label><input autocomplete="new-password" name="password_confirmation" required="" type="password"/></div>
+<button class="btn" type="submit">Save password</button>
+</form>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="upgrade" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="active" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Upgrade &amp; buy credits</h1></div>
+<div class="alert info">Online payments are coming soon. Until then you can earn everything for free by surfing.</div>
+<h2>Free vs Premium</h2>
+<div class="card table-wrap">
+<table>
+<thead><tr><th></th><th>Free</th><th>Premium</th></tr></thead>
+<tbody>
+<tr><td>Timer per site</td><td>20 s</td><td>10 s</td></tr>
+<tr><td>Credits per site</td><td>0.5</td><td>0.8</td></tr>
+<tr><td>Credits per PTP visitor</td><td>0.5</td><td>0.8</td></tr>
+<tr><td>Referral commission</td><td>10%</td><td>20%</td></tr>
+<tr><td>Website slots</td><td>3</td><td>15</td></tr>
+<tr><td>Social profile slots</td><td>4</td><td>12</td></tr>
+<tr><td>Social Spotlight timer</td><td>20 s</td><td>15 s</td></tr>
+<tr><td>Paid views per day</td><td>1,500</td><td>3,000</td></tr>
+</tbody>
+</table>
+</div>
+<h2 style="margin-top:28px">Premium plans</h2>
+<div class="grid four">
+<div class="card plan">
+<h3>1 day</h3>
+<div class="price">$0.99</div>
+<p class="muted">+ 250 bonus credits</p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>7 days</h3>
+<div class="price">$3.99</div>
+<p class="muted">+ 1,000 bonus credits</p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>30 days</h3>
+<div class="price">$9.99</div>
+<p class="muted">+ 5,000 bonus credits</p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>180 days</h3>
+<div class="price">$49.00</div>
+<p class="muted">+ 20,000 bonus credits</p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>365 days</h3>
+<div class="price">$89.00</div>
+<p class="muted">+ 50,000 bonus credits</p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+</div>
+<h2 style="margin-top:28px">Credit packs</h2>
+<div class="grid four">
+<div class="card plan">
+<h3>Starter</h3>
+<div class="price">$1.00</div>
+<p class="muted">1,000 credits </p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>Boost</h3>
+<div class="price">$4.50</div>
+<p class="muted">5,000 credits <br/><b>+ 250 bonus</b></p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>Wave</h3>
+<div class="price">$8.00</div>
+<p class="muted">10,000 credits <br/><b>+ 1,000 bonus</b></p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>Swell</h3>
+<div class="price">$35.00</div>
+<p class="muted">50,000 credits <br/><b>+ 5,000 bonus</b></p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+<div class="card plan">
+<h3>Tsunami</h3>
+<div class="price">$60.00</div>
+<p class="muted">100,000 credits <br/><b>+ 10,000 bonus</b></p>
+<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="m-top" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="active" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head"><h1>Top surfers</h1></div>
+<div class="grid two">
+<div class="card">
+<h2>Today</h2>
+<table>
+<thead><tr><th>#</th><th>Member</th><th class="num">Sites viewed</th></tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>lena_yoga <span class="badge premium">Premium</span></td>
+<td class="num">420</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sunrise_bakery </td>
+<td class="num">419</td>
+</tr>
+<tr>
+<td>3</td>
+<td>music_ray </td>
+<td class="num">402</td>
+</tr>
+<tr>
+<td>4</td>
+<td>gardenguru </td>
+<td class="num">394</td>
+</tr>
+<tr>
+<td>5</td>
+<td>photo_rina <span class="badge premium">Premium</span></td>
+<td class="num">382</td>
+</tr>
+<tr>
+<td>6</td>
+<td>nadia.travels </td>
+<td class="num">379</td>
+</tr>
+<tr>
+<td>7</td>
+<td>fixit_frank </td>
+<td class="num">352</td>
+</tr>
+<tr>
+<td>8</td>
+<td>learnenglish </td>
+<td class="num">307</td>
+</tr>
+<tr>
+<td>9</td>
+<td>sportzone <span class="badge premium">Premium</span></td>
+<td class="num">254</td>
+</tr>
+<tr>
+<td>10</td>
+<td>tutorpro </td>
+<td class="num">253</td>
+</tr>
+<tr>
+<td>11</td>
+<td>dhaka_deals </td>
+<td class="num">239</td>
+</tr>
+<tr>
+<td>12</td>
+<td>bookworm_ali </td>
+<td class="num">237</td>
+</tr>
+<tr>
+<td>13</td>
+<td>travelbug <span class="badge premium">Premium</span></td>
+<td class="num">234</td>
+</tr>
+<tr>
+<td>14</td>
+<td>startup_sara </td>
+<td class="num">216</td>
+</tr>
+<tr>
+<td>15</td>
+<td>gamerzone </td>
+<td class="num">213</td>
+</tr>
+<tr>
+<td>16</td>
+<td>urban_eats <span class="badge premium">Premium</span></td>
+<td class="num">193</td>
+</tr>
+<tr>
+<td>17</td>
+<td>wanderlust_zoe </td>
+<td class="num">190</td>
+</tr>
+<tr>
+<td>18</td>
+<td>fitwithomar </td>
+<td class="num">181</td>
+</tr>
+<tr>
+<td>19</td>
+<td>rifat </td>
+<td class="num">137</td>
+</tr>
+<tr>
+<td>20</td>
+<td>greenleaf </td>
+<td class="num">131</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Last 7 days</h2>
+<table>
+<thead><tr><th>#</th><th>Member</th><th class="num">Sites viewed</th></tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>sunrise_bakery </td>
+<td class="num">1,764</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sportzone <span class="badge premium">Premium</span></td>
+<td class="num">1,693</td>
+</tr>
+<tr>
+<td>3</td>
+<td>nadia.travels </td>
+<td class="num">1,612</td>
+</tr>
+<tr>
+<td>4</td>
+<td>urban_eats <span class="badge premium">Premium</span></td>
+<td class="num">1,580</td>
+</tr>
+<tr>
+<td>5</td>
+<td>dev_karim <span class="badge premium">Premium</span></td>
+<td class="num">1,562</td>
+</tr>
+<tr>
+<td>6</td>
+<td>gardenguru </td>
+<td class="num">1,550</td>
+</tr>
+<tr>
+<td>7</td>
+<td>startup_sara </td>
+<td class="num">1,401</td>
+</tr>
+<tr>
+<td>8</td>
+<td>wanderlust_zoe </td>
+<td class="num">1,158</td>
+</tr>
+<tr>
+<td>9</td>
+<td>mindful_mo </td>
+<td class="num">1,145</td>
+</tr>
+<tr>
+<td>10</td>
+<td>tutorpro </td>
+<td class="num">1,131</td>
+</tr>
+<tr>
+<td>11</td>
+<td>fitwithomar </td>
+<td class="num">1,076</td>
+</tr>
+<tr>
+<td>12</td>
+<td>greenleaf </td>
+<td class="num">1,034</td>
+</tr>
+<tr>
+<td>13</td>
+<td>petpals </td>
+<td class="num">969</td>
+</tr>
+<tr>
+<td>14</td>
+<td>dhaka_deals </td>
+<td class="num">937</td>
+</tr>
+<tr>
+<td>15</td>
+<td>rafi_bd <span class="badge premium">Premium</span></td>
+<td class="num">934</td>
+</tr>
+<tr>
+<td>16</td>
+<td>bookworm_ali </td>
+<td class="num">920</td>
+</tr>
+<tr>
+<td>17</td>
+<td>maria_art </td>
+<td class="num">919</td>
+</tr>
+<tr>
+<td>18</td>
+<td>homechef_tania </td>
+<td class="num">903</td>
+</tr>
+<tr>
+<td>19</td>
+<td>travelbug <span class="badge premium">Premium</span></td>
+<td class="num">892</td>
+</tr>
+<tr>
+<td>20</td>
+<td>learnenglish </td>
+<td class="num">887</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>Admin</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small" href="#admin">Overview</a>
+<a class="btn small secondary" href="#admin-users">Members</a>
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<a class="btn small secondary" href="#admin-reports">Reports</a>
+<a class="btn small secondary" href="#admin-orders">Orders</a>
+</div>
+<div class="grid four">
+<div class="card stat"><b>31</b><span>Members</span></div>
+<div class="card stat"><b>1</b><span>Joined today</span></div>
+<div class="card stat"><b>8</b><span>Premium members</span></div>
+<div class="card stat"><b>1</b><span>Flagged members</span></div>
+<div class="card stat"><b>15</b><span>Active sites</span></div>
+<div class="card stat"><b>5</b><span>Sites waiting for approval</span></div>
+<div class="card stat"><b>4</b><span>Open reports</span></div>
+<div class="card stat"><b>6,155</b><span>Surf views today</span></div>
+<div class="card stat"><b>13</b><span>Paid PTP visits today</span></div>
+<div class="card stat"><b>56,031.30</b><span>Credits held by members</span></div>
+<div class="card stat"><b>$17.99</b><span>Sales today (USD)</span></div>
+<div class="card stat"><b>$110.98</b><span>Sales this month (USD)</span></div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin-users" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>Members</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small secondary" href="#admin">Overview</a>
+<a class="btn small" href="#admin-users">Members</a>
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<a class="btn small secondary" href="#admin-reports">Reports</a>
+<a class="btn small secondary" href="#admin-orders">Orders</a>
+</div>
+<form class="form inline" data-action="" method="GET" style="margin-bottom:16px">
+<input name="q" placeholder="Username, email or IP" type="search" value=""/>
+<select name="filter">
+<option value="">All</option>
+<option value="flagged">Flagged</option>
+<option value="banned">Banned</option>
+<option value="premium">Premium</option>
+</select>
+<button class="btn small" type="submit">Search</button>
+</form>
+<div class="card table-wrap">
+<table>
+<thead><tr><th>Member</th><th>Email</th><th class="num">Credits</th><th>Last IP</th><th>Joined</th><th></th></tr></thead>
+<tbody>
+<tr>
+<td>mindful_mo
+                                                                                <span class="badge flagged">flagged</span> </td>
+<td>mindful_mo@example.com</td>
+<td class="num">2,479.48</td>
+<td>103.68.164.50</td>
+<td>Dec 15, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>sportzone
+                                        <span class="badge premium">premium</span> </td>
+<td>sportzone@example.com</td>
+<td class="num">2,260.42</td>
+<td>103.221.175.87</td>
+<td>Dec 12, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>nadia.travels
+                                                                                                                    </td>
+<td>nadia.travels@example.com</td>
+<td class="num">1,464.76</td>
+<td>103.111.230.162</td>
+<td>Dec 11, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>crypto_jay
+                                                                                                                    </td>
+<td>crypto_jay@example.com</td>
+<td class="num">2,071.24</td>
+<td>103.247.180.23</td>
+<td>Dec 9, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>travelbug
+                                        <span class="badge premium">premium</span> </td>
+<td>travelbug@example.com</td>
+<td class="num">160.40</td>
+<td>103.107.108.188</td>
+<td>Dec 6, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>wanderlust_zoe
+                                                                                                                    </td>
+<td>wanderlust_zoe@example.com</td>
+<td class="num">2,179.89</td>
+<td>103.95.243.9</td>
+<td>Nov 30, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>gardenguru
+                                                                                                                    </td>
+<td>gardenguru@example.com</td>
+<td class="num">1,360.51</td>
+<td>103.182.83.144</td>
+<td>Nov 28, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>dhaka_deals
+                                                                                                                    </td>
+<td>dhaka_deals@example.com</td>
+<td class="num">2,615.03</td>
+<td>103.194.72.178</td>
+<td>Nov 25, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>fitwithomar
+                                                                                                                    </td>
+<td>fitwithomar@example.com</td>
+<td class="num">364.42</td>
+<td>103.34.51.218</td>
+<td>Nov 22, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>tutorpro
+                                                                                                                    </td>
+<td>tutorpro@example.com</td>
+<td class="num">2,487.61</td>
+<td>103.25.140.117</td>
+<td>Nov 14, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>codewithsam
+                                                                                                                    </td>
+<td>codewithsam@example.com</td>
+<td class="num">3,169.89</td>
+<td>103.223.220.151</td>
+<td>Nov 12, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>bookworm_ali
+                                                                                                                    </td>
+<td>bookworm_ali@example.com</td>
+<td class="num">473.40</td>
+<td>103.152.187.54</td>
+<td>Nov 12, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>petpals
+                                                                                                                    </td>
+<td>petpals@example.com</td>
+<td class="num">69.91</td>
+<td>103.59.113.204</td>
+<td>Nov 10, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>dev_karim
+                                        <span class="badge premium">premium</span> </td>
+<td>dev_karim@example.com</td>
+<td class="num">1,127.00</td>
+<td>103.117.198.112</td>
+<td>Nov 10, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>beautybyjoy
+                                                                                                                    </td>
+<td>beautybyjoy@example.com</td>
+<td class="num">3,137.57</td>
+<td>103.100.107.105</td>
+<td>Nov 8, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>rifat
+                    <span class="badge">admin</span> </td>
+<td>rifat@example.com</td>
+<td class="num">1,284.50</td>
+<td>103.4.145.20</td>
+<td>Nov 5, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>techbyte
+                                        <span class="badge premium">premium</span> </td>
+<td>techbyte@example.com</td>
+<td class="num">3,403.32</td>
+<td>103.243.110.122</td>
+<td>Nov 4, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>gamerzone
+                                                                                                                    </td>
+<td>gamerzone@example.com</td>
+<td class="num">3,332.22</td>
+<td>103.50.115.178</td>
+<td>Nov 2, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>music_ray
+                                                                                                                    </td>
+<td>music_ray@example.com</td>
+<td class="num">1,237.92</td>
+<td>103.61.35.200</td>
+<td>Nov 1, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>sunrise_bakery
+                                                                                                                    </td>
+<td>sunrise_bakery@example.com</td>
+<td class="num">2,940.95</td>
+<td>103.194.128.181</td>
+<td>Oct 31, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>fixit_frank
+                                                                                                                    </td>
+<td>fixit_frank@example.com</td>
+<td class="num">2,271.96</td>
+<td>103.250.235.59</td>
+<td>Oct 29, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>learnenglish
+                                                                                                                    </td>
+<td>learnenglish@example.com</td>
+<td class="num">1,044.47</td>
+<td>103.161.201.205</td>
+<td>Oct 25, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>homechef_tania
+                                                                                                                    </td>
+<td>homechef_tania@example.com</td>
+<td class="num">3,885.92</td>
+<td>103.217.1.125</td>
+<td>Oct 24, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>pixelcraft
+                                                                                                                    </td>
+<td>pixelcraft@example.com</td>
+<td class="num">1,105.98</td>
+<td>103.148.195.78</td>
+<td>Oct 19, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>maria_art
+                                                                                                                    </td>
+<td>maria_art@example.com</td>
+<td class="num">925.53</td>
+<td>103.32.56.212</td>
+<td>Oct 15, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>lena_yoga
+                                        <span class="badge premium">premium</span> </td>
+<td>lena_yoga@example.com</td>
+<td class="num">676.14</td>
+<td>103.167.250.200</td>
+<td>Oct 14, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>greenleaf
+                                                                                                                    </td>
+<td>greenleaf@example.com</td>
+<td class="num">3,619.09</td>
+<td>103.67.23.101</td>
+<td>Oct 12, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>photo_rina
+                                        <span class="badge premium">premium</span> </td>
+<td>photo_rina@example.com</td>
+<td class="num">1,421.64</td>
+<td>103.193.130.18</td>
+<td>Sep 25, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>startup_sara
+                                                            <span class="badge banned">banned</span> </td>
+<td>startup_sara@example.com</td>
+<td class="num">62.52</td>
+<td>103.239.114.32</td>
+<td>Sep 21, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+<tr>
+<td>rafi_bd
+                                        <span class="badge premium">premium</span> </td>
+<td>rafi_bd@example.com</td>
+<td class="num">1,225.79</td>
+<td>103.9.218.13</td>
+<td>Sep 18, 2026</td>
+<td><a class="btn small secondary" href="#admin-user">Open</a></td>
+</tr>
+</tbody>
+</table>
+<ul class="pagination">
+<li><span class="current">Page 1 of 2</span></li>
+<li><a href="#admin-users" rel="next">Next →</a></li>
+</ul>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin-user" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>rafi_bd</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small secondary" href="#admin">Overview</a>
+<a class="btn small secondary" href="#admin-users">Members</a>
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<a class="btn small secondary" href="#admin-reports">Reports</a>
+<a class="btn small secondary" href="#admin-orders">Orders</a>
+</div>
+<div class="grid two">
+<div class="card">
+<h2>Details</h2>
+<p>
+<b>Email:</b> rafi_bd@example.com (verified)<br/>
+<b>Credits:</b> 1,225.79<br/>
+<b>Level:</b> Premium  until Apr 7, 2027 <br/>
+<b>Sites:</b> 1 · <b>Referrals:</b> 0<br/>
+<b>Referred by:</b> rifat<br/>
+<b>Sign-up IP:</b>  · <b>Last IP:</b> 103.9.218.13<br/>
+<b>Last surfed:</b> 11 hours ago<br/>
+<b>Joined:</b> Sep 18, 2026 11:20
+        </p>
+</div>
+<div class="card stack">
+<h2>Actions</h2>
+<form class="form inline" data-action="/admin/users/2" method="POST">
+ <input name="action" type="hidden" value="credits"/>
+<input name="amount" placeholder="+100 or -50" required="" step="0.01" style="width:130px" type="number"/>
+<input maxlength="120" name="note" placeholder="Reason (shown to member)" type="text"/>
+<button class="btn small" type="submit">Change credits</button>
+</form>
+<form class="form inline" data-action="/admin/users/2" method="POST">
+ <input name="action" type="hidden" value="premium"/>
+<input min="0" name="days" placeholder="Days (0 removes)" required="" style="width:160px" type="number"/>
+<button class="btn small" type="submit">Give Premium</button>
+</form>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<form data-action="/admin/users/2" method="POST" onsubmit="return confirm('Ban this member and pause their sites?')">
+ <input name="action" type="hidden" value="ban"/>
+<button class="btn small danger" type="submit">Ban</button>
+</form>
+</div>
+</div>
+</div>
+<div class="grid two" style="margin-top:18px">
+<div class="card">
+<h2>Other accounts on the same IP</h2>
+<p class="muted">None found.</p>
+</div>
+<div class="card">
+<h2>Recent credits</h2>
+<table>
+</table>
+</div>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin-sites" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>Sites</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small secondary" href="#admin">Overview</a>
+<a class="btn small secondary" href="#admin-users">Members</a>
+<a class="btn small" href="#admin-sites">Sites</a>
+<a class="btn small secondary" href="#admin-reports">Reports</a>
+<a class="btn small secondary" href="#admin-orders">Orders</a>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+<a class="badge pending" href="#admin-sites" style="outline:2px solid var(--ocean)">Pending</a>
+<a class="badge active" href="#admin-sites" style="">Active</a>
+<a class="badge paused" href="#admin-sites" style="">Paused</a>
+<a class="badge rejected" href="#admin-sites" style="">Rejected</a>
+<a class="badge all" href="#admin-sites" style="">All</a>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+<a class="badge" href="#admin-sites" style="outline:2px solid var(--ocean)">All types</a>
+<a class="badge" href="#admin-sites" style="">Websites</a>
+<a class="badge" href="#admin-sites" style="">Instagram</a>
+<a class="badge" href="#admin-sites" style="">Facebook</a>
+<a class="badge" href="#admin-sites" style="">X (Twitter)</a>
+<a class="badge" href="#admin-sites" style="">YouTube</a>
+</div>
+<p class="muted">Social profiles: open the link and check that it is a real profile, the title is honest, and it does not ask for follow-for-follow, like-for-like or sub-for-sub.</p>
+<div class="card table-wrap">
+<table>
+<thead><tr><th>Site</th><th>Owner</th><th>Status</th><th class="num">Credits</th><th class="num">Visits</th><th>Reports</th><th>Set status</th></tr></thead>
+<tbody>
+<tr>
+<td><span class="pf pf-web" title="Website">🌐</span>
+<b>Tech tips blog</b><br/><a data-ext="https://rifat-blog.example.com/" href="#" rel="noopener noreferrer">https://rifat-blog.example.com/</a></td>
+<td><a href="#admin-user">rifat</a></td>
+<td><span class="badge pending">pending</span></td>
+<td class="num">150</td>
+<td class="num">0</td>
+<td></td>
+<td>
+<form class="form inline" data-action="/admin/sites/2" method="POST">
+ <select name="status">
+<option selected="" value="pending">pending</option>
+<option value="active">active</option>
+<option value="paused">paused</option>
+<option value="rejected">rejected</option>
+</select>
+<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
+<button class="btn small" type="submit">Save</button>
+</form>
+</td>
+</tr>
+<tr>
+<td><span class="pf pf-web" title="Website">🌐</span>
+<b>Greenleaf houseplants</b><br/><a data-ext="https://greenleaf-houseplants.example.com/" href="#" rel="noopener noreferrer">https://greenleaf-houseplants.example.com/</a></td>
+<td><a href="#admin-user">gamerzone</a></td>
+<td><span class="badge pending">pending</span></td>
+<td class="num">2,969</td>
+<td class="num">4,296</td>
+<td>1</td>
+<td>
+<form class="form inline" data-action="/admin/sites/14" method="POST">
+ <select name="status">
+<option selected="" value="pending">pending</option>
+<option value="active">active</option>
+<option value="paused">paused</option>
+<option value="rejected">rejected</option>
+</select>
+<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
+<button class="btn small" type="submit">Save</button>
+</form>
+</td>
+</tr>
+<tr>
+<td><span class="pf pf-web" title="Website">🌐</span>
+<b>Maria Art Studio</b><br/><a data-ext="https://maria-art-studio.example.com/" href="#" rel="noopener noreferrer">https://maria-art-studio.example.com/</a></td>
+<td><a href="#admin-user">techbyte</a></td>
+<td><span class="badge pending">pending</span></td>
+<td class="num">2,355</td>
+<td class="num">14,178</td>
+<td></td>
+<td>
+<form class="form inline" data-action="/admin/sites/9" method="POST">
+ <select name="status">
+<option selected="" value="pending">pending</option>
+<option value="active">active</option>
+<option value="paused">paused</option>
+<option value="rejected">rejected</option>
+</select>
+<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
+<button class="btn small" type="submit">Save</button>
+</form>
+</td>
+</tr>
+<tr>
+<td><span class="pf pf-instagram" title="Instagram">IG</span> <b>Photo Rina portraits</b><br/><a data-ext="https://www.instagram.com/photo_rina_portraits/" href="#" rel="noopener noreferrer">https://www.instagram.com/photo_rina_portraits/</a></td>
+<td><a href="#admin-user">greenleaf</a></td>
+<td><span class="badge pending">pending</span></td>
+<td class="num">708</td>
+<td class="num">9,755</td>
+<td></td>
+<td>
+<form class="form inline" data-action="/admin/sites/16" method="POST">
+ <select name="status">
+<option selected="" value="pending">pending</option>
+<option value="active">active</option>
+<option value="paused">paused</option>
+<option value="rejected">rejected</option>
+</select>
+<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
+<button class="btn small" type="submit">Save</button>
+</form>
+</td>
+</tr>
+<tr>
+<td><span class="pf pf-youtube" title="YouTube">▶</span> <b>Learn English daily</b><br/><a data-ext="https://www.youtube.com/@learnenglishdaily" href="#" rel="noopener noreferrer">https://www.youtube.com/@learnenglishdaily</a></td>
+<td><a href="#admin-user">tutorpro</a></td>
+<td><span class="badge pending">pending</span></td>
+<td class="num">427</td>
+<td class="num">3,278</td>
+<td></td>
+<td>
+<form class="form inline" data-action="/admin/sites/22" method="POST">
+ <select name="status">
+<option selected="" value="pending">pending</option>
+<option value="active">active</option>
+<option value="paused">paused</option>
+<option value="rejected">rejected</option>
+</select>
+<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
+<button class="btn small" type="submit">Save</button>
+</form>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin-reports" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>Open reports</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small secondary" href="#admin">Overview</a>
+<a class="btn small secondary" href="#admin-users">Members</a>
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<a class="btn small" href="#admin-reports">Reports</a>
+<a class="btn small secondary" href="#admin-orders">Orders</a>
+</div>
+<div class="card table-wrap">
+<table>
+<thead><tr><th>Site</th><th>Reason</th><th>Reported by</th><th>When</th><th></th></tr></thead>
+<tbody>
+<tr>
+<td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
+<td>Pop-ups or redirects</td>
+<td>fitwithomar</td>
+<td>1 minute ago</td>
+<td style="display:flex;gap:6px">
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<form data-action="/admin/reports/1/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+</td>
+</tr>
+<tr>
+<td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
+<td>Pop-ups or redirects</td>
+<td>techbyte</td>
+<td>1 minute ago</td>
+<td style="display:flex;gap:6px">
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<form data-action="/admin/reports/2/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+</td>
+</tr>
+<tr>
+<td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
+<td>Pop-ups or redirects</td>
+<td>maria_art</td>
+<td>1 minute ago</td>
+<td style="display:flex;gap:6px">
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<form data-action="/admin/reports/3/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+</td>
+</tr>
+<tr>
+<td>Greenleaf houseplants<br/><a class="muted" data-ext="https://greenleaf-houseplants.example.com/" href="#" rel="noopener noreferrer">https://greenleaf-houseplants.example.com/</a> <span class="badge pending">pending</span></td>
+<td>Does not load / blank page</td>
+<td>sunrise_bakery</td>
+<td>1 minute ago</td>
+<td style="display:flex;gap:6px">
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<form data-action="/admin/reports/4/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="admin-orders" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="active" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<h1>Orders</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+<a class="btn small secondary" href="#admin">Overview</a>
+<a class="btn small secondary" href="#admin-users">Members</a>
+<a class="btn small secondary" href="#admin-sites">Sites</a>
+<a class="btn small secondary" href="#admin-reports">Reports</a>
+<a class="btn small" href="#admin-orders">Orders</a>
+</div>
+<div class="card table-wrap">
+<table>
+<thead><tr><th>#</th><th>Member</th><th>Item</th><th>Provider</th><th class="num">USD</th><th>Status</th><th>Created</th></tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>rafi_bd</td>
+<td>Premium 30 days + 5,000 credits</td>
+<td>stripe</td>
+<td class="num">$9.99</td>
+<td><span class="badge paid">paid</span></td>
+<td>Dec 15, 2026 08:20</td>
+</tr>
+<tr>
+<td>2</td>
+<td>fitwithomar</td>
+<td>11,000 credits (Wave)</td>
+<td>nowpayments</td>
+<td class="num">$8.00</td>
+<td><span class="badge paid">paid</span></td>
+<td>Dec 15, 2026 01:20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>dhaka_deals</td>
+<td>Premium 7 days + 1,000 credits</td>
+<td>stripe</td>
+<td class="num">$3.99</td>
+<td><span class="badge paid">paid</span></td>
+<td>Dec 14, 2026 18:20</td>
+</tr>
+<tr>
+<td>4</td>
+<td>gamerzone</td>
+<td>1,000 credits (Starter)</td>
+<td>stripe</td>
+<td class="num">$1.00</td>
+<td><span class="badge pending">pending</span></td>
+<td>Dec 14, 2026 11:20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>urban_eats</td>
+<td>Premium 365 days + 50,000 credits</td>
+<td>nowpayments</td>
+<td class="num">$89.00</td>
+<td><span class="badge paid">paid</span></td>
+<td>Dec 14, 2026 04:20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<div id="pv-popup" role="dialog" aria-label="Simulated profile window"><div class="win">
+  <div class="chrome"><span class="url" id="pv-pop-url"></span><button type="button" id="pv-pop-close" title="Close window" aria-label="Close window">×</button></div>
+  <div class="prof" id="pv-pop-body"></div>
+  <div class="foot">Simulated window. On the real site the actual profile opens here.</div>
+</div></div>
+<div id="pv-toast" role="status"></div>
+<script>
+(function () {
+'use strict';
+const TEMPLATES = {"surf": "\n<div class=\"surfbar\">\n<a class=\"brand\" href=\"#dashboard\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n<span>TrafficTide<\/span><\/a>\n<div class=\"timer\" id=\"timer\"><span id=\"timer-num\">20<\/span><\/div>\n<div class=\"info\">\n<div class=\"title\" id=\"site-title\">Ready to surf<\/div>\n<div class=\"status\" id=\"status\">Press Start. Keep this tab open and visible to earn credits.<\/div>\n<\/div>\n<div class=\"stats\">\n<span>Credits <b id=\"credits\">1,284.50<\/b><\/span>\n<span>Today <b id=\"views\">137<\/b>/1,500<\/span>\n<\/div>\n<div class=\"controls\">\n<select aria-label=\"Report this site\" class=\"report\" disabled=\"\" id=\"report\">\n<option value=\"\">Report\u2026<\/option>\n<option value=\"broken\">Does not load / blank page<\/option>\n<option value=\"popups\">Pop-ups or redirects<\/option>\n<option value=\"adult\">Adult content<\/option>\n<option value=\"malware\">Malware, phishing or scam<\/option>\n<option value=\"other\">Other rule violation<\/option>\n<\/select>\n<button id=\"pause\" type=\"button\">Pause<\/button>\n<a href=\"#dashboard\">Exit<\/a>\n<\/div>\n<\/div>\n<div class=\"frame-wrap\">\n<div id=\"frame\" class=\"fake-frame\"><\/div>\n<\/div>\n<div class=\"overlay show\" id=\"overlay\">\n<div class=\"box\" id=\"overlay-box\">\n<h2>Ready to earn?<\/h2>\n<p>Sites will load one after another. Each one takes 20 seconds and earns 0.5 credits. The timer pauses if you switch tabs or minimize the window.<\/p>\n<button class=\"btn\" id=\"start\" style=\"background:#ff7a59;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-weight:700;font-size:1.05rem;cursor:pointer\" type=\"button\">Start surfing<\/button>\n<\/div>\n<\/div>\n<div class=\"toast\" id=\"toast\"><\/div>\n\n\n", "social": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"page-head\">\n<h1>Social Spotlight<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit member profiles on Instagram, Facebook, X and YouTube. Each profile opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start<\/button>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n"};
+const SITES = {"web": [{"id": 5, "title": "Sunrise Bakery: fresh bread daily", "url": "https://sunrise-bakery.example.com/", "kind": "website", "platform": "Website"}, {"id": 6, "title": "Nadia Travels: budget trips in Asia", "url": "https://nadia-travels.example.com/", "kind": "website", "platform": "Website"}, {"id": 7, "title": "Fit with Omar: 30-day workouts", "url": "https://fit-with-omar.example.com/", "kind": "website", "platform": "Website"}, {"id": 8, "title": "TechByte newsletter", "url": "https://techbyte-newsletter.example.com/", "kind": "website", "platform": "Website"}, {"id": 10, "title": "Dhaka Deals: daily coupons", "url": "https://dhaka-deals.example.com/", "kind": "website", "platform": "Website"}, {"id": 11, "title": "Code with Sam", "url": "https://code-with-sam.example.com/", "kind": "website", "platform": "Website"}, {"id": 13, "title": "Pixelcraft web design", "url": "https://pixelcraft-web-design.example.com/", "kind": "website", "platform": "Website"}], "social": [{"id": 15, "title": "Urban Eats food photos", "url": "https://www.instagram.com/urban_eats_food_photos/", "kind": "instagram", "platform": "Instagram"}, {"id": 17, "title": "Homechef Tania recipes", "url": "https://www.facebook.com/homechef-tania-recipes", "kind": "facebook", "platform": "Facebook"}, {"id": 18, "title": "PetPals adoption page", "url": "https://www.facebook.com/petpals-adoption-page", "kind": "facebook", "platform": "Facebook"}, {"id": 19, "title": "Startup Sara: founder notes", "url": "https://x.com/startupsara", "kind": "x", "platform": "X (Twitter)"}, {"id": 21, "title": "Music Ray guitar lessons", "url": "https://www.youtube.com/@musicrayguitarlessons", "kind": "youtube", "platform": "YouTube"}]};
+const REASONS = { broken: 'Does not load / blank page', popups: 'Pop-ups or redirects', adult: 'Adult content', malware: 'Malware, phishing or scam', other: 'Other rule violation' };
+const PALETTE = [['#ff7a59','#ffb199'],['#1e6fb8','#5fb0f0'],['#2e8b57','#8fd19e'],['#7b4bb7','#c7a6f0'],['#c0392b','#f1948a'],['#d4a017','#f7dc6f'],['#16a085','#76d7c4']];
+const hue = (n) => PALETTE[Math.abs(n) % PALETTE.length];
+
+/* ---------- state shared by the fake server ---------- */
+const state = { credits: 1284.50, views: 137, n: 0, gen: 0, web: 0, soc: 0, pending: {} };
+const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ICON_NAMES = ['anchor','star','heart','bolt','sun','moon','leaf','fish','bell','flag'];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function updatePills() { document.querySelectorAll('.credits-pill').forEach((p) => { p.textContent = fmt(state.credits) + ' cr'; }); }
+
+function fakeServer(url, body) {
+  const u = new URL(url, 'https://x.invalid/');
+  if (Number(u.searchParams.get('g')) !== state.gen) return null; // an old run: never answer
+  if (u.pathname === '/surf/next') {
+    state.n++;
+    const social = body.mode === 'social';
+    if (state.n % 5 === 0) {
+      const target = ICON_NAMES[Math.floor(Math.random() * ICON_NAMES.length)];
+      const options = shuffle([target, ...shuffle(ICON_NAMES.filter((i) => i !== target)).slice(0, 3)]);
+      const token = 'c' + state.n;
+      state.pending[token] = { check: target };
+      return { type: 'check', token, target, options };
+    }
+    const list = social ? SITES.social : SITES.web;
+    const site = list[(social ? state.soc++ : state.web++) % list.length];
+    const token = 'v' + state.n;
+    state.pending[token] = { site };
+    return { type: 'view', token, seconds: 20, site };
+  }
+  if (u.pathname === '/surf/claim') {
+    const p = state.pending[body.token]; delete state.pending[body.token];
+    if (!p) return { ok: false, message: 'This view expired.' };
+    if (p.check) return body.answer === p.check ? { ok: true } : { ok: false, message: 'Wrong icon. Five wrong answers in a day pause your account.' };
+    state.credits += 0.5; state.views++;
+    let bonus = 0;
+    if ([100, 250, 500].includes(state.views)) { bonus = { 100: 10, 250: 30, 500: 75 }[state.views]; state.credits += bonus; }
+    updatePills();
+    return { ok: true, earned: '0.50', bonus: bonus || null, credits: fmt(state.credits), views_today: state.views };
+  }
+  if (u.pathname.startsWith('/surf/report')) return { ok: true, message: 'Thanks, the site was reported.' };
+  return { ok: false, message: 'Not available in the preview.' };
+}
+window.fetch = function (url, opts) {
+  let body = {}; try { body = JSON.parse((opts && opts.body) || '{}'); } catch (e) {}
+  const data = fakeServer(url, body);
+  if (data === null) return new Promise(() => {});
+  return new Promise((res) => setTimeout(() => res({ status: data.ok === false ? 422 : 200, json: async () => data }), 350));
+};
+
+/* ---------- fake member site inside the surf frame ---------- */
+function paintSite(el, site) {
+  const [a, b] = hue(site.id * 3);
+  const host = (site.url.match(/https?:\/\/([^/]+)/) || [,''])[1];
+  const name = site.title.split(':')[0];
+  const tag = site.title.includes(':') ? site.title.split(':').slice(1).join(':').trim() : 'Welcome to our site';
+  el.innerHTML = '<div class="fs-hero" style="background:linear-gradient(135deg,' + a + ',' + b + ')"><h1></h1><p></p><span class="fs-btn">Learn more</span></div>' +
+    '<div class="fs-grid">' + [1,2,3].map((i) => '<div class="fs-card"><div class="ph" style="background:linear-gradient(135deg,' + b + ',' + a + ')"></div><b>Featured ' + i + '</b><p style="margin:6px 0 0;color:#5b6b7b">A short description of something this member offers.</p></div>').join('') + '</div>' +
+    '<p class="fs-note"></p>';
+  el.querySelector('h1').textContent = name;
+  el.querySelector('.fs-hero p').textContent = tag;
+  el.querySelector('.fs-note').textContent = 'Sample member page for ' + host + '. On the real site the member\'s actual website loads here, in a protected frame.';
+  el.scrollTop = 0;
+}
+function makeFrame(el) {
+  Object.defineProperty(el, 'src', {
+    set(v) {
+      const site = SITES.web.find((s) => s.url === v);
+      if (!site) { el.innerHTML = ''; return; }
+      paintSite(el, site);
+      setTimeout(() => el.dispatchEvent(new Event('load')), 500);
+    },
+    get() { return ''; },
+  });
+}
+
+/* ---------- fake pop-up window for Social Spotlight ---------- */
+const pop = document.getElementById('pv-popup');
+let popObj = null;
+function closePop() { pop.classList.remove('show'); if (popObj) popObj.closed = true; }
+document.getElementById('pv-pop-close').addEventListener('click', closePop);
+window.open = function (url) {
+  const site = SITES.social.find((s) => s.url === url);
+  if (!site) return null;
+  const [a, b] = hue(site.id * 5);
+  const handle = (url.replace(/\/$/, '').split('/').pop() || '').replace(/^@/, '');
+  document.getElementById('pv-pop-url').textContent = url;
+  const box = document.getElementById('pv-pop-body');
+  box.innerHTML = '<div class="avatar" style="background:linear-gradient(135deg,' + a + ',' + b + ')"></div><div style="font-weight:800" class="h"></div><div class="t" style="color:#55606c;font-size:14px;margin-top:4px"></div>' +
+    '<div class="counts"><span><b>' + (40 + site.id * 7) + '</b>posts</span><span><b>' + (1 + site.id % 9) + '.' + (site.id % 10) + 'k</b>followers</span><span><b>' + (120 + site.id * 3) + '</b>following</span></div>' +
+    '<div class="tiles">' + [0,1,2,3,4,5].map((i) => '<div style="background:linear-gradient(' + (i * 60) + 'deg,' + a + ',' + b + ')"></div>').join('') + '</div>';
+  box.querySelector('.avatar').textContent = handle.charAt(0).toUpperCase();
+  box.querySelector('.h').textContent = '@' + handle + ' · ' + site.platform;
+  box.querySelector('.t').textContent = site.title;
+  pop.classList.add('show');
+  popObj = { closed: false, close: () => { pop.classList.remove('show'); popObj.closed = true; } };
+  return popObj;
+};
+
+/* ---------- the two surf scripts, unchanged from the real site ---------- */
+function runSurf() {
+/*
+ * TrafficTide auto-surf.
+ * Asks the server for the next site, shows it in a sandboxed frame, counts
+ * down only while this tab is visible, then claims the credits and moves on.
+ */
+(function () {
+    'use strict';
+
+    const cfg = window.SURF;
+    const $ = (id) => document.getElementById(id);
+    const frame = $('frame');
+    const timerEl = $('timer');
+    const timerNum = $('timer-num');
+    const titleEl = $('site-title');
+    const statusEl = $('status');
+    const creditsEl = $('credits');
+    const viewsEl = $('views');
+    const pauseBtn = $('pause');
+    const reportSel = $('report');
+    const overlay = $('overlay');
+    const overlayBox = $('overlay-box');
+    const toastEl = $('toast');
+
+    const ICONS = {
+        anchor: '<path d="M12 2a3 3 0 0 0-1 5.83V10H8v2h3v7.9A7 7 0 0 1 5.1 14H7l-3-4-3 4h2.06A9 9 0 0 0 21 14h2l-3-4-3 4h1.9A7 7 0 0 1 13 19.9V12h3v-2h-3V7.83A3 3 0 0 0 12 2zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>',
+        star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+        heart: '<path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2 0 3.3 1 5 3 1.7-2 3-3 5-3 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/>',
+        bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+        sun: '<circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/>',
+        moon: '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/>',
+        leaf: '<path d="M20 3C10 3 4 8 4 15c0 1.6.4 3 1 4.2L3 21.3 4.4 22.7 6.6 20.5C7.8 21.4 9.4 22 11 22c7 0 10-7 9-19zM8 18c2-5 5-8 9-10-3 3-6 6-9 10z"/>',
+        fish: '<path d="M2 12s4-6 11-6c4 0 7 3 8 6-1 3-4 6-8 6-7 0-11-6-11-6zm0 0l-1-4v8zm13-2a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 15 10z"/>',
+        bell: '<path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/>',
+        flag: '<path d="M5 2h2v20H5zM8 3h11l-3 4.5L19 12H8z"/>',
+    };
+    const icon = (name) => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+
+    let current = null;     // the view being shown
+    let remaining = 0;      // seconds left on it
+    let lastTick = 0;
+    let loaded = false;     // frame finished loading (or we stopped waiting)
+    let paused = false;
+    let busy = false;
+    let tickHandle = null;
+
+    async function post(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': cfg.csrf,
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(body || {}),
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { /* ignore */ }
+        if (res.status === 419 || res.status === 401) {
+            data = { type: 'error', ok: false, message: 'Your session ended. Please reload the page and sign in again.' };
+        } else if (res.status === 429) {
+            data = { type: 'error', ok: false, message: 'Too many requests. Please slow down and reload in a minute.' };
+        }
+        return data;
+    }
+
+    function toast(text, bad) {
+        toastEl.textContent = text;
+        toastEl.className = 'toast show' + (bad ? ' bad' : '');
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => { toastEl.className = 'toast'; }, 2200);
+    }
+
+    function showOverlay(html) {
+        overlayBox.innerHTML = html;
+        overlay.classList.add('show');
+    }
+    function hideOverlay() { overlay.classList.remove('show'); }
+
+    function setTimer(sec, total) {
+        timerNum.textContent = Math.max(0, Math.ceil(sec));
+        const pct = total > 0 ? Math.round(((total - sec) / total) * 100) : 0;
+        timerEl.style.setProperty('--p', pct + '%');
+    }
+
+    async function next() {
+        if (busy) return;
+        busy = true;
+        current = null;
+        reportSel.disabled = true;
+        statusEl.textContent = 'Loading next site…';
+        const data = await post(cfg.nextUrl);
+        busy = false;
+
+        if (data.type === 'view') {
+            hideOverlay();
+            current = data;
+            remaining = data.seconds;
+            loaded = false;
+            titleEl.textContent = data.site.title;
+            titleEl.title = data.site.url;
+            setTimer(remaining, data.seconds);
+            statusEl.textContent = 'Opening ' + data.site.url;
+            frame.src = data.site.url;
+            reportSel.disabled = false;
+            reportSel.value = '';
+            // If the site never fires "load", start counting anyway after 6 seconds.
+            setTimeout(() => { if (current === data) loaded = true; }, 6000);
+        } else if (data.type === 'check') {
+            showCheck(data);
+        } else if (data.type === 'empty') {
+            showOverlay('<h2>No sites right now</h2><p>' + escapeHtml(data.message) + '</p><p><small>Trying again in 30 seconds…</small></p>');
+            setTimeout(next, 30000);
+        } else {
+            showOverlay('<h2>Surfing stopped</h2><p>' + escapeHtml(data.message || 'Something went wrong.') + '</p><p><a href="' + cfg.dashboardUrl + '">Back to dashboard</a></p>');
+        }
+    }
+
+    function showCheck(data) {
+        frame.src = 'about:blank';
+        titleEl.textContent = 'Quick check';
+        statusEl.textContent = 'Click the matching icon to keep surfing';
+        const options = data.options.map((o) => '<button type="button" data-answer="' + o + '">' + icon(o) + '</button>').join('');
+        showOverlay(
+            '<h2>Are you still there?</h2>' +
+            '<p>Click the icon that matches this one:</p>' +
+            '<div class="check-target">' + icon(data.target) + '</div>' +
+            '<div class="check-options">' + options + '</div>'
+        );
+        overlayBox.querySelectorAll('[data-answer]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                overlayBox.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+                const res = await post(cfg.claimUrl, { token: data.token, answer: btn.dataset.answer });
+                if (res.ok) {
+                    toast('Thanks! Surfing continues.');
+                } else {
+                    toast(res.message || 'Wrong icon.', true);
+                }
+                next();
+            });
+        });
+    }
+
+    async function claim() {
+        const view = current;
+        current = null;
+        reportSel.disabled = true;
+        statusEl.textContent = 'Saving your credits…';
+        const res = await post(cfg.claimUrl, { token: view.token });
+        if (res.ok) {
+            creditsEl.textContent = res.credits;
+            if (res.views_today !== undefined) viewsEl.textContent = res.views_today;
+            toast('+' + res.earned + ' credits' + (res.bonus ? '  ·  goal bonus +' + res.bonus : ''));
+            next();
+        } else {
+            toast(res.message || 'This view was not counted.', true);
+            setTimeout(next, 2000);
+        }
+    }
+
+    function tick() {
+        const now = performance.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+
+        if (!current || paused || !loaded) return;
+
+        if (document.visibilityState !== 'visible') {
+            statusEl.textContent = 'Paused: keep this tab open and visible to earn credits';
+            return;
+        }
+
+        remaining -= dt;
+        setTimer(remaining, current.seconds);
+        statusEl.textContent = current.site.url;
+        if (remaining <= 0) claim();
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    frame.addEventListener('load', () => { if (current) loaded = true; });
+
+    pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+        if (paused) statusEl.textContent = 'Paused';
+    });
+
+    reportSel.addEventListener('change', async () => {
+        if (!current || !reportSel.value) return;
+        const site = current.site;
+        const res = await post(cfg.reportUrl.replace('__ID__', site.id), { reason: reportSel.value });
+        toast(res.message || 'Reported.');
+        next();
+    });
+
+    $('start').addEventListener('click', () => {
+        $('start').remove();
+        hideOverlay();
+        lastTick = performance.now();
+        tickHandle = setInterval(tick, 250);
+        next();
+    });
+})();
+
+}
+function runSocial() {
+/*
+ * Social Spotlight surfing.
+ * Browsers only allow pop-up windows after a click, so each profile opens
+ * with one click. The timer runs while that window stays open; then the
+ * visit is claimed, the window closes and the next profile is ready.
+ */
+(function () {
+    'use strict';
+
+    const cfg = window.SOCIAL;
+    const panel = document.getElementById('panel');
+    const creditsEl = document.getElementById('credits');
+    const viewsEl = document.getElementById('views');
+
+    const BADGES = {
+        instagram: '<span class="pf big pf-instagram">IG</span>',
+        facebook: '<span class="pf big pf-facebook">f</span>',
+        x: '<span class="pf big pf-x">𝕏</span>',
+        youtube: '<span class="pf big pf-youtube">▶</span>',
+    };
+    const ICONS = {
+        anchor: '⚓', star: '⭐', heart: '❤️', bolt: '⚡', sun: '☀️', moon: '🌙', leaf: '🍃', fish: '🐟', bell: '🔔', flag: '🚩',
+    };
+
+    let current = null;
+    let remaining = 0;
+    let popup = null;
+    let last = 0;
+    let busy = false;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function post(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': cfg.csrf },
+            credentials: 'same-origin',
+            body: JSON.stringify(body || {}),
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { /* ignore */ }
+        if (res.status === 419 || res.status === 401) data = { type: 'error', ok: false, message: 'Your session ended. Please reload the page.' };
+        if (res.status === 429) data = { type: 'error', ok: false, message: 'Too many requests. Please wait a minute and reload.' };
+        return data;
+    }
+
+    function render(html) { panel.innerHTML = html; }
+
+    async function next(note) {
+        if (busy) return;
+        busy = true;
+        current = null;
+        render('<p>Loading next profile…</p>');
+        const data = await post(cfg.nextUrl, { mode: 'social' });
+        busy = false;
+
+        if (data.type === 'view') {
+            current = data;
+            remaining = data.seconds;
+            showReady(note);
+        } else if (data.type === 'check') {
+            showCheck(data);
+        } else if (data.type === 'empty') {
+            render('<h2>No profiles right now</h2><p>' + esc(data.message) + '</p><p class="hint">Trying again in 30 seconds…</p>');
+            setTimeout(next, 30000);
+        } else {
+            render('<h2>Surfing stopped</h2><p>' + esc(data.message || 'Something went wrong.') + '</p>');
+        }
+    }
+
+    function reportOptions() {
+        return '<option value="">Report…</option>' + Object.entries(cfg.reasons).map(([k, v]) => '<option value="' + k + '">' + esc(v) + '</option>').join('');
+    }
+
+    function showReady(note, reopen) {
+        const s = current.site;
+        render(
+            (note ? '<div class="alert ok">' + esc(note) + '</div>' : '') +
+            (BADGES[s.kind] || '') +
+            '<h2 style="margin-top:12px">' + esc(s.title) + '</h2>' +
+            '<p class="muted">' + esc(s.platform) + ' · <span style="word-break:break-all">' + esc(s.url) + '</span></p>' +
+            '<div class="timer-big" id="t">' + Math.ceil(remaining) + '</div><p class="hint">seconds</p>' +
+            '<p><button class="btn big" type="button" id="open">' + (reopen ? 'Open again' : 'Open profile') + '</button></p>' +
+            '<p id="msg" class="hint">Keep the window open until the timer reaches 0.</p>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+            '<button class="btn small ghost" type="button" id="skip">Skip</button>' +
+            '<select id="report" style="width:auto">' + reportOptions() + '</select></div>'
+        );
+        document.getElementById('open').addEventListener('click', openProfile);
+        document.getElementById('skip').addEventListener('click', () => { closePopup(); next(); });
+        document.getElementById('report').addEventListener('change', async (e) => {
+            if (!e.target.value || !current) return;
+            const res = await post(cfg.reportUrl.replace('__ID__', current.site.id), { reason: e.target.value });
+            closePopup();
+            next(res.message || 'Reported.');
+        });
+    }
+
+    function openProfile() {
+        const w = 520, h = 720;
+        const left = Math.max(0, (screen.width - w) / 2), top = Math.max(0, (screen.height - h) / 2);
+        // Links can only point at instagram.com, facebook.com, x.com or youtube.com
+        // (checked on the server), so keeping the opener link is safe, and it is
+        // what lets this page close the window once the visit is counted.
+        popup = window.open(current.site.url, 'tt_social', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top);
+        if (!popup) {
+            document.getElementById('msg').innerHTML = '<span class="error">Your browser blocked the window. Please allow pop-ups for this site and click again.</span>';
+            return;
+        }
+        document.getElementById('open').disabled = true;
+        document.getElementById('msg').textContent = 'Counting… keep the window open.';
+        last = performance.now();
+    }
+
+    function closePopup() {
+        if (popup && !popup.closed) { try { popup.close(); } catch (e) { /* ignore */ } }
+        popup = null;
+    }
+
+    function tick() {
+        const now = performance.now();
+        const dt = (now - last) / 1000;
+        last = now;
+        if (!current || !popup) return;
+
+        if (popup.closed) {
+            popup = null;
+            showReady(null, true);
+            document.getElementById('msg').innerHTML = '<span class="error">The window was closed too early. Open it again to finish.</span>';
+            return;
+        }
+
+        remaining -= dt;
+        const t = document.getElementById('t');
+        if (t) t.textContent = Math.max(0, Math.ceil(remaining));
+        if (remaining <= 0) claim();
+    }
+
+    async function claim() {
+        const view = current;
+        current = null;
+        closePopup();
+        render('<p>Saving your credits…</p>');
+        const res = await post(cfg.claimUrl, { token: view.token });
+        if (res.ok) {
+            creditsEl.textContent = res.credits;
+            if (res.views_today !== undefined) viewsEl.textContent = res.views_today;
+            next('+' + res.earned + ' credits' + (res.bonus ? ' · goal bonus +' + res.bonus : ''));
+        } else {
+            next(res.message || 'This visit was not counted.');
+        }
+    }
+
+    function showCheck(data) {
+        const buttons = data.options.map((o) => '<button class="btn secondary big" type="button" data-a="' + o + '" style="font-size:1.8rem;width:76px;height:76px">' + ICONS[o] + '</button>').join('');
+        render(
+            '<h2>Quick check</h2><p>Click the icon that matches this one:</p>' +
+            '<div style="font-size:3rem">' + ICONS[data.target] + '</div>' +
+            '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">' + buttons + '</div>'
+        );
+        panel.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => {
+            panel.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            const res = await post(cfg.claimUrl, { token: data.token, answer: b.dataset.a });
+            next(res.ok ? 'Thanks! Carry on.' : (res.message || 'Wrong icon.'));
+        }));
+    }
+
+    window.addEventListener('beforeunload', closePopup);
+    document.getElementById('start').addEventListener('click', () => {
+        setInterval(tick, 250);
+        next();
+    });
+})();
+
+}
+function mountLive(route) {
+  document.querySelectorAll('.view-surf, .view-social').forEach((s) => { s.innerHTML = ''; });
+  closePop();
+  state.gen++;
+  const sec = document.querySelector('.view[data-route="' + route + '"]');
+  sec.innerHTML = TEMPLATES[route];
+  sec.querySelectorAll('#credits').forEach((e) => { e.textContent = fmt(state.credits); });
+  sec.querySelectorAll('#views').forEach((e) => { e.textContent = state.views; });
+  const urls = { nextUrl: '/surf/next?g=' + state.gen, claimUrl: '/surf/claim?g=' + state.gen, reportUrl: '/surf/report/__ID__?g=' + state.gen, csrf: 'preview' };
+  if (route === 'surf') {
+    makeFrame(document.getElementById('frame'));
+    window.SURF = Object.assign({ dashboardUrl: '#dashboard' }, urls);
+    runSurf();
+  } else {
+    window.SOCIAL = Object.assign({ reasons: REASONS }, urls);
+    runSocial();
+  }
+  wire(sec);
+}
+
+/* ---------- links, forms and the little router ---------- */
+const toastEl = document.getElementById('pv-toast');
+function toast(t) { toastEl.textContent = t; toastEl.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove('show'), 3200); }
+function wire(root) {
+  root.querySelectorAll('a[data-ext]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toast('On the real site this opens ' + a.dataset.ext); }));
+  root.querySelectorAll('a[data-demo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toast(a.dataset.demo); }));
+  root.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const act = f.dataset.action || '';
+    if (act === '/login' || act === '/register') { location.hash = '#dashboard'; toast(act === '/login' ? 'Signed in as the sample member.' : 'On the real site you would now confirm your email, then get the 50-credit welcome bonus.'); return; }
+    if (act === '/logout') { location.hash = '#home'; toast('Signed out.'); return; }
+    if (act.startsWith('/upgrade') || act.includes('checkout') || act.includes('pay')) { toast('Payments are switched off in the preview. On the real site this opens Stripe or a crypto invoice.'); return; }
+    if (act === '/forgot-password') { toast('On the real site a reset link is emailed.'); return; }
+    toast('Preview only: on the real site this is saved.');
+  }));
+}
+wire(document);
+
+const views = Array.from(document.querySelectorAll('.view'));
+function show() {
+  let r = location.hash.slice(1) || 'home';
+  if (!views.some((v) => v.dataset.route === r)) r = 'home';
+  views.forEach((v) => { v.hidden = v.dataset.route !== r; });
+  if (r === 'surf' || r === 'social') mountLive(r);
+  else { document.querySelectorAll('.view-surf, .view-social').forEach((s) => { s.innerHTML = ''; }); closePop(); state.gen++; }
+  document.body.classList.toggle('pv-surfing', r === 'surf');
+  const group = r === 'surf' ? 's' : r === 'social' ? 'so' : r.startsWith('admin') ? 'a' : (['home','faq','top','login','register','terms','privacy','forgot'].includes(r) ? 'g' : 'm');
+  document.querySelectorAll('.pv-bar a').forEach((a) => a.classList.toggle('on', a.dataset.pv === group));
+  updatePills();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', show);
+show();
+})();
+</script>
+</body>
+</html>
