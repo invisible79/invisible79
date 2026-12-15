@@ -201,6 +201,21 @@ dialog.login-notice h2 { margin-top: 0; }
 .login-notice .ln-pass.ok { background: var(--foam); }
 .login-notice .ln-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
 .pass-shop .price-tag { font-size: 1.15rem; }
+/* Social Spotlight: one card and one page per platform */
+.tab.on { background: var(--deep); color: #fff; border-color: var(--deep); }
+.platform-tabs { margin-bottom: 18px; }
+.platform-card .pc-head { display: flex; gap: 14px; align-items: center; }
+.platform-card .pc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.platform-card { border-top: 4px solid var(--line); }
+.pc-instagram { border-top-color: #dd2a7b; }
+.pc-facebook { border-top-color: #1877f2; }
+.pc-x { border-top-color: #000; }
+.pc-youtube { border-top-color: #ff0000; }
+.platform-link { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
+.platform-link:hover { background: var(--foam); text-decoration: none; }
+.platform-link .go { color: var(--ocean); font-weight: 600; font-size: .9rem; }
+.grid.platform-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 700px) { .grid.platform-grid { grid-template-columns: 1fr; } }
 
 .view-surf{ position: fixed; inset: 0; overflow: hidden; z-index: 40; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #0f2a4a; color: #fff; }
 .view-surf .surfbar{
@@ -1341,7 +1356,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="tabs">
 <a class="tab" href="#m-home">🌐 Websites (2/3)</a>
 <a class="tab" href="#m-home">⭐ Social profiles (2/4)</a>
-</div>
+<a class="tab" href="#promote-instagram"><span class="pf pf-instagram" title="Instagram">IG</span> Instagram</a><a class="tab" href="#promote-facebook"><span class="pf pf-facebook" title="Facebook">f</span> Facebook</a><a class="tab" href="#promote-x"><span class="pf pf-x" title="X (Twitter)">𝕏</span> X (Twitter)</a><a class="tab" href="#promote-youtube"><span class="pf pf-youtube" title="YouTube">▶</span> YouTube</a></div>
 <section class="stack" id="websites" style="margin-top:18px">
 <div class="card">
 <h2>Add a website</h2>
@@ -1401,7 +1416,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="progress" style="margin:8px 0"><span style="width: 41%"></span></div>
 <div class="muted">
             200 visitors in this 24-hour period (goal 250).
-                            Time left: 16 hours 56 minutes.
+                            Time left: 16 hours 47 minutes.
                          Extended 1 time.         </div>
 <div style="margin-top:6px">Your site got only 212 visitors in the last 24 hours (the goal is 250 a day). It has 212 of the 1,000 visitors your pass guarantees, so we added 24 more hours for free. It keeps getting free visits until it reaches 1,000.</div> </div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
@@ -1513,28 +1528,205 @@ body.pv-surfing .pv-bar { display: none; }
 </section>
 <section class="stack" id="social" style="margin-top:36px">
 <div class="card">
-<h2>Add a social profile</h2>
-<form class="form inline" data-action="/sites" method="POST" novalidate="">
- <div style="flex:0 1 170px">
-<label for="kind">Platform</label>
-<select id="kind" name="kind" required="" style="width:100%">
-<option value="instagram">Instagram</option>
-<option value="facebook">Facebook</option>
-<option value="x">X (Twitter)</option>
-<option value="youtube">YouTube</option>
-</select>
+<h2 style="margin-top:0">Promote a social profile</h2>
+<p class="muted" style="margin-top:0">Each platform has its own page to add and manage profiles. You have used 2 of your 4 social profile slots.</p>
+<div class="grid four">
+<a class="platform-link" href="#promote-instagram">
+<span class="pf pf-instagram" title="Instagram">IG</span> <b>Instagram</b>
+<span class="muted">1 added · 1,940 visits</span>
+<span class="go">Add or manage →</span>
+</a>
+<a class="platform-link" href="#promote-facebook">
+<span class="pf pf-facebook" title="Facebook">f</span> <b>Facebook</b>
+<span class="muted">0 added · 0 visits</span>
+<span class="go">Add or manage →</span>
+</a>
+<a class="platform-link" href="#promote-x">
+<span class="pf pf-x" title="X (Twitter)">𝕏</span> <b>X (Twitter)</b>
+<span class="muted">0 added · 0 visits</span>
+<span class="go">Add or manage →</span>
+</a>
+<a class="platform-link" href="#promote-youtube">
+<span class="pf pf-youtube" title="YouTube">▶</span> <b>YouTube</b>
+<span class="muted">1 added · 2,675 visits</span>
+<span class="go">Add or manage →</span>
+</a>
 </div>
-<div style="flex:2 1 260px"><label for="social-url">Profile or channel link</label><input id="social-url" name="url" placeholder="https://www.instagram.com/yourname" required="" style="width:100%" type="text" value=""/></div>
-<div style="flex:1 1 200px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="Travel photos from Bali" required="" style="width:100%" type="text" value=""/></div>
-<button class="btn" type="submit">Add profile</button>
-</form>
 <div class="alert info" style="margin:14px 0 0">
-<b>How Social Spotlight works:</b> members visit your profile for 20 seconds and are paid for the <b>visit</b>.
-            Following, liking and subscribing are up to them and are <b>never rewarded</b>, because Instagram, Facebook, X and YouTube forbid paying for them, and your account would be the one punished.
-            Profile and channel links only: no posts, videos or shorts. Titles like "follow for follow" or "sub4sub" are refused.
+            Members visit your profile for 20 seconds and are paid for the <b>visit</b>. Following, liking and subscribing are up to them and are <b>never rewarded</b>, because Instagram, Facebook, X and YouTube forbid paying for them, and your account would be the one punished.
         </div>
 </div>
-
+</section>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view view-surf" data-route="surf" hidden></section>
+<section class="view" data-route="social" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="active" href="#social">Social</a>
+<a class="" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="page-head">
+<h1>Social Spotlight</h1>
+<div class="muted">Credits <b>1,284.50</b> · Today <b>137</b>/1,500</div>
+</div>
+<p>Pick a platform. Each one has its own earn page: visit member profiles for <b>20 seconds</b> and earn <b>0.5 credits</b> per visit. Want visitors yourself? Use <b>Promote</b> to add your profile.</p>
+<div class="grid two platform-grid">
+<div class="card platform-card pc-instagram">
+<div class="pc-head">
+<span class="pf big pf-instagram">IG</span>
+<div>
+<h2 style="margin:0">Instagram</h2>
+<div class="muted"><b>1</b> profile waiting for you</div>
+</div>
+</div>
+<div class="pc-actions">
+<a class="btn" href="#social-instagram">Earn on Instagram</a>
+<a class="btn secondary" href="#promote-instagram">Promote your Instagram (1)</a>
+</div>
+</div>
+<div class="card platform-card pc-facebook">
+<div class="pc-head">
+<span class="pf big pf-facebook">f</span>
+<div>
+<h2 style="margin:0">Facebook</h2>
+<div class="muted"><b>2</b> pages and profiles waiting for you</div>
+</div>
+</div>
+<div class="pc-actions">
+<a class="btn" href="#social-facebook">Earn on Facebook</a>
+<a class="btn secondary" href="#promote-facebook">Promote your Facebook</a>
+</div>
+</div>
+<div class="card platform-card pc-x">
+<div class="pc-head">
+<span class="pf big pf-x">𝕏</span>
+<div>
+<h2 style="margin:0">X (Twitter)</h2>
+<div class="muted"><b>1</b> profile waiting for you</div>
+</div>
+</div>
+<div class="pc-actions">
+<a class="btn" href="#social-x">Earn on X (Twitter)</a>
+<a class="btn secondary" href="#promote-x">Promote your X (Twitter)</a>
+</div>
+</div>
+<div class="card platform-card pc-youtube">
+<div class="pc-head">
+<span class="pf big pf-youtube">▶</span>
+<div>
+<h2 style="margin:0">YouTube</h2>
+<div class="muted"><b>1</b> channel waiting for you</div>
+</div>
+</div>
+<div class="pc-actions">
+<a class="btn" href="#social-youtube">Earn on YouTube</a>
+<a class="btn secondary" href="#promote-youtube">Promote your YouTube (1)</a>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:18px">
+<h3 style="margin-top:0">Rules</h3>
+<ul style="margin:0;padding-left:18px">
+<li>You are paid for <b>visiting</b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked, because Instagram, Facebook, X and YouTube forbid paying for it and ban accounts that take part.</li>
+<li>Never use bots, auto-clickers or several accounts. One account per IP address.</li>
+<li>Allow pop-ups for this site so profiles can open.</li>
+</ul>
+</div>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view view-social" data-route="social-instagram" hidden></section>
+<section class="view view-social" data-route="social-facebook" hidden></section>
+<section class="view view-social" data-route="social-x" hidden></section>
+<section class="view view-social" data-route="social-youtube" hidden></section>
+<section class="view" data-route="promote-instagram" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="active" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="tabs platform-tabs">
+<a class="tab" href="#sites">⭐ All platforms</a>
+<a class="tab on" href="#promote-instagram"><span class="pf pf-instagram" title="Instagram">IG</span> Instagram <span class="muted">(1)</span></a>
+<a class="tab" href="#promote-facebook"><span class="pf pf-facebook" title="Facebook">f</span> Facebook <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-x"><span class="pf pf-x" title="X (Twitter)">𝕏</span> X (Twitter) <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-youtube"><span class="pf pf-youtube" title="YouTube">▶</span> YouTube <span class="muted">(1)</span></a>
+</div>
+<div class="page-head">
+<h1><span class="pf pf-instagram" title="Instagram">IG</span> Promote your Instagram</h1>
+<span class="muted">2/4 social profile slots used · 1,284.50 credits available · 1 credit = 1 visit</span>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Add your Instagram profile</h2>
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
+ <input name="kind" type="hidden" value="instagram"/>
+<div style="flex:2 1 280px"><label for="social-url">Profile link</label><input id="social-url" name="url" placeholder="https://www.instagram.com/yourname" required="" style="width:100%" type="text" value=""/></div>
+<div style="flex:1 1 220px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="What your profile is about" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add profile</button>
+</form>
+<p class="muted" style="margin-bottom:0">Your public Instagram profile. Posts and reels are not accepted. Then assign credits: each visit of 20+ seconds uses 1 credit.
+        </p>
+<div class="alert info" style="margin:14px 0 0">
+        Members are paid for <b>visiting</b> your profile. Following, liking and subscribing are up to them and <b>never rewarded</b>: Instagram forbids paying for them, and the promoted account is the one that gets punished. Titles like "follow for follow" or "sub4sub" are refused.
+    </div>
+</div>
+<div class="stack" style="margin-top:18px">
 <div class="card">
 <div class="page-head" style="margin-bottom:8px">
 <div style="min-width:0">
@@ -1571,6 +1763,200 @@ body.pv-surfing .pv-bar { display: none; }
 </form>
 </details>
 </div>
+</div>
+<p style="margin-top:18px"><a href="#social-instagram">Earn credits by visiting other Instagram profiles →</a></p>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="promote-facebook" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="active" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="tabs platform-tabs">
+<a class="tab" href="#sites">⭐ All platforms</a>
+<a class="tab" href="#promote-instagram"><span class="pf pf-instagram" title="Instagram">IG</span> Instagram <span class="muted">(1)</span></a>
+<a class="tab on" href="#promote-facebook"><span class="pf pf-facebook" title="Facebook">f</span> Facebook <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-x"><span class="pf pf-x" title="X (Twitter)">𝕏</span> X (Twitter) <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-youtube"><span class="pf pf-youtube" title="YouTube">▶</span> YouTube <span class="muted">(1)</span></a>
+</div>
+<div class="page-head">
+<h1><span class="pf pf-facebook" title="Facebook">f</span> Promote your Facebook</h1>
+<span class="muted">2/4 social profile slots used · 1,284.50 credits available · 1 credit = 1 visit</span>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Add your Facebook page or profile</h2>
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
+ <input name="kind" type="hidden" value="facebook"/>
+<div style="flex:2 1 280px"><label for="social-url">Page or profile link</label><input id="social-url" name="url" placeholder="https://www.facebook.com/yourpage" required="" style="width:100%" type="text" value=""/></div>
+<div style="flex:1 1 220px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="What your page or profile is about" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add page or profile</button>
+</form>
+<p class="muted" style="margin-bottom:0">A public Facebook page or profile. Single posts and videos are not accepted. Then assign credits: each visit of 20+ seconds uses 1 credit.
+        </p>
+<div class="alert info" style="margin:14px 0 0">
+        Members are paid for <b>visiting</b> your page or profile. Following, liking and subscribing are up to them and <b>never rewarded</b>: Facebook forbids paying for them, and the promoted account is the one that gets punished. Titles like "follow for follow" or "sub4sub" are refused.
+    </div>
+</div>
+<div class="stack" style="margin-top:18px">
+<div class="card"><p class="muted" style="margin:0">You have not added your Facebook page or profile yet.</p></div>
+</div>
+<p style="margin-top:18px"><a href="#social-facebook">Earn credits by visiting other Facebook pages and profiles →</a></p>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="promote-x" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="active" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="tabs platform-tabs">
+<a class="tab" href="#sites">⭐ All platforms</a>
+<a class="tab" href="#promote-instagram"><span class="pf pf-instagram" title="Instagram">IG</span> Instagram <span class="muted">(1)</span></a>
+<a class="tab" href="#promote-facebook"><span class="pf pf-facebook" title="Facebook">f</span> Facebook <span class="muted">(0)</span></a>
+<a class="tab on" href="#promote-x"><span class="pf pf-x" title="X (Twitter)">𝕏</span> X (Twitter) <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-youtube"><span class="pf pf-youtube" title="YouTube">▶</span> YouTube <span class="muted">(1)</span></a>
+</div>
+<div class="page-head">
+<h1><span class="pf pf-x" title="X (Twitter)">𝕏</span> Promote your X (Twitter)</h1>
+<span class="muted">2/4 social profile slots used · 1,284.50 credits available · 1 credit = 1 visit</span>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Add your X (Twitter) profile</h2>
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
+ <input name="kind" type="hidden" value="x"/>
+<div style="flex:2 1 280px"><label for="social-url">Profile link</label><input id="social-url" name="url" placeholder="https://x.com/yourname" required="" style="width:100%" type="text" value=""/></div>
+<div style="flex:1 1 220px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="What your profile is about" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add profile</button>
+</form>
+<p class="muted" style="margin-bottom:0">Your public X (Twitter) profile. Single posts are not accepted. Then assign credits: each visit of 20+ seconds uses 1 credit.
+        </p>
+<div class="alert info" style="margin:14px 0 0">
+        Members are paid for <b>visiting</b> your profile. Following, liking and subscribing are up to them and <b>never rewarded</b>: X (Twitter) forbids paying for them, and the promoted account is the one that gets punished. Titles like "follow for follow" or "sub4sub" are refused.
+    </div>
+</div>
+<div class="stack" style="margin-top:18px">
+<div class="card"><p class="muted" style="margin:0">You have not added your X (Twitter) profile yet.</p></div>
+</div>
+<p style="margin-top:18px"><a href="#social-x">Earn credits by visiting other X (Twitter) profiles →</a></p>
+</div>
+</main>
+<footer>
+<div class="container">
+<div>
+<a href="#m-faq">How it works</a>
+<a href="#m-terms">Terms</a>
+<a href="#m-privacy">Privacy</a>
+<a href="#m-top">Top surfers</a>
+</div>
+<div>© 2026 TrafficTide</div>
+</div>
+</footer>
+</section>
+<section class="view" data-route="promote-youtube" hidden>
+<header class="topbar">
+<div class="container">
+<a class="brand" href="#m-home"><svg aria-hidden="true" class="wave" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#ff7a59" r="16"></circle><path d="M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z" fill="#fff" opacity=".95"></path><path d="M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"></path></svg>
+ TrafficTide</a>
+<nav class="nav">
+<a class="" href="#dashboard">Dashboard</a>
+<a href="#surf">Surf</a>
+<a class="" href="#social">Social</a>
+<a class="active" href="#sites">My sites</a>
+<a class="" href="#referrals">Referrals</a>
+<a class="" href="#upgrade">Upgrade</a>
+<a class="" href="#m-top">Top surfers</a>
+<a class="" href="#admin">Admin</a>
+<a class="credits-pill" href="#history" title="Your credits">1,284.50 cr</a>
+<a class="" href="#account">rifat</a>
+<form data-action="/logout" method="POST"><button class="linklike" type="submit">Sign out</button></form>
+</nav>
+</div>
+</header>
+<main>
+<div class="container">
+<div class="tabs platform-tabs">
+<a class="tab" href="#sites">⭐ All platforms</a>
+<a class="tab" href="#promote-instagram"><span class="pf pf-instagram" title="Instagram">IG</span> Instagram <span class="muted">(1)</span></a>
+<a class="tab" href="#promote-facebook"><span class="pf pf-facebook" title="Facebook">f</span> Facebook <span class="muted">(0)</span></a>
+<a class="tab" href="#promote-x"><span class="pf pf-x" title="X (Twitter)">𝕏</span> X (Twitter) <span class="muted">(0)</span></a>
+<a class="tab on" href="#promote-youtube"><span class="pf pf-youtube" title="YouTube">▶</span> YouTube <span class="muted">(1)</span></a>
+</div>
+<div class="page-head">
+<h1><span class="pf pf-youtube" title="YouTube">▶</span> Promote your YouTube</h1>
+<span class="muted">2/4 social profile slots used · 1,284.50 credits available · 1 credit = 1 visit</span>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Add your YouTube channel</h2>
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
+ <input name="kind" type="hidden" value="youtube"/>
+<div style="flex:2 1 280px"><label for="social-url">Channel link</label><input id="social-url" name="url" placeholder="https://www.youtube.com/@yourchannel" required="" style="width:100%" type="text" value=""/></div>
+<div style="flex:1 1 220px"><label for="social-title">Title</label><input id="social-title" maxlength="80" name="title" placeholder="What your channel is about" required="" style="width:100%" type="text" value=""/></div>
+<button class="btn" type="submit">Add channel</button>
+</form>
+<p class="muted" style="margin-bottom:0">Your YouTube channel page. Videos and shorts are not accepted, because YouTube forbids paid views. Then assign credits: each visit of 20+ seconds uses 1 credit.
+        </p>
+<div class="alert info" style="margin:14px 0 0">
+        Members are paid for <b>visiting</b> your channel. Following, liking and subscribing are up to them and <b>never rewarded</b>: YouTube forbids paying for them, and the promoted account is the one that gets punished. Titles like "follow for follow" or "sub4sub" are refused.
+    </div>
+</div>
+<div class="stack" style="margin-top:18px">
 <div class="card">
 <div class="page-head" style="margin-bottom:8px">
 <div style="min-width:0">
@@ -1607,7 +1993,8 @@ body.pv-surfing .pv-bar { display: none; }
 </form>
 </details>
 </div>
-</section>
+</div>
+<p style="margin-top:18px"><a href="#social-youtube">Earn credits by visiting other YouTube channels →</a></p>
 </div>
 </main>
 <footer>
@@ -1622,8 +2009,6 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 </footer>
 </section>
-<section class="view view-surf" data-route="surf" hidden></section>
-<section class="view view-social" data-route="social" hidden></section>
 <section class="view" data-route="referrals" hidden>
 <header class="topbar">
 <div class="container">
@@ -3073,7 +3458,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>fitwithomar</td>
-<td>3 minutes ago</td>
+<td>12 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
 <form data-action="/admin/reports/1/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
@@ -3083,7 +3468,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>techbyte</td>
-<td>3 minutes ago</td>
+<td>12 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
 <form data-action="/admin/reports/2/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
@@ -3093,7 +3478,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>maria_art</td>
-<td>3 minutes ago</td>
+<td>12 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
 <form data-action="/admin/reports/3/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
@@ -3103,7 +3488,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>Greenleaf houseplants<br/><a class="muted" data-ext="https://greenleaf-houseplants.example.com/" href="#" rel="noopener noreferrer">https://greenleaf-houseplants.example.com/</a> <span class="badge pending">pending</span></td>
 <td>Does not load / blank page</td>
 <td>sunrise_bakery</td>
-<td>3 minutes ago</td>
+<td>12 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
 <form data-action="/admin/reports/4/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
@@ -3318,7 +3703,7 @@ body.pv-surfing .pv-bar { display: none; }
 <script>
 (function () {
 'use strict';
-const TEMPLATES = {"surf": "\n<div class=\"surfbar\">\n<a class=\"brand\" href=\"#dashboard\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n<span>TrafficTide<\/span><\/a>\n<div class=\"timer\" id=\"timer\"><span id=\"timer-num\">\u2013<\/span><\/div>\n<div class=\"info\">\n<div class=\"title\" id=\"site-title\">Ready to surf<\/div>\n<div class=\"status\" id=\"status\">Press Start. Keep this tab open and visible to earn credits.<\/div>\n<\/div>\n<div class=\"stats\">\n<span>Credits <b id=\"credits\">1,284.50<\/b><\/span>\n<span>Today <b id=\"views\">137<\/b>/1,500<\/span>\n<\/div>\n<div class=\"controls\">\n<select aria-label=\"Report this site\" class=\"report\" disabled=\"\" id=\"report\">\n<option value=\"\">Report\u2026<\/option>\n<option value=\"broken\">Does not load / blank page<\/option>\n<option value=\"popups\">Pop-ups or redirects<\/option>\n<option value=\"adult\">Adult content<\/option>\n<option value=\"malware\">Malware, phishing or scam<\/option>\n<option value=\"other\">Other rule violation<\/option>\n<\/select>\n<button id=\"pause\" type=\"button\">Pause<\/button>\n<a href=\"#dashboard\">Exit<\/a>\n<\/div>\n<\/div>\n<div class=\"frame-wrap\">\n<div id=\"frame\" class=\"fake-frame\"><\/div>\n<\/div>\n<div class=\"overlay show\" id=\"overlay\">\n<div class=\"box\" id=\"overlay-box\">\n<h2>Ready to earn?<\/h2>\n<p>Sites will load one after another. Each one shows for 20 to 120 seconds, as its owner chose, and earns 0.5 credits for every 20 seconds. The timer pauses if you switch tabs or minimize the window.<\/p>\n<button class=\"btn\" id=\"start\" style=\"background:#ff7a59;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-weight:700;font-size:1.05rem;cursor:pointer\" type=\"button\">Start surfing<\/button>\n<\/div>\n<\/div>\n<div class=\"toast\" id=\"toast\"><\/div>\n\n\n", "social": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"page-head\">\n<h1>Social Spotlight<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit member profiles on Instagram, Facebook, X and YouTube. Each profile opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start<\/button>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n"};
+const TEMPLATES = {"surf": "\n<div class=\"surfbar\">\n<a class=\"brand\" href=\"#dashboard\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n<span>TrafficTide<\/span><\/a>\n<div class=\"timer\" id=\"timer\"><span id=\"timer-num\">\u2013<\/span><\/div>\n<div class=\"info\">\n<div class=\"title\" id=\"site-title\">Ready to surf<\/div>\n<div class=\"status\" id=\"status\">Press Start. Keep this tab open and visible to earn credits.<\/div>\n<\/div>\n<div class=\"stats\">\n<span>Credits <b id=\"credits\">1,284.50<\/b><\/span>\n<span>Today <b id=\"views\">137<\/b>/1,500<\/span>\n<\/div>\n<div class=\"controls\">\n<select aria-label=\"Report this site\" class=\"report\" disabled=\"\" id=\"report\">\n<option value=\"\">Report\u2026<\/option>\n<option value=\"broken\">Does not load / blank page<\/option>\n<option value=\"popups\">Pop-ups or redirects<\/option>\n<option value=\"adult\">Adult content<\/option>\n<option value=\"malware\">Malware, phishing or scam<\/option>\n<option value=\"other\">Other rule violation<\/option>\n<\/select>\n<button id=\"pause\" type=\"button\">Pause<\/button>\n<a href=\"#dashboard\">Exit<\/a>\n<\/div>\n<\/div>\n<div class=\"frame-wrap\">\n<div id=\"frame\" class=\"fake-frame\"><\/div>\n<\/div>\n<div class=\"overlay show\" id=\"overlay\">\n<div class=\"box\" id=\"overlay-box\">\n<h2>Ready to earn?<\/h2>\n<p>Sites will load one after another. Each one shows for 20 to 120 seconds, as its owner chose, and earns 0.5 credits for every 20 seconds. The timer pauses if you switch tabs or minimize the window.<\/p>\n<button class=\"btn\" id=\"start\" style=\"background:#ff7a59;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-weight:700;font-size:1.05rem;cursor:pointer\" type=\"button\">Start surfing<\/button>\n<\/div>\n<\/div>\n<div class=\"toast\" id=\"toast\"><\/div>\n\n\n", "social-instagram": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"tabs platform-tabs\">\n<a class=\"tab\" href=\"#social\">\u2b50 All platforms<\/a>\n<a class=\"tab on\" href=\"#social-instagram\"><span class=\"pf pf-instagram\" title=\"Instagram\">IG<\/span> Instagram <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-facebook\"><span class=\"pf pf-facebook\" title=\"Facebook\">f<\/span> Facebook <span class=\"muted\">(2)<\/span><\/a>\n<a class=\"tab\" href=\"#social-x\"><span class=\"pf pf-x\" title=\"X (Twitter)\">\ud835\udd4f<\/span> X (Twitter) <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-youtube\"><span class=\"pf pf-youtube\" title=\"YouTube\">\u25b6<\/span> YouTube <span class=\"muted\">(1)<\/span><\/a>\n<\/div>\n<div class=\"page-head\">\n<h1><span class=\"pf pf-instagram\" title=\"Instagram\">IG<\/span> Earn on Instagram<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit members' Instagram profiles. Each one opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<p class=\"muted\">1 waiting right now.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start earning on Instagram<\/button>\n<p style=\"margin-bottom:0\"><a href=\"#promote-instagram\">Promote your own Instagram instead \u2192<\/a><\/p>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n", "social-facebook": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"tabs platform-tabs\">\n<a class=\"tab\" href=\"#social\">\u2b50 All platforms<\/a>\n<a class=\"tab\" href=\"#social-instagram\"><span class=\"pf pf-instagram\" title=\"Instagram\">IG<\/span> Instagram <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab on\" href=\"#social-facebook\"><span class=\"pf pf-facebook\" title=\"Facebook\">f<\/span> Facebook <span class=\"muted\">(2)<\/span><\/a>\n<a class=\"tab\" href=\"#social-x\"><span class=\"pf pf-x\" title=\"X (Twitter)\">\ud835\udd4f<\/span> X (Twitter) <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-youtube\"><span class=\"pf pf-youtube\" title=\"YouTube\">\u25b6<\/span> YouTube <span class=\"muted\">(1)<\/span><\/a>\n<\/div>\n<div class=\"page-head\">\n<h1><span class=\"pf pf-facebook\" title=\"Facebook\">f<\/span> Earn on Facebook<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit members' Facebook pages and profiles. Each one opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<p class=\"muted\">2 waiting right now.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start earning on Facebook<\/button>\n<p style=\"margin-bottom:0\"><a href=\"#promote-facebook\">Promote your own Facebook instead \u2192<\/a><\/p>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n", "social-x": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"tabs platform-tabs\">\n<a class=\"tab\" href=\"#social\">\u2b50 All platforms<\/a>\n<a class=\"tab\" href=\"#social-instagram\"><span class=\"pf pf-instagram\" title=\"Instagram\">IG<\/span> Instagram <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-facebook\"><span class=\"pf pf-facebook\" title=\"Facebook\">f<\/span> Facebook <span class=\"muted\">(2)<\/span><\/a>\n<a class=\"tab on\" href=\"#social-x\"><span class=\"pf pf-x\" title=\"X (Twitter)\">\ud835\udd4f<\/span> X (Twitter) <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-youtube\"><span class=\"pf pf-youtube\" title=\"YouTube\">\u25b6<\/span> YouTube <span class=\"muted\">(1)<\/span><\/a>\n<\/div>\n<div class=\"page-head\">\n<h1><span class=\"pf pf-x\" title=\"X (Twitter)\">\ud835\udd4f<\/span> Earn on X (Twitter)<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit members' X (Twitter) profiles. Each one opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<p class=\"muted\">1 waiting right now.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start earning on X (Twitter)<\/button>\n<p style=\"margin-bottom:0\"><a href=\"#promote-x\">Promote your own X (Twitter) instead \u2192<\/a><\/p>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n", "social-youtube": "\n<header class=\"topbar\">\n<div class=\"container\">\n<a class=\"brand\" href=\"#m-home\"><svg aria-hidden=\"true\" class=\"wave\" viewbox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" fill=\"#ff7a59\" r=\"16\"><\/circle><path d=\"M4 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3v5a12 12 0 0 1-24 0z\" fill=\"#fff\" opacity=\".95\"><\/path><path d=\"M6 13c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"2\"><\/path><\/svg>\n TrafficTide<\/a>\n<nav class=\"nav\">\n<a class=\"\" href=\"#dashboard\">Dashboard<\/a>\n<a href=\"#surf\">Surf<\/a>\n<a class=\"active\" href=\"#social\">Social<\/a>\n<a class=\"\" href=\"#sites\">My sites<\/a>\n<a class=\"\" href=\"#referrals\">Referrals<\/a>\n<a class=\"\" href=\"#upgrade\">Upgrade<\/a>\n<a class=\"\" href=\"#m-top\">Top surfers<\/a>\n<a class=\"\" href=\"#admin\">Admin<\/a>\n<a class=\"credits-pill\" href=\"#history\" title=\"Your credits\">1,284.50 cr<\/a>\n<a class=\"\" href=\"#account\">rifat<\/a>\n<form data-action=\"/logout\" method=\"POST\"><button class=\"linklike\" type=\"submit\">Sign out<\/button><\/form>\n<\/nav>\n<\/div>\n<\/header>\n<main>\n<div class=\"container\">\n<div class=\"tabs platform-tabs\">\n<a class=\"tab\" href=\"#social\">\u2b50 All platforms<\/a>\n<a class=\"tab\" href=\"#social-instagram\"><span class=\"pf pf-instagram\" title=\"Instagram\">IG<\/span> Instagram <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab\" href=\"#social-facebook\"><span class=\"pf pf-facebook\" title=\"Facebook\">f<\/span> Facebook <span class=\"muted\">(2)<\/span><\/a>\n<a class=\"tab\" href=\"#social-x\"><span class=\"pf pf-x\" title=\"X (Twitter)\">\ud835\udd4f<\/span> X (Twitter) <span class=\"muted\">(1)<\/span><\/a>\n<a class=\"tab on\" href=\"#social-youtube\"><span class=\"pf pf-youtube\" title=\"YouTube\">\u25b6<\/span> YouTube <span class=\"muted\">(1)<\/span><\/a>\n<\/div>\n<div class=\"page-head\">\n<h1><span class=\"pf pf-youtube\" title=\"YouTube\">\u25b6<\/span> Earn on YouTube<\/h1>\n<div class=\"muted\">Credits <b id=\"credits\">1,284.50<\/b> \u00b7 Today <b id=\"views\">137<\/b>/1,500<\/div>\n<\/div>\n<div class=\"card social-stage\" id=\"stage\">\n<div id=\"panel\">\n<p>Visit members' YouTube channels. Each one opens in a small window. Keep it open for <b>20 seconds<\/b> to earn <b>0.5 credits<\/b>.<\/p>\n<p class=\"muted\">1 waiting right now.<\/p>\n<button class=\"btn big\" id=\"start\" type=\"button\">Start earning on YouTube<\/button>\n<p style=\"margin-bottom:0\"><a href=\"#promote-youtube\">Promote your own YouTube instead \u2192<\/a><\/p>\n<\/div>\n<\/div>\n<div class=\"card\" style=\"max-width:560px;margin:18px auto 0\">\n<h3>Rules<\/h3>\n<ul style=\"margin:0;padding-left:18px\">\n<li>You are paid for <b>visiting<\/b>. Follow, like or subscribe only if you genuinely want to. It is never rewarded or checked.<\/li>\n<li>Never use bots, auto-clickers or several accounts. One account per IP address.<\/li>\n<li>Allow pop-ups for this site so profiles can open.<\/li>\n<li>See something that breaks the rules? Use <b>Report<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n\n<\/div>\n<\/main>\n<footer>\n<div class=\"container\">\n<div>\n<a href=\"#m-faq\">How it works<\/a>\n<a href=\"#m-terms\">Terms<\/a>\n<a href=\"#m-privacy\">Privacy<\/a>\n<a href=\"#m-top\">Top surfers<\/a>\n<\/div>\n<div>\u00a9 2026 TrafficTide<\/div>\n<\/div>\n<\/footer>\n"};
 const SITES = {"web": [{"id": 7, "title": "Fit with Omar: 30-day workouts", "url": "https://fit-with-omar.example.com/", "kind": "website", "platform": "Website", "seconds": 60, "pass_": true}, {"id": 5, "title": "Sunrise Bakery: fresh bread daily", "url": "https://sunrise-bakery.example.com/", "kind": "website", "platform": "Website", "seconds": 20, "pass_": false}, {"id": 6, "title": "Nadia Travels: budget trips in Asia", "url": "https://nadia-travels.example.com/", "kind": "website", "platform": "Website", "seconds": 30, "pass_": false}, {"id": 8, "title": "TechByte newsletter", "url": "https://techbyte-newsletter.example.com/", "kind": "website", "platform": "Website", "seconds": 20, "pass_": false}, {"id": 10, "title": "Dhaka Deals: daily coupons", "url": "https://dhaka-deals.example.com/", "kind": "website", "platform": "Website", "seconds": 40, "pass_": false}, {"id": 11, "title": "Code with Sam", "url": "https://code-with-sam.example.com/", "kind": "website", "platform": "Website", "seconds": 120, "pass_": false}, {"id": 13, "title": "Pixelcraft web design", "url": "https://pixelcraft-web-design.example.com/", "kind": "website", "platform": "Website", "seconds": 50, "pass_": false}], "social": [{"id": 15, "title": "Urban Eats food photos", "url": "https://www.instagram.com/urban_eats_food_photos/", "kind": "instagram", "platform": "Instagram", "seconds": 20}, {"id": 17, "title": "Homechef Tania recipes", "url": "https://www.facebook.com/homechef-tania-recipes", "kind": "facebook", "platform": "Facebook", "seconds": 20}, {"id": 18, "title": "PetPals adoption page", "url": "https://www.facebook.com/petpals-adoption-page", "kind": "facebook", "platform": "Facebook", "seconds": 20}, {"id": 19, "title": "Startup Sara: founder notes", "url": "https://x.com/startupsara", "kind": "x", "platform": "X (Twitter)", "seconds": 20}, {"id": 21, "title": "Music Ray guitar lessons", "url": "https://www.youtube.com/@musicrayguitarlessons", "kind": "youtube", "platform": "YouTube", "seconds": 20}]};
 const REASONS = { broken: 'Does not load / blank page', popups: 'Pop-ups or redirects', adult: 'Adult content', malware: 'Malware, phishing or scam', other: 'Other rule violation' };
 const PALETTE = [['#ff7a59','#ffb199'],['#1e6fb8','#5fb0f0'],['#2e8b57','#8fd19e'],['#7b4bb7','#c7a6f0'],['#c0392b','#f1948a'],['#d4a017','#f7dc6f'],['#16a085','#76d7c4']];
@@ -3337,6 +3722,7 @@ function fakeServer(url, body) {
   if (u.pathname === '/surf/next') {
     state.n++;
     const social = body.mode === 'social';
+    const plat = social && body.platform ? body.platform : null;
     if (state.n % 5 === 0) {
       const target = ICON_NAMES[Math.floor(Math.random() * ICON_NAMES.length)];
       const options = shuffle([target, ...shuffle(ICON_NAMES.filter((i) => i !== target)).slice(0, 3)]);
@@ -3344,7 +3730,8 @@ function fakeServer(url, body) {
       state.pending[token] = { check: target };
       return { type: 'check', token, target, options };
     }
-    const list = social ? SITES.social : SITES.web;
+    const list = social ? SITES.social.filter((s) => !plat || s.kind === plat) : SITES.web;
+    if (!list.length) return { type: 'empty', message: 'No ' + ({ instagram: 'Instagram', facebook: 'Facebook', x: 'X (Twitter)', youtube: 'YouTube' }[plat] || 'social') + ' profiles are waiting right now. Please try again in a minute.' };
     const site = list[(social ? state.soc++ : state.web++) % list.length];
     const token = 'v' + state.n;
     state.pending[token] = { site };
@@ -3406,11 +3793,12 @@ window.open = function (url) {
   const site = SITES.social.find((s) => s.url === url);
   if (!site) return null;
   const [a, b] = hue(site.id * 5);
+  const L = { youtube: ['videos', 'subscribers', 'playlists'], facebook: ['posts', 'followers', 'likes'] }[site.kind] || ['posts', 'followers', 'following'];
   const handle = (url.replace(/\/$/, '').split('/').pop() || '').replace(/^@/, '');
   document.getElementById('pv-pop-url').textContent = url;
   const box = document.getElementById('pv-pop-body');
   box.innerHTML = '<div class="avatar" style="background:linear-gradient(135deg,' + a + ',' + b + ')"></div><div style="font-weight:800" class="h"></div><div class="t" style="color:#55606c;font-size:14px;margin-top:4px"></div>' +
-    '<div class="counts"><span><b>' + (40 + site.id * 7) + '</b>posts</span><span><b>' + (1 + site.id % 9) + '.' + (site.id % 10) + 'k</b>followers</span><span><b>' + (120 + site.id * 3) + '</b>following</span></div>' +
+    '<div class="counts"><span><b>' + (40 + site.id * 7) + '</b>' + L[0] + '</span><span><b>' + (1 + site.id % 9) + '.' + (site.id % 10) + 'k</b>' + L[1] + '</span><span><b>' + (120 + site.id * 3) + '</b>' + L[2] + '</span></div>' +
     '<div class="tiles">' + [0,1,2,3,4,5].map((i) => '<div style="background:linear-gradient(' + (i * 60) + 'deg,' + a + ',' + b + ')"></div>').join('') + '</div>';
   box.querySelector('.avatar').textContent = handle.charAt(0).toUpperCase();
   box.querySelector('.h').textContent = '@' + handle + ' · ' + site.platform;
@@ -3421,7 +3809,11 @@ window.open = function (url) {
 };
 
 /* ---------- the two surf scripts, unchanged from the real site ---------- */
+const liveTimers = [];
+function stopLive() { liveTimers.splice(0).forEach((id) => { clearInterval(id); clearTimeout(id); }); }
 function runSurf() {
+const setInterval = (f, ms) => { const id = window.setInterval(f, ms); liveTimers.push(id); return id; };
+const setTimeout = (f, ms) => { const id = window.setTimeout(f, ms); liveTimers.push(id); return id; };
 /*
  * TrafficTide auto-surf.
  * Asks the server for the next site, shows it in a sandboxed frame, counts
@@ -3631,6 +4023,8 @@ function runSurf() {
 
 }
 function runSocial() {
+const setInterval = (f, ms) => { const id = window.setInterval(f, ms); liveTimers.push(id); return id; };
+const setTimeout = (f, ms) => { const id = window.setTimeout(f, ms); liveTimers.push(id); return id; };
 /*
  * Social Spotlight surfing.
  * Browsers only allow pop-up windows after a click, so each profile opens
@@ -3684,7 +4078,7 @@ function runSocial() {
         busy = true;
         current = null;
         render('<p>Loading next profile…</p>');
-        const data = await post(cfg.nextUrl, { mode: 'social' });
+        const data = await post(cfg.nextUrl, { mode: 'social', platform: cfg.platform || null });
         busy = false;
 
         if (data.type === 'view') {
@@ -3807,6 +4201,7 @@ function runSocial() {
 
 }
 function mountLive(route) {
+  stopLive();
   document.querySelectorAll('.view-surf, .view-social').forEach((s) => { s.innerHTML = ''; });
   closePop();
   state.gen++;
@@ -3820,7 +4215,7 @@ function mountLive(route) {
     window.SURF = Object.assign({ dashboardUrl: '#dashboard' }, urls);
     runSurf();
   } else {
-    window.SOCIAL = Object.assign({ reasons: REASONS }, urls);
+    window.SOCIAL = Object.assign({ reasons: REASONS, platform: route.slice(7) }, urls);
     runSocial();
   }
   wire(sec);
@@ -3850,10 +4245,10 @@ function show() {
   let r = location.hash.slice(1) || 'home';
   if (!views.some((v) => v.dataset.route === r)) r = 'home';
   views.forEach((v) => { v.hidden = v.dataset.route !== r; });
-  if (r === 'surf' || r === 'social') mountLive(r);
-  else { document.querySelectorAll('.view-surf, .view-social').forEach((s) => { s.innerHTML = ''; }); closePop(); state.gen++; }
+  if (r === 'surf' || r.startsWith('social-')) mountLive(r);
+  else { stopLive(); document.querySelectorAll('.view-surf, .view-social').forEach((s) => { s.innerHTML = ''; }); closePop(); state.gen++; }
   document.body.classList.toggle('pv-surfing', r === 'surf');
-  const group = r === 'surf' ? 's' : r === 'social' ? 'so' : r.startsWith('admin') ? 'a' : (['home','faq','top','login','register','terms','privacy','forgot'].includes(r) ? 'g' : 'm');
+  const group = r === 'surf' ? 's' : r.startsWith('social') ? 'so' : r.startsWith('admin') ? 'a' : (['home','faq','top','login','register','terms','privacy','forgot'].includes(r) ? 'g' : 'm');
   document.querySelectorAll('.pv-bar a').forEach((a) => a.classList.toggle('on', a.dataset.pv === group));
   updatePills();
   window.scrollTo(0, 0);
