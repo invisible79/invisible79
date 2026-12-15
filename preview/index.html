@@ -194,6 +194,13 @@ summary { cursor: pointer; font-weight: 600; color: var(--ocean); }
 .social-stage .hint { font-size: .9rem; color: var(--muted); }
 .site-stats { display: flex; gap: 10px 22px; flex-wrap: wrap; }
 .site-stats .stat { min-width: 92px; }
+/* Notice shown after each sign-in */
+dialog.login-notice { position: fixed; inset: 0; margin: auto; z-index: 70; width: min(520px, calc(100% - 32px)); height: fit-content; max-height: 85vh; overflow: auto; border: 0; border-radius: 16px; padding: 24px; color: var(--ink, #10243a); box-shadow: 0 0 0 100vmax rgba(9, 22, 38, .55), 0 20px 60px rgba(0,0,0,.35); }
+dialog.login-notice h2 { margin-top: 0; }
+.login-notice .ln-pass { background: #e8f7ef; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.login-notice .ln-pass.ok { background: var(--foam); }
+.login-notice .ln-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.pass-shop .price-tag { font-size: 1.15rem; }
 
 .view-surf{ position: fixed; inset: 0; overflow: hidden; z-index: 40; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #0f2a4a; color: #fff; }
 .view-surf .surfbar{
@@ -310,7 +317,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="container">
 <div class="counters">
 <div class="counter"><b>31</b><span>members (+1 today)</span></div>
-<div class="counter"><b>15</b><span>sites being promoted</span></div>
+<div class="counter"><b>16</b><span>sites being promoted</span></div>
 <div class="counter"><b>6,155</b><span>visits delivered today</span></div>
 <div class="counter"><b>20–120s</b><span>visit lengths you choose</span></div>
 </div>
@@ -707,8 +714,8 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="card auth-card">
 <h1>Welcome back</h1>
 <form class="form" data-action="/login" method="POST">
- <div><label for="email">Email</label><input autocomplete="email" autofocus="" id="email" name="email" required="" type="email" value=""/></div>
-<div><label for="password">Password</label><input autocomplete="current-password" id="password" name="password" required="" type="password"/></div>
+ <div><label for="email">Email</label><input autocomplete="email" autofocus="" id="email" name="email" required="" type="email" value="rifat@example.com"/></div>
+<div><label for="password">Password</label><input autocomplete="current-password" id="password" name="password" required="" type="password" value="password"/></div>
 <label class="check"><input name="remember" type="checkbox" value="1"/> Keep me signed in</label>
 <button class="btn" type="submit">Sign in</button>
 <p class="muted"><a href="#forgot">Forgot your password?</a> · <a href="#register">Create an account</a></p>
@@ -746,7 +753,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="card auth-card">
 <h1>Create your free account</h1>
 <p class="muted">Get 50 free credits once you confirm your email.</p>
-<form class="form" data-action="/register" method="POST">
+<form class="form" data-action="/register" method="POST" novalidate="">
  <div><label for="username">Username</label><input autocomplete="username" id="username" maxlength="20" minlength="3" name="username" pattern="[A-Za-z0-9_\-]+" required="" type="text" value=""/></div>
 <div><label for="email">Email</label><input autocomplete="email" id="email" name="email" required="" type="email" value=""/></div>
 <div><label for="password">Password</label><input autocomplete="new-password" id="password" minlength="8" name="password" required="" type="password"/></div>
@@ -880,7 +887,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="card auth-card">
 <h1>Reset your password</h1>
 <p class="muted">Enter your email and we will send you a reset link.</p>
-<form class="form" data-action="/forgot-password" method="POST">
+<form class="form" data-action="/forgot-password" method="POST" novalidate="">
  <div><label for="email">Email</label><input autofocus="" id="email" name="email" required="" type="email" value=""/></div>
 <button class="btn" type="submit">Send reset link</button>
 </form>
@@ -934,7 +941,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="container">
 <div class="counters">
 <div class="counter"><b>31</b><span>members (+1 today)</span></div>
-<div class="counter"><b>15</b><span>sites being promoted</span></div>
+<div class="counter"><b>16</b><span>sites being promoted</span></div>
 <div class="counter"><b>6,155</b><span>visits delivered today</span></div>
 <div class="counter"><b>20–120s</b><span>visit lengths you choose</span></div>
 </div>
@@ -1200,11 +1207,22 @@ body.pv-surfing .pv-bar { display: none; }
 </header>
 <main>
 <div class="container">
+<dialog aria-labelledby="login-notice-title" class="login-notice" open="">
+<h2 id="login-notice-title">⚡ Your Traffic Pass is running</h2>
+<div class="ln-pass">
+<b>Rifat Gadget Shop</b>: <b>UNLIMITED visitors</b>
+                     until Dec 16, 03:05 UTC                     · 412 visitors so far, 1,000 guaranteed.
+                    <div class="muted" style="margin-top:4px">Your site got only 212 visitors in the last 24 hours (the goal is 250 a day). It has 212 of the 1,000 visitors your pass guarantees, so we added 24 more hours for free. It keeps getting free visits until it reaches 1,000.</div> </div>
+<form class="ln-actions" data-action="" method="dialog" novalidate="">
+<button class="btn" type="submit">Great, thanks</button>
+</form>
+</dialog>
 <div class="page-head">
 <h1>Hi rifat</h1>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <a class="btn big" href="#surf">Surf websites</a>
 <a class="btn big secondary" href="#social">⭐ Social Spotlight</a>
+<a class="btn big secondary" href="#upgrade">⚡ Unlimited visitors</a>
 </div>
 </div>
 <div class="alert info"><b>Traffic Pass · Rifat Gadget Shop:</b> Your site got only 212 visitors in the last 24 hours (the goal is 250 a day). It has 212 of the 1,000 visitors your pass guarantees, so we added 24 more hours for free. It keeps getting free visits until it reaches 1,000. <a href="#sites">See progress</a></div>
@@ -1239,7 +1257,7 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="card">
 <h2>Your links</h2>
 <p><b>Promotion (PTP) link</b>: earn 0.5 credits per unique visitor. Paid visits today: 14.</p>
-<p><code>https://traffictide.example/p/xmmnvoofbf</code></p>
+<p><code>https://traffictide.example/p/guchhasbdz</code></p>
 <p><b>Referral link</b>: earn 10% of what your referrals earn.</p>
 <p><code>https://traffictide.example/r/rifat</code></p>
 </div>
@@ -1254,8 +1272,8 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
 <span><span class="pf pf-web" title="Website">🌐</span>
- Tech tips blog <span class="badge pending">pending</span></span>
-<span class="muted">150 cr · 0 today</span>
+ Tech tips blog <span class="badge active">active</span></span>
+<span class="muted">150 cr · 3 today</span>
 </div>
 <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
 <span><span class="pf pf-instagram" title="Instagram">IG</span> Street photography from Dhaka <span class="badge active">active</span></span>
@@ -1327,7 +1345,7 @@ body.pv-surfing .pv-bar { display: none; }
 <section class="stack" id="websites" style="margin-top:18px">
 <div class="card">
 <h2>Add a website</h2>
-<form class="form inline" data-action="/sites" method="POST">
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
  <input name="kind" type="hidden" value="website"/>
 <div style="flex:2 1 280px"><label for="url">Address</label><input id="url" name="url" placeholder="https://your-site.com/" required="" style="width:100%" type="url" value=""/></div>
 <div style="flex:1 1 200px"><label for="title">Title</label><input id="title" maxlength="80" name="title" required="" style="width:100%" type="text" value=""/></div>
@@ -1352,7 +1370,8 @@ body.pv-surfing .pv-bar { display: none; }
 <p class="muted" style="margin-top:10px">Longer visits give people more time on your page and cost more credits per visit. Shown in the auto-surf frame. The site must open inside a frame and follow the <a href="#m-terms">rules</a>: no pop-ups, redirects or adult content.</p>
 </div>
 <div class="card pass-info">
-<h2 style="margin-top:0">⚡ 24-hour Traffic Pass · from $2.00</h2>
+<h2 style="margin-top:0">⚡ Unlimited visitors for 24 hours · from $2.00</h2>
+<p style="margin-top:0">Buy it with the button on any approved website below, or on the <a href="#upgrade">Upgrade</a> page.</p>
 <ul style="margin:0 0 10px;padding-left:18px">
 <li><b>Unlimited visits for 24 hours</b> to one website, with no credits spent.</li>
 <li>Your site is shown <b>before other sites</b> in auto-surf and on members' promotion (PTP) links.</li>
@@ -1376,32 +1395,32 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 <div class="alert ok" style="margin-bottom:12px">
 <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-<b>⚡ Traffic Pass running: free visits, shown first</b>
+<b>⚡ Traffic Pass running: UNLIMITED visitors  until Dec 16, 03:05 UTC · no credits used · shown first</b>
 <span>412 / 1,000 visitors</span>
 </div>
 <div class="progress" style="margin:8px 0"><span style="width: 41%"></span></div>
 <div class="muted">
             200 visitors in this 24-hour period (goal 250).
-                            Time left: 16 hours 58 minutes.
+                            Time left: 16 hours 56 minutes.
                          Extended 1 time.         </div>
 <div style="margin-top:6px">Your site got only 212 visitors in the last 24 hours (the goal is 250 a day). It has 212 of the 1,000 visitors your pass guarantees, so we added 24 more hours for free. It keeps getting free visits until it reaches 1,000.</div> </div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<form class="form inline" data-action="/sites/1/assign" method="POST">
+<form class="form inline" data-action="/sites/1/assign" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small" type="submit">Assign</button>
 </form>
-<form class="form inline" data-action="/sites/1/withdraw" method="POST">
+<form class="form inline" data-action="/sites/1/withdraw" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small secondary" type="submit">Take back</button>
 </form>
-<form data-action="/sites/1/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
-<form data-action="/sites/1" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+<form data-action="/sites/1/toggle" method="POST" novalidate=""><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/1" method="POST" novalidate="" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
  <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
 </form>
 </div>
 <details>
 <summary>Settings</summary>
-<form class="form inline" data-action="/sites/1" method="POST" style="margin-top:10px">
+<form class="form inline" data-action="/sites/1" method="POST" novalidate="" style="margin-top:10px">
  <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Rifat Gadget Shop"/></div>
 <div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value="500"/></div>
 <div><label>Visit length</label><select disabled="" id="len-1" name="visit_seconds" style="width:100%" title="Locked while a Traffic Pass is running">
@@ -1427,32 +1446,49 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="page-head" style="margin-bottom:8px">
 <div style="min-width:0">
 <h3 style="margin:0"><span class="pf pf-web" title="Website">🌐</span>
- Tech tips blog <span class="badge pending">pending</span></h3>
+ Tech tips blog <span class="badge active">active</span></h3>
 <a class="muted" data-ext="https://rifat-blog.example.com/" href="#" rel="noopener noreferrer" style="word-break:break-all">https://rifat-blog.example.com/</a>
 </div>
 <div class="site-stats">
 <div class="stat"><b>150</b><span>credits (100 visits)</span></div>
-<div class="stat"><b>30 s</b><span>per visit · 1.5 cr</span></div> <div class="stat"><b>0</b><span>visits today</span></div>
-<div class="stat"><b>0</b><span>total visits</span></div>
+<div class="stat"><b>30 s</b><span>per visit · 1.5 cr</span></div> <div class="stat"><b>3</b><span>visits today</span></div>
+<div class="stat"><b>320</b><span>total visits</span></div>
 </div>
 </div>
-<div class="alert info">Waiting for approval. You can already assign credits.</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+<span><b>⚡ Unlimited visitors for 24 hours</b> for this site: <b>$3.00</b> (30-second visits, 1,000 visitors guaranteed)</span>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="pass"/>
+<input name="key" type="hidden" value="pass"/>
+<input name="provider" type="hidden" value="stripe"/>
+<input name="site" type="hidden" value="2"/> <button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="pass"/>
+<input name="key" type="hidden" value="pass"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<input name="site" type="hidden" value="2"/> <button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
+</div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<form class="form inline" data-action="/sites/2/assign" method="POST">
+<form class="form inline" data-action="/sites/2/assign" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small" type="submit">Assign</button>
 </form>
-<form class="form inline" data-action="/sites/2/withdraw" method="POST">
+<form class="form inline" data-action="/sites/2/withdraw" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small secondary" type="submit">Take back</button>
 </form>
-<form data-action="/sites/2" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+<form data-action="/sites/2/toggle" method="POST" novalidate=""><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/2" method="POST" novalidate="" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
  <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
 </form>
 </div>
 <details>
 <summary>Settings</summary>
-<form class="form inline" data-action="/sites/2" method="POST" style="margin-top:10px">
+<form class="form inline" data-action="/sites/2" method="POST" novalidate="" style="margin-top:10px">
  <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Tech tips blog"/></div>
 <div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value="500"/></div>
 <div><label>Visit length</label><select id="len-2" name="visit_seconds" style="width:100%">
@@ -1478,7 +1514,7 @@ body.pv-surfing .pv-bar { display: none; }
 <section class="stack" id="social" style="margin-top:36px">
 <div class="card">
 <h2>Add a social profile</h2>
-<form class="form inline" data-action="/sites" method="POST">
+<form class="form inline" data-action="/sites" method="POST" novalidate="">
  <div style="flex:0 1 170px">
 <label for="kind">Platform</label>
 <select id="kind" name="kind" required="" style="width:100%">
@@ -1512,22 +1548,22 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 </div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<form class="form inline" data-action="/sites/3/assign" method="POST">
+<form class="form inline" data-action="/sites/3/assign" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small" type="submit">Assign</button>
 </form>
-<form class="form inline" data-action="/sites/3/withdraw" method="POST">
+<form class="form inline" data-action="/sites/3/withdraw" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small secondary" type="submit">Take back</button>
 </form>
-<form data-action="/sites/3/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
-<form data-action="/sites/3" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+<form data-action="/sites/3/toggle" method="POST" novalidate=""><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/3" method="POST" novalidate="" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
  <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
 </form>
 </div>
 <details>
 <summary>Settings</summary>
-<form class="form inline" data-action="/sites/3" method="POST" style="margin-top:10px">
+<form class="form inline" data-action="/sites/3" method="POST" novalidate="" style="margin-top:10px">
  <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Street photography from Dhaka"/></div>
 <div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value=""/></div>
 <div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
@@ -1548,22 +1584,22 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 </div>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<form class="form inline" data-action="/sites/4/assign" method="POST">
+<form class="form inline" data-action="/sites/4/assign" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small" type="submit">Assign</button>
 </form>
-<form class="form inline" data-action="/sites/4/withdraw" method="POST">
+<form class="form inline" data-action="/sites/4/withdraw" method="POST" novalidate="">
  <input min="1" name="amount" placeholder="Credits" required="" step="1" style="width:120px" type="number"/>
 <button class="btn small secondary" type="submit">Take back</button>
 </form>
-<form data-action="/sites/4/toggle" method="POST"><button class="btn small ghost" type="submit">Pause</button></form>
-<form data-action="/sites/4" method="POST" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
+<form data-action="/sites/4/toggle" method="POST" novalidate=""><button class="btn small ghost" type="submit">Pause</button></form>
+<form data-action="/sites/4" method="POST" novalidate="" onsubmit="return confirm('Delete this? Its remaining credits come back to you.')">
  <input name="_method" type="hidden" value="DELETE"/> <button class="btn small danger" type="submit">Delete</button>
 </form>
 </div>
 <details>
 <summary>Settings</summary>
-<form class="form inline" data-action="/sites/4" method="POST" style="margin-top:10px">
+<form class="form inline" data-action="/sites/4" method="POST" novalidate="" style="margin-top:10px">
  <input name="_method" type="hidden" value="PUT"/> <div><label>Title</label><input maxlength="80" name="title" required="" type="text" value="Rifat Tech: phone reviews in Bangla"/></div>
 <div><label>Max visits per day</label><input min="1" name="daily_limit" placeholder="No limit" type="number" value=""/></div>
 <div><label>Max visits per hour</label><input min="1" name="hourly_limit" placeholder="No limit" type="number" value=""/></div>
@@ -1680,61 +1716,61 @@ body.pv-surfing .pv-bar { display: none; }
 <thead><tr><th>Date</th><th>Type</th><th>Description</th><th class="num">Credits</th></tr></thead>
 <tbody>
 <tr>
-<td>Dec 15, 09:17</td>
+<td>Dec 15, 09:28</td>
 <td><span class="badge">signup</span></td>
 <td>Welcome bonus</td>
 <td class="num pos">+50.00</td>
 </tr>
 <tr>
-<td>Dec 15, 08:40</td>
+<td>Dec 15, 08:51</td>
 <td><span class="badge">assign</span></td>
 <td>Assigned to Rifat Tech: phone reviews in Bangla</td>
 <td class="num neg">-100.00</td>
 </tr>
 <tr>
-<td>Dec 15, 08:03</td>
+<td>Dec 15, 08:14</td>
 <td><span class="badge">surf</span></td>
 <td>Surf view #48176</td>
 <td class="num pos">+0.50</td>
 </tr>
 <tr>
-<td>Dec 15, 07:26</td>
+<td>Dec 15, 07:37</td>
 <td><span class="badge">referral</span></td>
 <td>Commission from fitwithomar</td>
 <td class="num pos">+0.05</td>
 </tr>
 <tr>
-<td>Dec 15, 06:49</td>
+<td>Dec 15, 07:00</td>
 <td><span class="badge">surf</span></td>
 <td>Surf view #48190</td>
 <td class="num pos">+0.50</td>
 </tr>
 <tr>
-<td>Dec 15, 06:12</td>
+<td>Dec 15, 06:23</td>
 <td><span class="badge">assign</span></td>
 <td>Assigned to Rifat Gadget Shop</td>
 <td class="num neg">-200.00</td>
 </tr>
 <tr>
-<td>Dec 15, 05:35</td>
+<td>Dec 15, 05:46</td>
 <td><span class="badge">ptp</span></td>
 <td>PTP visit to Sunrise Bakery: fresh bread daily</td>
 <td class="num pos">+0.50</td>
 </tr>
 <tr>
-<td>Dec 15, 04:58</td>
+<td>Dec 15, 05:09</td>
 <td><span class="badge">referral</span></td>
 <td>Commission from nadia.travels</td>
 <td class="num pos">+0.05</td>
 </tr>
 <tr>
-<td>Dec 15, 04:21</td>
+<td>Dec 15, 04:32</td>
 <td><span class="badge">goal</span></td>
 <td>Daily goal: 100 views</td>
 <td class="num pos">+10.00</td>
 </tr>
 <tr>
-<td>Dec 15, 03:44</td>
+<td>Dec 15, 03:55</td>
 <td><span class="badge">surf</span></td>
 <td>Surf view #48211</td>
 <td class="num pos">+0.50</td>
@@ -1786,7 +1822,7 @@ body.pv-surfing .pv-bar { display: none; }
 </div>
 <div class="card">
 <h2>Change password</h2>
-<form class="form" data-action="/account/password" method="POST">
+<form class="form" data-action="/account/password" method="POST" novalidate="">
  <input name="_method" type="hidden" value="PUT"/> <div><label>Current password</label><input autocomplete="current-password" name="current_password" required="" type="password"/></div>
 <div><label>New password</label><input autocomplete="new-password" minlength="8" name="password" required="" type="password"/></div>
 <div><label>Repeat new password</label><input autocomplete="new-password" name="password_confirmation" required="" type="password"/></div>
@@ -1831,8 +1867,53 @@ body.pv-surfing .pv-bar { display: none; }
 <main>
 <div class="container">
 <div class="page-head"><h1>Upgrade &amp; buy credits</h1></div>
-<div class="alert info">Online payments are coming soon. Until then you can earn everything for free by surfing.</div>
-<h2>Free vs Premium</h2>
+<section class="card pass-shop" id="traffic-pass">
+<h2 style="margin-top:0">⚡ Unlimited visitors for 24 hours · from $2.00</h2>
+<p>Your website gets <b>unlimited visitors for 24 hours</b> from auto-surf and members' promotion (PTP) links, <b>without spending credits</b>, and it is shown before other sites.
+        We guarantee <b>1,000 visitors</b>: if the time runs out first, your pass gets another 24 hours free, again and again until it reaches 1,000.
+        The price is for 20-second visits; longer visits cost more in proportion.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Website</th><th class="num">Visit</th><th>Traffic Pass</th></tr></thead>
+<tbody>
+<tr>
+<td><b>Rifat Gadget Shop</b><br/><span class="muted" style="word-break:break-all">https://rifat-shop.example.com/</span></td>
+<td class="num">60 s</td>
+<td>
+<span class="badge active">Running</span>
+                                Unlimited visitors  until Dec 16, 03:05 UTC  ·
+                                412 so far (1,000 guaranteed)
+                                                    </td>
+</tr>
+<tr>
+<td><b>Tech tips blog</b><br/><span class="muted" style="word-break:break-all">https://rifat-blog.example.com/</span></td>
+<td class="num">30 s</td>
+<td>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<b class="price-tag">$3.00</b>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="pass"/>
+<input name="key" type="hidden" value="pass"/>
+<input name="provider" type="hidden" value="stripe"/>
+<input name="site" type="hidden" value="2"/> <button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="pass"/>
+<input name="key" type="hidden" value="pass"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<input name="site" type="hidden" value="2"/> <button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin-bottom:0">We guarantee visitors, not income. If you promote a monetized "direct link", check your ad network's rules first: many do not pay for, or ban accounts that use, traffic-exchange visits.</p>
+</section>
+<h2 style="margin-top:28px">Free vs Premium</h2>
 <div class="card table-wrap">
 <table>
 <thead><tr><th></th><th>Free</th><th>Premium</th></tr></thead>
@@ -1853,31 +1934,96 @@ body.pv-surfing .pv-bar { display: none; }
 <h3>1 day</h3>
 <div class="price">$0.99</div>
 <p class="muted">+ 250 bonus credits</p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="day"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="day"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>7 days</h3>
 <div class="price">$3.99</div>
 <p class="muted">+ 1,000 bonus credits</p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="week"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="week"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>30 days</h3>
 <div class="price">$9.99</div>
 <p class="muted">+ 5,000 bonus credits</p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="month"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="month"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>180 days</h3>
 <div class="price">$49.00</div>
 <p class="muted">+ 20,000 bonus credits</p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="half"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="half"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>365 days</h3>
 <div class="price">$89.00</div>
 <p class="muted">+ 50,000 bonus credits</p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="year"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="premium"/>
+<input name="key" type="hidden" value="year"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 </div>
 <h2 style="margin-top:28px">Credit packs</h2>
@@ -1886,31 +2032,96 @@ body.pv-surfing .pv-bar { display: none; }
 <h3>Starter</h3>
 <div class="price">$1.00</div>
 <p class="muted">1,000 credits </p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="starter"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="starter"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>Boost</h3>
 <div class="price">$4.50</div>
 <p class="muted">5,000 credits <br/><b>+ 250 bonus</b></p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="boost"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="boost"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>Wave</h3>
 <div class="price">$8.00</div>
 <p class="muted">10,000 credits <br/><b>+ 1,000 bonus</b></p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="wave"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="wave"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>Swell</h3>
 <div class="price">$35.00</div>
 <p class="muted">50,000 credits <br/><b>+ 5,000 bonus</b></p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="swell"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="swell"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 <div class="card plan">
 <h3>Tsunami</h3>
 <div class="price">$60.00</div>
 <p class="muted">100,000 credits <br/><b>+ 10,000 bonus</b></p>
-<button class="btn small secondary" disabled="" type="button">Coming soon</button>
+<div class="pay-buttons">
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="tsunami"/>
+<input name="provider" type="hidden" value="stripe"/>
+<button class="btn small" type="submit">Pay by card</button>
+</form>
+<form data-action="/upgrade/buy" method="POST" novalidate="">
+ <input name="type" type="hidden" value="credits"/>
+<input name="key" type="hidden" value="tsunami"/>
+<input name="provider" type="hidden" value="nowpayments"/>
+<button class="btn small secondary" type="submit">Pay with crypto</button>
+</form>
+</div>
 </div>
 </div>
 </div>
@@ -2218,8 +2429,8 @@ body.pv-surfing .pv-bar { display: none; }
 <div class="card stat"><b>1</b><span>Joined today</span></div>
 <div class="card stat"><b>8</b><span>Premium members</span></div>
 <div class="card stat"><b>1</b><span>Flagged members</span></div>
-<div class="card stat"><b>15</b><span>Active sites</span></div>
-<div class="card stat"><b>5</b><span>Sites waiting for approval</span></div>
+<div class="card stat"><b>16</b><span>Active sites</span></div>
+<div class="card stat"><b>4</b><span>Sites waiting for approval</span></div>
 <div class="card stat"><b>2</b><span>Traffic Passes running</span></div>
 <div class="card stat"><b>4</b><span>Open reports</span></div>
 <div class="card stat"><b>6,155</b><span>Surf views today</span></div>
@@ -2273,7 +2484,7 @@ body.pv-surfing .pv-bar { display: none; }
 <a class="btn small secondary" href="#admin-reports">Reports</a>
 <a class="btn small secondary" href="#admin-orders">Orders</a>
 </div>
-<form class="form inline" data-action="" method="GET" style="margin-bottom:16px">
+<form class="form inline" data-action="" method="GET" novalidate="" style="margin-bottom:16px">
 <input name="q" placeholder="Username, email or IP" type="search" value=""/>
 <select name="filter">
 <option value="">All</option>
@@ -2620,24 +2831,24 @@ body.pv-surfing .pv-bar { display: none; }
 <b>Referred by:</b> rifat<br/>
 <b>Sign-up IP:</b>  · <b>Last IP:</b> 103.9.218.13<br/>
 <b>Last surfed:</b> 11 hours ago<br/>
-<b>Joined:</b> Sep 18, 2026 11:54
+<b>Joined:</b> Sep 18, 2026 12:05
         </p>
 </div>
 <div class="card stack">
 <h2>Actions</h2>
-<form class="form inline" data-action="/admin/users/2" method="POST">
+<form class="form inline" data-action="/admin/users/2" method="POST" novalidate="">
  <input name="action" type="hidden" value="credits"/>
 <input name="amount" placeholder="+100 or -50" required="" step="0.01" style="width:130px" type="number"/>
 <input maxlength="120" name="note" placeholder="Reason (shown to member)" type="text"/>
 <button class="btn small" type="submit">Change credits</button>
 </form>
-<form class="form inline" data-action="/admin/users/2" method="POST">
+<form class="form inline" data-action="/admin/users/2" method="POST" novalidate="">
  <input name="action" type="hidden" value="premium"/>
 <input min="0" name="days" placeholder="Days (0 removes)" required="" style="width:160px" type="number"/>
 <button class="btn small" type="submit">Give Premium</button>
 </form>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<form data-action="/admin/users/2" method="POST" onsubmit="return confirm('Ban this member and pause their sites?')">
+<form data-action="/admin/users/2" method="POST" novalidate="" onsubmit="return confirm('Ban this member and pause their sites?')">
  <input name="action" type="hidden" value="ban"/>
 <button class="btn small danger" type="submit">Ban</button>
 </form>
@@ -2722,28 +2933,6 @@ body.pv-surfing .pv-bar { display: none; }
 <tbody>
 <tr>
 <td><span class="pf pf-web" title="Website">🌐</span>
-<b>Tech tips blog</b><br/><a data-ext="https://rifat-blog.example.com/" href="#" rel="noopener noreferrer">https://rifat-blog.example.com/</a></td>
-<td><a href="#admin-user">rifat</a></td>
-<td><span class="badge pending">pending</span></td>
-<td class="num">30 s</td>
-<td class="num">150</td>
-<td class="num">0</td>
-<td></td>
-<td>
-<form class="form inline" data-action="/admin/sites/2" method="POST">
- <select name="status">
-<option selected="" value="pending">pending</option>
-<option value="active">active</option>
-<option value="paused">paused</option>
-<option value="rejected">rejected</option>
-</select>
-<input maxlength="200" name="reject_reason" placeholder="Reason if rejecting" style="width:150px" type="text"/>
-<button class="btn small" type="submit">Save</button>
-</form>
-</td>
-</tr>
-<tr>
-<td><span class="pf pf-web" title="Website">🌐</span>
 <b>Greenleaf houseplants</b><br/><a data-ext="https://greenleaf-houseplants.example.com/" href="#" rel="noopener noreferrer">https://greenleaf-houseplants.example.com/</a></td>
 <td><a href="#admin-user">gamerzone</a></td>
 <td><span class="badge pending">pending</span></td>
@@ -2752,7 +2941,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">4,296</td>
 <td>1</td>
 <td>
-<form class="form inline" data-action="/admin/sites/14" method="POST">
+<form class="form inline" data-action="/admin/sites/14" method="POST" novalidate="">
  <select name="status">
 <option selected="" value="pending">pending</option>
 <option value="active">active</option>
@@ -2774,7 +2963,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">14,178</td>
 <td></td>
 <td>
-<form class="form inline" data-action="/admin/sites/9" method="POST">
+<form class="form inline" data-action="/admin/sites/9" method="POST" novalidate="">
  <select name="status">
 <option selected="" value="pending">pending</option>
 <option value="active">active</option>
@@ -2795,7 +2984,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">9,755</td>
 <td></td>
 <td>
-<form class="form inline" data-action="/admin/sites/16" method="POST">
+<form class="form inline" data-action="/admin/sites/16" method="POST" novalidate="">
  <select name="status">
 <option selected="" value="pending">pending</option>
 <option value="active">active</option>
@@ -2816,7 +3005,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">3,278</td>
 <td></td>
 <td>
-<form class="form inline" data-action="/admin/sites/22" method="POST">
+<form class="form inline" data-action="/admin/sites/22" method="POST" novalidate="">
  <select name="status">
 <option selected="" value="pending">pending</option>
 <option value="active">active</option>
@@ -2884,40 +3073,40 @@ body.pv-surfing .pv-bar { display: none; }
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>fitwithomar</td>
-<td>1 minute ago</td>
+<td>3 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
-<form data-action="/admin/reports/1/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+<form data-action="/admin/reports/1/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
 </td>
 </tr>
 <tr>
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>techbyte</td>
-<td>1 minute ago</td>
+<td>3 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
-<form data-action="/admin/reports/2/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+<form data-action="/admin/reports/2/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
 </td>
 </tr>
 <tr>
 <td>Lena Yoga at home<br/><a class="muted" data-ext="https://lena-yoga-at-home.example.com/" href="#" rel="noopener noreferrer">https://lena-yoga-at-home.example.com/</a> <span class="badge paused">paused</span></td>
 <td>Pop-ups or redirects</td>
 <td>maria_art</td>
-<td>1 minute ago</td>
+<td>3 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
-<form data-action="/admin/reports/3/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+<form data-action="/admin/reports/3/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
 </td>
 </tr>
 <tr>
 <td>Greenleaf houseplants<br/><a class="muted" data-ext="https://greenleaf-houseplants.example.com/" href="#" rel="noopener noreferrer">https://greenleaf-houseplants.example.com/</a> <span class="badge pending">pending</span></td>
 <td>Does not load / blank page</td>
 <td>sunrise_bakery</td>
-<td>1 minute ago</td>
+<td>3 minutes ago</td>
 <td style="display:flex;gap:6px">
 <a class="btn small secondary" href="#admin-sites">Sites</a>
-<form data-action="/admin/reports/4/resolve" method="POST"><button class="btn small" type="submit">Close</button></form>
+<form data-action="/admin/reports/4/resolve" method="POST" novalidate=""><button class="btn small" type="submit">Close</button></form>
 </td>
 </tr>
 </tbody>
@@ -2979,7 +3168,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>stripe</td>
 <td class="num">$9.99</td>
 <td><span class="badge paid">paid</span></td>
-<td>Dec 15, 2026 08:54</td>
+<td>Dec 15, 2026 09:05</td>
 </tr>
 <tr>
 <td>3</td>
@@ -2988,7 +3177,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>nowpayments</td>
 <td class="num">$8.00</td>
 <td><span class="badge paid">paid</span></td>
-<td>Dec 15, 2026 01:54</td>
+<td>Dec 15, 2026 02:05</td>
 </tr>
 <tr>
 <td>4</td>
@@ -2997,7 +3186,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>stripe</td>
 <td class="num">$3.99</td>
 <td><span class="badge paid">paid</span></td>
-<td>Dec 14, 2026 18:54</td>
+<td>Dec 14, 2026 19:05</td>
 </tr>
 <tr>
 <td>5</td>
@@ -3006,7 +3195,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>stripe</td>
 <td class="num">$1.00</td>
 <td><span class="badge pending">pending</span></td>
-<td>Dec 14, 2026 11:54</td>
+<td>Dec 14, 2026 12:05</td>
 </tr>
 <tr>
 <td>6</td>
@@ -3015,7 +3204,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>nowpayments</td>
 <td class="num">$89.00</td>
 <td><span class="badge paid">paid</span></td>
-<td>Dec 14, 2026 04:54</td>
+<td>Dec 14, 2026 05:05</td>
 </tr>
 <tr>
 <td>1</td>
@@ -3024,7 +3213,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td>stripe</td>
 <td class="num">$6.00</td>
 <td><span class="badge paid">paid</span></td>
-<td>Dec 14, 2026 02:54</td>
+<td>Dec 14, 2026 03:05</td>
 </tr>
 </tbody>
 </table>
@@ -3087,7 +3276,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">412/1,000</td>
 <td class="num">200</td>
 <td class="num">1</td>
-<td>Dec 16, 02:54</td>
+<td>Dec 16, 03:05</td>
 <td><span class="badge active">running</span></td>
 <td>Given by admin</td>
 </tr>
@@ -3099,7 +3288,7 @@ body.pv-surfing .pv-bar { display: none; }
 <td class="num">186/1,000</td>
 <td class="num">186</td>
 <td class="num">0</td>
-<td>Dec 16, 09:54</td>
+<td>Dec 16, 10:05</td>
 <td><span class="badge active">running</span></td>
 <td>Given by admin</td>
 </tr>
@@ -3644,6 +3833,7 @@ function wire(root) {
   root.querySelectorAll('a[data-ext]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toast('On the real site this opens ' + a.dataset.ext); }));
   root.querySelectorAll('a[data-demo]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toast(a.dataset.demo); }));
   root.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => {
+    if ((f.getAttribute('method') || '').toLowerCase() === 'dialog') return;
     e.preventDefault();
     const act = f.dataset.action || '';
     if (act === '/login' || act === '/register') { location.hash = '#dashboard'; toast(act === '/login' ? 'Signed in as the sample member.' : 'On the real site you would now confirm your email, then get the 50-credit welcome bonus.'); return; }
