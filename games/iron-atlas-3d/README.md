@@ -5,6 +5,7 @@ Third-person military shooter prototype that runs in the browser (Three.js).
 - Commander profile, nation select with perks, 3D hangar lobby
 - Armory: 6 weapons, helmet/vest armour shown on the soldier, soldier training
 - Garage: supply truck, battle tank, gunship helicopter and fighter jet, all usable as call-ins in battle
+- Drivable vehicles: owned truck, tank and helicopter wait at your base; press E (or tap DRIVE) to drive the truck, command the tank (aim turret, fire cannon) or fly the gunship (gun + rockets)
 - Shop: diamond packs (test mode), coin packs, daily crate, rewarded-ad stand-in
 - Missions: 19 target nations, three enemy waves, then capture the flag
 

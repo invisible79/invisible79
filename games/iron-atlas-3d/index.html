@@ -134,6 +134,12 @@ h3.sec{font-size:19px;margin:16px 0 8px}
 .tb[data-t=fire]{right:28px;bottom:110px;width:92px;height:92px;background:#ff4a3d99}
 .tb[data-t=aim]{right:132px;bottom:150px;width:62px;height:62px}
 .tb[data-t=reload]{right:40px;bottom:214px;width:56px;height:56px}
+.tb[data-t=use]{right:132px;bottom:230px;width:72px;height:72px;background:#e5a91f99;font-size:13px}
+.tb[data-t=up]{left:24px;bottom:250px;width:60px;height:60px}.tb[data-t=down]{left:24px;bottom:180px;width:60px;height:60px}
+.tb[data-t=rocket]{right:132px;bottom:150px;width:62px;height:62px;background:#ff7a2f99}
+.tb[hidden]{display:none}
+#hUse{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#000b;border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;max-width:92vw}
+#hUse[hidden]{display:none}
 /* modals */
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
@@ -229,8 +235,10 @@ h3.sec{font-size:19px;margin:16px 0 8px}
   <div id="hFeed"></div>
   <div id="hBanner"></div>
   <div id="hHint"></div>
+  <div id="hUse" hidden></div>
   <div id="touch" hidden><div id="joy"><div id="knob"></div></div>
-    <div class="tb" data-t="fire">FIRE</div><div class="tb" data-t="aim">AIM</div><div class="tb" data-t="reload">R</div></div>
+    <div class="tb" data-t="fire">FIRE</div><div class="tb" data-t="aim" id="tAim">AIM</div><div class="tb" data-t="reload" id="tRel">R</div>
+    <div class="tb" data-t="use" id="tUse" hidden>DRIVE</div><div class="tb" data-t="up" id="tUp" hidden>UP</div><div class="tb" data-t="down" id="tDown" hidden>DOWN</div><div class="tb" data-t="rocket" id="tRkt" hidden>RKT</div></div>
   <div class="br"><span id="hAmmo"></span> <span id="hMag"></span><div id="hWpn"></div></div>
   <div id="hSup"></div>
 </section>
