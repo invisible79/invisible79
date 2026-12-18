@@ -62,6 +62,7 @@ h1,h2,h3{font-family:"Black Ops One",Barlow,sans-serif;font-weight:400;margin:0;
 .nav{width:104px;height:84px;border-radius:16px;border:1px solid var(--line);background:#0e1410d9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.4px}
 .nav svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav[aria-current=true]{border-color:var(--acc);background:#2a1512d9}
+@media (max-height:560px) and (min-width:761px){#nav{top:70px;transform:none;gap:6px}.nav{width:88px;height:calc((100vh - 110px) / 5 - 6px);max-height:70px;gap:2px;font-size:13px}.nav svg{width:22px;height:22px}}
 #loadout{position:absolute;left:132px;bottom:18px;max-width:300px;padding:12px 14px;border-radius:14px;background:#0e1410d9;border:1px solid var(--line)}
 #loadout b{font:400 22px "Black Ops One",sans-serif;color:var(--gold)}
 #loadout div{font-size:14px;color:var(--soft)}
@@ -94,6 +95,10 @@ h1,h2,h3{font-family:"Black Ops One",Barlow,sans-serif;font-weight:400;margin:0;
 .pack b{display:block;font:400 26px "Black Ops One",sans-serif;color:var(--gem)}
 .pack .tag{display:inline-block;margin:4px 0}
 h3.sec{font-size:19px;margin:16px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chips button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:20px;padding:6px 12px;font:700 14px "Barlow Condensed",sans-serif;min-height:34px;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.item.lo p b{color:var(--gold);font-weight:700}
+.pack.skin{text-align:center}.pack.skin>i{display:block;height:34px;border-radius:8px;margin-bottom:6px;border:1px solid #fff3}.pack.skin .btn{width:100%;margin-top:6px;min-height:36px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}.pack.skin.sel{border-color:var(--gold)}
 /* hud */
 #hud{pointer-events:none}
 #hud .tl{position:absolute;left:14px;top:12px;width:min(260px,45vw);background:#0007;padding:8px 10px;border-radius:12px}
@@ -119,6 +124,14 @@ h3.sec{font-size:19px;margin:16px 0 8px}
 #hHit::before,#hHit::after{content:"";position:absolute;background:#ff5a42}#hHit::before{left:16px;top:0;width:2px;height:34px}#hHit::after{top:16px;left:0;height:2px;width:34px}
 #hHit.on{animation:hit .25s}@keyframes hit{from{opacity:1}to{opacity:0}}
 #hDmg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle,transparent 45%,#c0120899 100%)}
+#hEq{font:600 13px "Barlow Condensed",sans-serif;opacity:.9;display:flex;gap:10px;justify-content:flex-end;position:relative;padding-bottom:3px}
+#hEq i{position:absolute;left:0;right:0;bottom:0;height:2px;background:#5fd0ff;transform-origin:left}
+#hUseBar{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:200px;background:#000a;border-radius:8px;padding:5px 10px;text-align:center;font:700 14px "Barlow Condensed",sans-serif}
+#hUseBar i{display:block;height:4px;margin-top:4px;background:#59d07a;border-radius:2px;width:0}#hUseBar[hidden]{display:none}
+#hFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.tb[data-t=throw]{right:212px;bottom:236px;width:56px;height:56px;font-size:11px;background:#5a6b3a99}
+.tb[data-t=cyc]{right:274px;bottom:250px;width:36px;height:36px;font-size:16px}
+.tb[data-t=heal]{right:278px;bottom:110px;width:52px;height:52px;font-size:11px;background:#2f8a4a99}
 #hScope{position:absolute;inset:0;display:none;background:radial-gradient(circle,transparent 0 32vmin,#000 32.3vmin)}#hScope.on{display:block}
 #hBanner{position:absolute;left:0;right:0;top:28%;text-align:center;font:400 clamp(26px,5vw,44px) "Black Ops One",sans-serif;text-shadow:0 3px 8px #000;opacity:0}
 #hBanner.on{animation:ban 2.6s}@keyframes ban{0%{opacity:0;transform:scale(1.2)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -186,6 +199,7 @@ h3.sec{font-size:19px;margin:16px 0 8px}
 #hVeh{position:absolute;right:18px;bottom:96px;min-width:170px;background:#000a;border:1px solid #fff2;border-radius:12px;padding:6px 10px;font:700 14px "Barlow Condensed",sans-serif;text-shadow:0 1px 2px #000}
 #hVeh div{display:flex;justify-content:space-between;gap:12px}#hVeh b{color:var(--gold)}#hVeh .warn,#hVeh .warn b{color:#ff6a5a}
 #hVeh[hidden]{display:none}
+@media (pointer:coarse){#hud .br{bottom:auto;top:10px;right:76px;padding:2px 10px}#hAmmo{font-size:24px}}
 @media (pointer:coarse){#hVeh{bottom:auto;top:76px;right:auto;left:50%;transform:translateX(-50%);min-width:150px;font-size:13px;padding:3px 10px;background:#0008}}
 .set{text-align:left;margin:4px 0 10px;display:grid;gap:10px}
 .set .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
@@ -313,9 +327,12 @@ h3.sec{font-size:19px;margin:16px 0 8px}
     <div class="tb" data-t="fire">FIRE</div><div class="tb" data-t="aim" id="tAim">AIM</div><div class="tb" data-t="reload" id="tRel">R</div>
     <div class="tb" data-t="use" id="tUse" hidden>DRIVE</div><div class="tb" data-t="up" id="tUp" hidden>UP</div><div class="tb" data-t="down" id="tDown" hidden>DOWN</div><div class="tb" data-t="rocket" id="tRkt" hidden>RKT</div>
     <div class="tb" data-t="jump" id="tJump">JUMP</div><div class="tb" data-t="crouch" id="tCrouch">CROUCH</div><div class="tb" data-t="swap" id="tSwap">SWAP</div>
-    <div class="tb" data-t="cam" id="tCam" hidden>CAM</div><div class="tb" data-t="gear" id="tGear" hidden>GEAR</div></div>
+    <div class="tb" data-t="cam" id="tCam" hidden>CAM</div><div class="tb" data-t="gear" id="tGear" hidden>GEAR</div>
+    <div class="tb" data-t="throw" id="tThrow">FRAG</div><div class="tb" data-t="cyc" id="tCyc" aria-label="Next throwable">⇄</div><div class="tb" data-t="heal" id="tHeal">HEAL</div></div>
   <div id="hVeh" hidden></div>
-  <div class="br"><span id="hAmmo"></span> <span id="hMag"></span><div id="hWpn"></div></div>
+  <div class="br"><span id="hAmmo"></span> <span id="hMag"></span><div id="hWpn"></div><div id="hEq"></div></div>
+  <div id="hUseBar" hidden><span></span><i></i></div>
+  <div id="hFlash"></div>
   <div id="hSup"></div>
 </section>
 <div id="fxLayer"></div>

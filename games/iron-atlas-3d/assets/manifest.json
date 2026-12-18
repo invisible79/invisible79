@@ -1624,6 +1624,573 @@
     "modification": null,
     "attribution": ""
    }
+  },
+  {
+   "id": "wpn_ar",
+   "type": "prop",
+   "name": "Weapon: AR-7 Ranger",
+   "file": "weapons/ar/ar.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.92
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_ar_kv",
+   "type": "prop",
+   "name": "Weapon: KV-47 Steppe",
+   "file": "weapons/ar_kv/ar_kv.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.94
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_ar_m6",
+   "type": "prop",
+   "name": "Weapon: M6 Atlas Carbine",
+   "file": "weapons/ar_m6/ar_m6.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.9
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_ar_ts",
+   "type": "prop",
+   "name": "Weapon: TS-16 Talon",
+   "file": "weapons/ar_ts/ar_ts.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.96
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_ar_bp",
+   "type": "prop",
+   "name": "Weapon: B-9 Bullpup",
+   "file": "weapons/ar_bp/ar_bp.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.9
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_ar_fx",
+   "type": "prop",
+   "name": "Weapon: FX-2 Clarion",
+   "file": "weapons/ar_fx/ar_fx.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.88
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_smg",
+   "type": "prop",
+   "name": "Weapon: Vanta SMG",
+   "file": "weapons/smg/smg.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.72
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_smg_k",
+   "type": "prop",
+   "name": "Weapon: K-9 Hornet",
+   "file": "weapons/smg_k/smg_k.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.7
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_smg_p",
+   "type": "prop",
+   "name": "Weapon: PDW-50 Wasp",
+   "file": "weapons/smg_p/smg_p.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.76
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_shotgun",
+   "type": "prop",
+   "name": "Weapon: Breacher 12",
+   "file": "weapons/shotgun/shotgun.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.0
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_sg_db",
+   "type": "prop",
+   "name": "Weapon: Twin-Bore 20",
+   "file": "weapons/sg_db/sg_db.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.02
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_sg_auto",
+   "type": "prop",
+   "name": "Weapon: Riot-8 Auto",
+   "file": "weapons/sg_auto/sg_auto.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.0
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_dmr",
+   "type": "prop",
+   "name": "Weapon: Ridge DMR",
+   "file": "weapons/dmr/dmr.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.1
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_sniper",
+   "type": "prop",
+   "name": "Weapon: Longshot .50",
+   "file": "weapons/sniper/sniper.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.25
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_sn_bolt",
+   "type": "prop",
+   "name": "Weapon: Kestrel 7.62",
+   "file": "weapons/sn_bolt/sn_bolt.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.2
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_sn_aw",
+   "type": "prop",
+   "name": "Weapon: Warden .338",
+   "file": "weapons/sn_aw/sn_aw.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.28
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_lmg",
+   "type": "prop",
+   "name": "Weapon: Hammer LMG",
+   "file": "weapons/lmg/lmg.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.08
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_rk7",
+   "type": "prop",
+   "name": "Weapon: RK-7 Launcher",
+   "file": "weapons/rk7/rk7.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 1.25
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_pistol",
+   "type": "prop",
+   "name": "Weapon: M-17 Sidearm",
+   "file": "weapons/pistol/pistol.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.2
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_pi_c",
+   "type": "prop",
+   "name": "Weapon: C-9 Compact",
+   "file": "weapons/pi_c/pi_c.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.19
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "wpn_pi_hc",
+   "type": "prop",
+   "name": "Weapon: Hand-Cannon .50",
+   "file": "weapons/pi_hc/pi_hc.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "requirements": "Game-ready weapon model, barrel along +Z, separate magazine if possible; attachments are added by the game on top of the receiver",
+   "transform": {
+    "forward": "+z",
+    "length": 0.26
+   },
+   "budget": {
+    "maxTriangles": 15000,
+    "maxTextureSize": 1024
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
   }
  ]
 }

@@ -122,9 +122,9 @@ export function makeSoldier({ tint = null, role = 'soldier', commander = null } 
   const ownHeadgear = cmd && (!placeholder || hasHeadgear(cmd));
 
   let gun = null, helmet = null, vest = null;
-  function equip(wid) {
+  function equip(wid, look = {}) {
     if (gun) hand.remove(gun);
-    gun = makeGun(wid);
+    gun = makeGun(wid, look);
     gun.scale.setScalar(sHand * (W.scale || 1));
     gun.position.set(W.position[0] * sHand, W.position[1] * sHand, W.position[2] * sHand);
     gun.rotation.set(...W.rotation);
@@ -182,7 +182,7 @@ export function sfx(kind, vol = 1) {
     shotgun: [0.4, 'lowpass', 900, 0.8], lmg: [0.22, 'bandpass', 900, 0.55], sniper: [0.7, 'lowpass', 1300, 0.9],
     enemy: [0.16, 'bandpass', 1200, 0.18], boom: [1.6, 'lowpass', 300, 1.2], cannon: [0.9, 'lowpass', 500, 1],
     hit: [0.05, 'highpass', 3000, 0.25], reload: [0.08, 'highpass', 2500, 0.2],
-    step: [0.06, 'lowpass', 700, 0.22], splash: [0.5, 'lowpass', 1400, 0.35], click: [0.03, 'highpass', 4000, 0.2],
+    step: [0.06, 'lowpass', 700, 0.22], sup: [0.09, 'lowpass', 800, 0.3], pin: [0.04, 'highpass', 5000, 0.25], fire: [1.2, 'lowpass', 600, 0.35], flash: [0.3, 'highpass', 2000, 0.9], splash: [0.5, 'lowpass', 1400, 0.35], click: [0.03, 'highpass', 4000, 0.2],
   }[kind] || [0.2, 'bandpass', 1000, 0.4];
   src.buffer = noise(P[0]); f.type = P[1]; f.frequency.value = P[2];
   g.gain.setValueAtTime(P[3] * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + P[0]);

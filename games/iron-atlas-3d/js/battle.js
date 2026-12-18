@@ -12,6 +12,7 @@ import { createVehicles } from './vehicles.js';
 import { createPlayer } from './player.js';
 import { createSupport } from './support.js';
 import { createCameraRig } from './camera.js';
+import { createEquipment } from './equipment.js';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -105,6 +106,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
   G.vehicles = createVehicles(G);
   G.player = createPlayer(G);
   G.support = createSupport(G);
+  G.equip = createEquipment(G);
   G.input = createInput(G, {
     pause: () => api.onPause?.(),
     reload: () => G.player.reload(),
@@ -116,6 +118,9 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
     swap: () => G.player.swap(),
     cam: () => { if (G.ride) G.vehicles.cycleCam(); },
     gear: () => G.vehicles.toggleGear(),
+    throwIt: () => G.equip.throwIt(),
+    cycleThrow: () => G.equip.cycle(),
+    heal: () => G.equip.heal(),
   });
   const rig = createCameraRig(G);
   const coarse = G.input.coarse;
@@ -139,7 +144,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
     if (G.ended) return; G.ended = true; G.input.release();
     G.vehicles.stopEngine();
     if (document.pointerLockElement) document.exitPointerLock();
-    setTimeout(() => onEnd({ win, kills: G.kills, heads: G.heads, time }), win ? 1200 : 900);
+    setTimeout(() => onEnd({ win, kills: G.kills, heads: G.heads, time, used: { ...G.equip.used } }), win ? 1200 : 900);
   }
 
   // ---------- HUD ----------
@@ -181,7 +186,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
       $('tUp').textContent = k === 'jet' ? 'THR+' : 'UP'; $('tDown').textContent = k === 'jet' ? 'THR−' : 'DOWN';
       $('tRkt').hidden = !(k === 'heli' || k === 'jet'); $('tRkt').textContent = k === 'jet' ? 'BOMB' : 'RKT';
       $('tGear').hidden = k !== 'jet'; $('tCam').hidden = !ride;
-      $('tAim').hidden = $('tRel').hidden = $('tJump').hidden = $('tCrouch').hidden = !!ride;
+      $('tAim').hidden = $('tRel').hidden = $('tJump').hidden = $('tCrouch').hidden = $('tThrow').hidden = $('tHeal').hidden = $('tCyc').hidden = !!ride;
       $('tSwap').hidden = !!ride || P.slots.length < 2;
       $('tCrouch').classList.toggle('on', !!pl.crouch);
     }
@@ -189,13 +194,13 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
     $('hObj').textContent = phase === 'flag' ? `Capture the flag ${capT > 0 ? Math.round(capT / 4 * 100) + '%' : '— reach the enemy flag'}` : `Enemies left: ${left + (wave < waves.length - 1 ? waves.slice(wave + 1).reduce((a, b) => a + b, 0) : 0)}`;
     G.support.hud();
     $('hCross').classList.toggle('aim', G.input.aiming && !ride);
-    $('hScope').classList.toggle('on', G.input.aiming && !ride && s.w.id === 'sniper');
   }
 
   // ---------- frame ----------
   const api = {
     scene, camera,
     get paused() { return G.paused; },
+    get used() { return { ...G.equip.used }; },
     pause() { G.paused = true; G.input.release(); if (document.pointerLockElement) document.exitPointerLock(); },
     resume() { G.paused = false; },
     revive() { pl.dead = false; pl.hp = stats.maxHp; G.ended = false; G.enemies.list.forEach(e => { if (!e.dead && e.o.position.distanceTo(pl.pos) < 25) G.enemies.hurt(e, 9999, false, 'Revive blast'); }); G.explode(V().copy(pl.pos), 1, 0, 'you'); },
@@ -208,7 +213,8 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
       if (k.arrowleft) pl.yaw += dt * 2; if (k.arrowright) pl.yaw -= dt * 2;
       if (k.arrowup) G.look(0, -dt * 400, 0.0024); if (k.arrowdown) G.look(0, dt * 400, 0.0024);
       G.vehicles.update(dt, time);
-      G.player.update(dt, !!k.shift && !G.ride);
+      G.sprinting = G.player.update(dt, !!k.shift && !G.ride);
+      G.equip.update(dt);
       $('hDmg').style.opacity = Math.max(0, +$('hDmg').style.opacity - dt * 1.2);
       // waves & objective
       if (phase === 'fight') {
@@ -231,7 +237,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
       hud();
     },
     dispose() {
-      G.input.dispose(); fx.dispose(); G.vehicles.stopEngine();
+      G.input.dispose(); fx.dispose(); G.equip.dispose(); $('hUseBar').hidden = true; G.vehicles.stopEngine();
       $('hVeh').hidden = true;
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       G.world.pm.dispose(); renderer.toneMappingExposure = 1.05;

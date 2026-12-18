@@ -88,11 +88,16 @@ export function createEnemies(G) {
         continue;
       }
       if (pl.dead || G.ended) { e.s.play('idle'); e.firing = false; continue; }
+      if (e.stunT > 0) { // blinded by a flashbang: stagger in place, no shooting
+        e.stunT -= dt; e.firing = false; e.s.play('idle'); e.o.rotation.y += Math.sin(e.stunT * 9) * dt * 2;
+        if (e.stunT <= 0) { e.alert = true; e.think = 0; }
+        continue;
+      }
       const pos = e.o.position, to = V().subVectors(threat, pos), d = to.length();
       // staggered decision making
       if ((e.think -= dt) <= 0) {
         e.think = 0.3 + Math.random() * 0.25;
-        e.los = !G.blocked(V().copy(pos).setY(1.5), chest);
+        e.los = !G.blocked(V().copy(pos).setY(1.5), chest) && !G.equip?.smokeBlocks(V().copy(pos).setY(1.5), chest);
         if ((d < 70 && e.los) || d < 25) e.alert = true;
         if (e.alert && !e.cover && (e.role === 'rifle' || e.hp < e.max * 0.6) && d < 45) e.cover = findCover(e, threat);
         if (e.cover && (e.cover.distanceTo(threat) < 4 || (e.coverT > 6 && Math.random() < 0.3))) e.cover = null; // flushed out, or reposition
@@ -140,5 +145,7 @@ export function createEnemies(G) {
       }
     }
   }
-  return { list, spawn, hurt, update, alive: () => list.filter(e => !e.dead).length };
+  // gunfire is heard: unsuppressed shots alert enemies far away, suppressed ones only close by
+  function alertNear(p, r) { for (const e of list) if (!e.dead && !e.alert && e.o.position.distanceTo(p) < r) { e.alert = true; e.think = Math.min(e.think, 0.2); } }
+  return { list, spawn, hurt, update, alertNear, alive: () => list.filter(e => !e.dead).length };
 }

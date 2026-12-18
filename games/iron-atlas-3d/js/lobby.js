@@ -44,7 +44,7 @@ export function createLobby({ commander = null } = {}) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.025, 8, 64), new THREE.MeshBasicMaterial({ color: '#ff4a3d' })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.26; scene.add(ring);
   let sol = makeSoldier({ commander }); sol.holder.position.y = 0.25; scene.add(sol.holder);
   let loadout = { weapon: 'pistol', helmet: 0, vest: 0 };
-  function dressSol() { sol.equip(loadout.weapon); sol.armor(loadout.helmet, loadout.vest); }
+  function dressSol() { sol.equip(loadout.weapon, loadout.look); sol.armor(loadout.helmet, loadout.vest); }
   // swap the platform soldier for another commander (loads its licensed model first, if it has one)
   let swapSeq = 0;
   async function showCommander(id) {
@@ -128,7 +128,7 @@ export function createLobby({ commander = null } = {}) {
   function renderThumbs() { // called by the main loop before the lobby frame, so nothing flashes on screen
     if (!queue.length) return;
     const { id, resolve } = queue.shift(), s = makeSoldier({ commander: id });
-    s.equip(loadout.weapon); s.holder.rotation.y = -0.35; s.mixer.update(0.6); tScene.add(s.holder);
+    s.equip(loadout.weapon, loadout.look); s.holder.rotation.y = -0.35; s.mixer.update(0.6); tScene.add(s.holder);
     const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), w = Math.min(TW, size.x), h = Math.min(TH, size.y);
     renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
     tCam.aspect = w / h; tCam.updateProjectionMatrix(); renderer.render(tScene, tCam);
@@ -144,7 +144,7 @@ export function createLobby({ commander = null } = {}) {
   return {
     scene, camera, get soldier() { return sol; },
     showCommander, setZoom, get zoom() { return zoom; }, thumb, renderThumbs,
-    setLoadout(w, h, v) { loadout = { weapon: w, helmet: h, vest: v }; dressSol(); },
+    setLoadout(w, h, v, look = {}) { loadout = { weapon: w, helmet: h, vest: v, look }; dressSol(); },
     rotateBy(a) { rotY = sol.holder.rotation.y + a; spin = 0; sol.holder.rotation.y = rotY; },
     set active(v) { active = v; }, get active() { return active; },
     setMode(m, vid) { if (m === 'commander' && mode !== 'commander') { rotY = sol.holder.rotation.y; spin = 0.5; zoom = 0; } mode = m; if (vid) showVehicle(vid); target(); },

@@ -14,7 +14,8 @@ licensed 3D models or audio that are not in the project.
 | Asset pipeline | `assets/manifest.json` + `assets.js` load, validate, licence-check and hook up GLB models. Missing models are flagged on screen. `?strictAssets` blocks start-up. `tools/validate-assets.mjs` checks files from the command line. | Done |
 | Characters | 15 commanders, a selection screen, saved choice, used as the player in battle. All are **stand-ins**: the shared rigged soldier, re-textured per commander. | Partial / Needs assets |
 | Animations | Idle, walk and run clips. Jump, crouch, reload, swap and hit are procedural or one-shot hooks that switch to real clips when supplied. No prone or swim clips. | Partial / Needs assets |
-| Weapons | 6 weapons (pistol, SMG, rifle, shotgun, LMG, sniper) with stats, upgrades, 2 slots, reload and recoil. Models are procedural. No attachments. | Partial |
+| Weapons | **Phase 4:** 21 original-name weapons in 8 categories (assault rifle, SMG, shotgun, marksman, sniper, LMG, launcher, pistol), 3-slot loadout (2 primaries + sidearm), 12 attachments in 5 slots that change gameplay, 6 skins, upgrades. Models are procedural per-weapon builds; licensed GLB slots `wpn_<id>` load on demand. | Done (code) / Needs assets (models) |
+| Equipment | **Phase 4:** frag, smoke, flash and molotov grenades with bounce physics and real effects; bandage, first aid, med kit; painkiller and energy-drink boosts; bought in the Armory, used up in battle. | Done |
 | Vehicles | Jeep, truck, tank, enemy tank, attack helicopter, jet, boat. Each has its own physics (car, tank, helicopter, fixed-wing with gear and stall, boat), fuel, damage, enter/exit and cameras. Models are procedural stand-ins. | Done (physics) / Needs assets (models) |
 | Map | One mission map, about 300 × 300 m for soldiers on foot (wider air space): town, bases, airfield, lake with dock, hills, weather, dusk. | Partial |
 | Game modes | Conquest mission: waves, then capture the flag. Call-ins. | Partial |
@@ -25,7 +26,7 @@ licensed 3D models or audio that are not in the project.
 | Save | localStorage profile: coins, diamonds, gear, nation, commander. | Done |
 | Multiplayer | None. `MULTIPLAYER.md` describes what a real server would need. | Missing |
 
-Known gaps: no prone or swim, no interiors, no loot or inventory system, a single small map,
+Known gaps: no prone or swim, no interiors, no loot pickup or backpack capacity (the battle loadout is bought in the Armory), a single small map,
 no real multiplayer, no recorded audio, and every 3D model is a stand-in.
 
 ## Phase 2: asset inventory from the reference images
@@ -143,7 +144,7 @@ The **realistic look**, meaning human faces, uniforms, gun models, vehicles, bui
 | # | Phase | Code work I can do | Needs from you |
 |---|---|---|---|
 | 3 | Characters | **Done:** 15 commanders, selection, preview, gameplay. **Next:** skins and helmet cosmetics (B §9), prone and swim hooks. | 15 rigged commander GLBs; an animation set (Mixamo-style) including prone, crouch walk, swim and reload |
-| 4 | Weapons and equipment | Weapon categories, about 20 original-name weapons, attachment system (sights with real zoom, suppressor that changes sound and flash, grips that change recoil, extended magazine, stock), weapon skins, grenades (frag, smoke, flash, molotov) with physics, medical items, backpack capacity, loadout UI | Weapon and attachment GLBs |
+| 4 | Weapons and equipment | **Done** (see ROADMAP, "Weapons and equipment"); backpack capacity moves to Phase 7 with loot. Was: Weapon categories, about 20 original-name weapons, attachment system (sights with real zoom, suppressor that changes sound and flash, grips that change recoil, extended magazine, stock), weapon skins, grenades (frag, smoke, flash, molotov) with physics, medical items, backpack capacity, loadout UI | Weapon and attachment GLBs |
 | 5 | Vehicles | New physics kinds: motorcycle and quad (lean), APC 8×8 with turret, transport helicopter, transport plane, drone (remote camera), amphibious vehicle (land and water); ambulance and bus on car physics; submarine (surface and dive) as a later stage | Vehicle GLBs |
 | 6 | Open world | A larger island map split into streamed chunks with LOD: city and suburbs, village, port, airport, base, forest, mountains, river and bridges, desert; enterable interiors (houses, warehouse, bunker, hospital) with simple collision; training ground | Building, prop and terrain-texture assets for a realistic look |
 | 7 | Gameplay | Battle Royale vs AI (plane drop, parachute, loot, shrinking safe zone, supply drops, placement results); Open World mode with missions; training mode; achievements; AI squadmates for duo and squad | — |

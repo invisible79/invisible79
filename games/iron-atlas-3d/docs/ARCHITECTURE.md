@@ -12,8 +12,8 @@ js/
   assets.js         AssetManager: loads assets/manifest.json models, validates (tris, PBR maps, skeleton, clips, licence), maps node names to gameplay hooks, asset report
   commanders.js     the 15 commanders: data, stand-in re-texturing, headgear, ghillie shell
   engine.js         renderer, asset loading, soldier (licensed model or labelled stand-in), logical clips + one-shots (animations, gear, crouch pose), synthesized audio + engine sound
-  store.js          player profile, currencies, upgrades, derived combat stats (localStorage)
-  data.js           countries, weapons, armour, vehicles, shop packs
+  store.js          player profile, currencies, upgrades, loadout, weaponBuild() (weapon + level + attachments + skin → final stats), derived combat stats (localStorage)
+  data.js           countries, weapon categories + weapons, attachments + compatibility, skins, equipment items, armour, vehicles, shop packs
   models.js         makeVehicle(): licensed model if present, else labelled procedural stand-in; procedural guns, armour, buildings, props: guns, armour, vehicles, buildings, props
   lobby.js          3D hangar scene for the menus (soldier + vehicle turntable)
   battle.js         battle orchestrator: builds the shared context G, mission rules, HUD
@@ -24,6 +24,7 @@ js/
   vehicles.js       VehicleManager: spawn, enter/exit, per-type physics, fuel, damage, weapons, sound
   enemies.js        enemy soldiers: waves, patrol, cover, flanking, suppression, vehicle dodging
   support.js        call-ins (1–4): supply truck, AI tank, gunship, air strike
+  equipment.js      grenades (frag, smoke, flash, molotov) with bounce physics, medical items and boosts, equipment HUD
   camera.js         third-person, vehicle chase and cockpit cameras
 assets/             manifest.json + characters/ and vehicles/ slots (see assets/README.md), stand-in soldier, grass texture
 tools/              validate-assets.mjs (command-line model checker)
@@ -43,7 +44,7 @@ each other only through it:
 | `ride` | vehicles | the vehicle the player is in, or `null` |
 | `input` | input | held keys, joystick, fire/aim flags |
 | `fx` | fx | effect pools and HUD feed/banner |
-| `enemies`, `vehicles`, `player`, `support` | each module | module APIs |
+| `enemies`, `vehicles`, `player`, `support`, `equip` | each module | module APIs (`equip.smokeBlocks(a, b)` is checked by enemy sight lines; `enemies.alertNear(p, r)` is called by gunfire) |
 | `explode`, `aimPoint`, `blocked`, `hurtPlayer`, `projectile`, `bomb`, `look` | battle | shared combat helpers |
 
 ## Vehicle physics (vehicles.js)

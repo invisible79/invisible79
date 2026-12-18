@@ -7,6 +7,7 @@ import { COMMANDERS, commanderById, slotId, DEFAULT_COMMANDER } from './commande
 import { createBattle } from './battle.js';
 import * as S from './store.js';
 import { loadAssetManifest, registry, requiredMissing, reportRows, STRICT, ensureAsset } from './assets.js';
+import { CATS, ATTACH, ATTACH_SLOTS, COMPAT, SKINS, ITEMS } from './data.js';
 import { COUNTRIES, PERKS, WEAPONS, ARMOR, SOLDIER, VEHICLES, DIAMOND_PACKS, COIN_PACKS, weaponUpCost, armorCost, soldierCost, vehicleUpCost, MAX_LVL } from './data.js';
 
 const $ = id => document.getElementById(id);
@@ -96,11 +97,18 @@ $('pickGo').onclick = () => {
 };
 
 // ---------- lobby ----------
+// put a weapon (default: primary 1) with its attachments and skin, and the armour, on the lobby soldier
+function dress(id = S.P.equipped) {
+  const b = S.weaponBuild(id), P = S.P;
+  lobby.setLoadout(id, P.armor.helmet, P.armor.vest, { fit: b.fit, skin: b.skin });
+  const slot = 'wpn_' + id; // load the licensed weapon model if one has been supplied, then redress
+  if (registry.byId[slot]?.status === 'notLoaded') ensureAsset(slot).then(() => { if (lobby.soldier && S.P) dress(id); syncAssetWarn(); });
+}
 function enterLobby() {
   show('lobbyUI'); lobby.active = true; lobby.setMode('soldier'); lobby.offset(0);
   if (!COMMANDERS.some(c => c.id === S.P.commander)) { S.P.commander = DEFAULT_COMMANDER; S.save(); }
   if (lobby.soldier.commander !== S.P.commander) lobby.showCommander(S.P.commander);
-  const st = S.stats(); lobby.setLoadout(st.weapon.id, S.P.armor.helmet, S.P.armor.vest);
+  dress();
   if (!target || target.id === S.P.country) target = [...COUNTRIES].sort((a, b) => a.diff - b.diff).find(c => c.id !== S.P.country && !S.P.conquered.includes(c.id)) || COUNTRIES.find(c => c.id !== S.P.country);
   refresh();
   if (!S.P.seenIntro) { S.P.seenIntro = true; S.save(); toast(`Welcome, Commander ${S.P.name}. Upgrade your gear, then press PLAY.`); }
@@ -122,7 +130,7 @@ function refresh() {
 }
 
 // ---------- panels ----------
-let sheet = null, tab = null, preview = null;
+let sheet = null, tab = null, preview = null, wcat = null, cw = null;
 document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open); });
 $('sheetX').onclick = closeSheet;
 function openSheet(name) {
@@ -133,7 +141,7 @@ function openSheet(name) {
 }
 function closeSheet() {
   $('sheet').classList.remove('on'); sheet = null; lobby.offset(0); lobby.setMode('soldier');
-  const st = S.stats(); lobby.setLoadout(st.weapon.id, S.P.armor.helmet, S.P.armor.vest);
+  dress();
   document.querySelectorAll('.nav').forEach(n => n.setAttribute('aria-current', false));
 }
 function bar(label, v, max, txt) { return `<div class="sb">${label}<i><b style="width:${Math.min(100, v / max * 100)}%"></b></i><span>${txt ?? Math.round(v)}</span></div>`; }
@@ -147,17 +155,55 @@ function renderSheet() {
   $('sheetTabs').innerHTML = '';
   if (sheet === 'armory') {
     $('sheetT').textContent = 'Armory';
-    tabs([['weapons', 'Weapons'], ['armor', 'Armour'], ['soldier', 'Soldier']]);
-    if (tab === 'weapons') h = WEAPONS.map(w => {
-      const own = P.weapons[w.id] !== undefined, l = P.weapons[w.id] || 0, eq = P.equipped === w.id, up = weaponUpCost(l);
-      const dmg = w.dmg * (w.pellets || 1) * (1 + 0.12 * l);
-      return `<div class="item ${eq ? 'sel' : ''}" data-w="${w.id}"><h4>${esc(w.name)} <small>${w.type}</small></h4>
-        ${bar('Damage', dmg, 150)}${bar('Fire rate', w.rate, 14, w.rate + '/s')}${bar('Range', w.range, 160, w.range + ' m')}${bar('Magazine', w.mag, 100)}
-        ${own ? pips(l) : ''}<div class="acts">
-        ${!own ? `<button class="btn" data-a="buyW" ${S.canPay(w.price) ? '' : 'disabled'}>Buy · ${price(w.price)}</button>` :
-          `<button class="btn ${eq ? 'alt' : ''}" data-a="eqW" ${eq ? 'disabled' : ''}>${eq ? 'Equipped' : 'Equip'}</button>
-           <button class="btn gold" data-a="upW" ${l >= MAX_LVL || P.coins < up ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `Upgrade · ${price([up, 0])}`}</button>`}</div></div>`;
-    }).join('');
+    tabs([['weapons', 'Weapons'], ['custom', 'Customize'], ['equip', 'Equipment'], ['armor', 'Armour'], ['soldier', 'Soldier']]);
+    const nm = id => esc(S.weaponById(id)?.name || '—'), ids = S.loadoutIds();
+    const card = `<div class="item lo"><h4>Battle loadout</h4><p>${ids.map((id, i) => `<b>${i === 0 ? 'Primary 1' : S.isSidearm(id) ? 'Sidearm' : 'Primary 2'}</b> ${nm(id)}`).join(' · ')}${P.p2 ? '' : ' · <b>Primary 2</b> empty'}</p>
+      <p>Swap weapons in battle with X or the mouse wheel.</p>${P.p2 ? '<div class="acts"><button class="btn alt" data-a="p2X">Clear primary 2</button></div>' : ''}</div>`;
+    if (tab === 'weapons') {
+      wcat = wcat || S.weaponById(P.equipped).cat;
+      h = card + `<div class="chips">${CATS.map(([k, t]) => `<button data-a="cat" data-c="${k}" aria-pressed="${wcat === k}">${t}</button>`).join('')}</div>` +
+        WEAPONS.filter(w => w.cat === wcat).map(w => {
+          const own = P.weapons[w.id] !== undefined, l = P.weapons[w.id] || 0, up = weaponUpCost(l), inL = ids.indexOf(w.id), side = w.cat === 'pistol';
+          const b = own ? S.weaponBuild(w.id) : null, dmg = (b ? b.dmg : w.dmg) * (w.pellets || 1);
+          const nAtt = b ? Object.keys(b.fit).length : 0;
+          return `<div class="item ${inL >= 0 ? 'sel' : ''}" data-w="${w.id}"><h4>${esc(w.name)} <small>${inL === 0 ? 'Primary 1' : inL > 0 ? (side ? 'Sidearm' : 'Primary 2') : w.type}</small></h4>
+          ${w.info ? `<p>${esc(w.info)}</p>` : ''}
+          ${bar('Damage', dmg, 150, Math.round(dmg) + (w.blast ? ' blast' : ''))}${bar('Fire rate', w.rate, 14, w.rate + '/s')}${bar('Range', w.range, 160, w.range + ' m')}${bar('Magazine', b ? b.mag : w.mag, 100, b ? b.mag : w.mag)}${bar('Recoil', (b ? b.recoil : w.recoil) * 1000, 40, Math.round((b ? b.recoil : w.recoil) * 1000))}
+          ${own ? pips(l) : ''}<div class="acts">
+          ${!own ? `<button class="btn" data-a="buyW" ${S.canPay(w.price) ? '' : 'disabled'}>Buy · ${price(w.price)}</button>` :
+            `<button class="btn ${inL === 0 ? 'alt' : ''}" data-a="eqW" ${inL === 0 ? 'disabled' : ''}>${inL === 0 ? 'Primary 1' : 'Set primary 1'}</button>
+             ${side ? `<button class="btn ${P.side === w.id && inL > 0 ? 'alt' : ''}" data-a="sideW" ${P.side === w.id ? 'disabled' : ''}>${P.side === w.id ? 'Sidearm' : 'Set sidearm'}</button>`
+               : `<button class="btn ${P.p2 === w.id ? 'alt' : ''}" data-a="p2W" ${P.p2 === w.id || inL === 0 ? 'disabled' : ''}>${P.p2 === w.id ? 'Primary 2' : 'Set primary 2'}</button>`}
+             ${COMPAT[w.cat].length ? `<button class="btn alt" data-a="cust">Customize${nAtt ? ` (${nAtt})` : ''}</button>` : ''}
+             <button class="btn gold" data-a="upW" ${l >= MAX_LVL || P.coins < up ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `Upgrade · ${price([up, 0])}`}</button>`}</div></div>`;
+        }).join('');
+    }
+    if (tab === 'custom') {
+      const owned = WEAPONS.filter(w => P.weapons[w.id] !== undefined);
+      if (!cw || P.weapons[cw] === undefined) cw = P.equipped;
+      const w = S.weaponById(cw), b = S.weaponBuild(cw), ok = COMPAT[w.cat];
+      h = `<div class="chips">${owned.map(x => `<button data-a="cw" data-c="${x.id}" aria-pressed="${cw === x.id}">${esc(x.name)}</button>`).join('')}</div>
+        <div class="item sel"><h4>${esc(w.name)} <small>${w.type}</small></h4><p>Attachments are bought once and can be fitted to any compatible weapon. Changes show on the soldier.</p>
+        ${bar('Aim zoom', b.zoom, 5, b.zoom.toFixed(1) + '×' + (b.scope ? ' scope' : ''))}${bar('Recoil', b.recoil * 1000, 40, Math.round(b.recoil * 1000))}${bar('Magazine', b.mag, 100)}${bar('Reload', b.reload, 5, b.reload.toFixed(1) + ' s')}${bar('Aim spread', b.aimSpread * 100, 100, Math.round(b.aimSpread * 100) + '%')}${bar('Range', b.range, 160, Math.round(b.range) + ' m')}${b.quiet ? '<p>Suppressed: quiet shots, no muzzle flash.</p>' : ''}</div>` +
+        (ok.length ? ATTACH_SLOTS.filter(([sl]) => ok.some(id => ATTACH[id].slot === sl)).map(([sl, t]) => `<h3 class="sec">${t}</h3>` + ok.filter(id => ATTACH[id].slot === sl).map(id => {
+          const A = ATTACH[id], own = P.att.own.includes(id), on = b.fit[sl] === id;
+          return `<div class="item ${on ? 'sel' : ''}"><h4>${A.name} <small>${on ? 'Fitted' : own ? 'Owned' : ''}</small></h4><p>${A.info}</p><div class="acts">
+            <button class="btn ${on ? 'alt' : own ? '' : 'gold'}" data-a="att" data-k="${id}" ${!own && !S.canPay(A.price) ? 'disabled' : ''}>${on ? 'Remove' : own ? 'Fit' : `Buy & fit · ${price(A.price)}`}</button></div></div>`;
+        }).join('')).join('') : '<p class="lbl">This weapon takes no attachments.</p>') +
+        `<h3 class="sec">Skins</h3><div class="packs">${Object.entries(SKINS).map(([id, K]) => {
+          const own = P.skins.own.includes(id), on = b.skin === id;
+          return `<div class="pack skin ${on ? 'sel' : ''}"><i style="background:${K.camo ? `linear-gradient(135deg,${K.camo.join(',')})` : K.tint || '#3a3d40'}"></i><b>${K.name}</b>
+            <button class="btn ${on ? 'alt' : own ? '' : 'gold'}" data-a="skin" data-k="${id}" ${on || (!own && !S.canPay(K.price)) ? 'disabled' : ''}>${on ? 'Applied' : own ? 'Apply' : price(K.price)}</button></div>`;
+        }).join('')}</div>`;
+    }
+    if (tab === 'equip') {
+      h = `<p class="lbl" style="margin:0 0 10px">Carried into every battle and used up when you use them. In battle: T throw · B next throwable · H heal (cancelled if you sprint or fire).</p>` +
+        [['throw', 'Throwables'], ['heal', 'Medical'], ['boost', 'Boosts']].map(([k, t]) => `<h3 class="sec">${t}</h3>` + Object.entries(ITEMS).filter(([, it]) => it.kind === k).map(([id, it]) => {
+          const n = P.items[id] || 0;
+          return `<div class="item"><h4>${it.name} <small>${n} / ${it.max}</small></h4><p>${it.info}</p><div class="acts">
+            <button class="btn" data-a="item" data-k="${id}" ${n >= it.max || !S.canPay(it.price) ? 'disabled' : ''}>${n >= it.max ? 'Full' : `Buy · ${price(it.price)}`}</button></div></div>`;
+        }).join('')).join('');
+    }
     if (tab === 'armor') h = Object.entries(ARMOR).map(([k, a]) => {
       const l = P.armor[k], cost = armorCost(l);
       return `<div class="item"><h4>${a.name} <small>Level ${l}</small></h4><p>${a.info}. Shown on your soldier.</p>${pips(l)}
@@ -207,10 +253,28 @@ $('sheetBody').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const P = S.P, a = b.dataset.a, w = b.closest('[data-w]')?.dataset.w, v = b.closest('[data-v]')?.dataset.v;
   const ok = msg => { tone(880, 0.12, 0.15, 'triangle'); toast(msg); S.save(); refresh(); };
-  if (a === 'buyW') { const W = WEAPONS.find(x => x.id === w); if (S.pay(W.price)) { P.weapons[w] = 0; P.equipped = w; lobby.setLoadout(w, P.armor.helmet, P.armor.vest); ok(`${W.name} unlocked and equipped`); } }
-  if (a === 'eqW') { P.equipped = w; lobby.setLoadout(w, P.armor.helmet, P.armor.vest); ok('Equipped'); }
+  if (a === 'buyW') { const W = WEAPONS.find(x => x.id === w); if (S.pay(W.price)) { P.weapons[w] = 0; if (W.cat === 'pistol' && P.equipped !== 'pistol') P.side = w; else { if (P.p2 === w) P.p2 = null; P.equipped = w; } dress(); ok(`${W.name} unlocked and added to your loadout`); } }
+  if (a === 'eqW') { if (P.p2 === w) P.p2 = null; P.equipped = w; dress(); ok('Set as primary 1'); }
+  if (a === 'p2W') { P.p2 = w; ok('Set as primary 2'); }
+  if (a === 'p2X') { P.p2 = null; ok('Primary 2 cleared'); }
+  if (a === 'sideW') { P.side = w; ok('Set as sidearm'); }
+  if (a === 'cust') { cw = w; tab = 'custom'; dress(w); renderSheet(); }
+  if (a === 'cat') { wcat = b.dataset.c; renderSheet(); }
+  if (a === 'cw') { cw = b.dataset.c; dress(cw); renderSheet(); }
+  if (a === 'att') {
+    const id = b.dataset.k, A = ATTACH[id], fit = P.att.fit[cw] || (P.att.fit[cw] = {});
+    if (!P.att.own.includes(id)) { if (!S.pay(A.price)) return; P.att.own.push(id); }
+    if (fit[A.slot] === id) delete fit[A.slot]; else fit[A.slot] = id;
+    dress(cw); ok(fit[A.slot] === id ? `${A.name} fitted` : `${A.name} removed`);
+  }
+  if (a === 'skin') {
+    const id = b.dataset.k, K = SKINS[id];
+    if (!P.skins.own.includes(id)) { if (!S.pay(K.price)) return; P.skins.own.push(id); }
+    P.skins.on[cw] = id; dress(cw); ok(`${K.name} skin applied`);
+  }
+  if (a === 'item') { const id = b.dataset.k; if ((P.items[id] || 0) < ITEMS[id].max && S.pay(ITEMS[id].price)) { P.items[id] = (P.items[id] || 0) + 1; ok(`${ITEMS[id].name} ×${P.items[id]}`); } }
   if (a === 'upW') { if (S.pay([weaponUpCost(P.weapons[w]), 0])) { P.weapons[w]++; ok(`Upgraded to level ${P.weapons[w]}`); } }
-  if (a === 'upA') { const k = b.dataset.k; if (S.pay(armorCost(P.armor[k]))) { P.armor[k]++; lobby.setLoadout(P.equipped, P.armor.helmet, P.armor.vest); ok(`${ARMOR[k].name} level ${P.armor[k]}`); } }
+  if (a === 'upA') { const k = b.dataset.k; if (S.pay(armorCost(P.armor[k]))) { P.armor[k]++; dress(tab === 'custom' && cw ? cw : P.equipped); ok(`${ARMOR[k].name} level ${P.armor[k]}`); } }
   if (a === 'upS') { const k = b.dataset.k; if (S.pay([soldierCost(P.soldier[k]), 0])) { P.soldier[k]++; ok(`${SOLDIER[k].name} trained to level ${P.soldier[k]}`); } }
   if (a === 'view') { preview = v; lobby.showVehicle(v); lobby.setMode('garage'); renderSheet(); }
   if (a === 'buyV') { const V = VEHICLES.find(x => x.id === v); if (S.pay(V.price)) { P.vehicles[v] = 0; preview = v; lobby.showVehicle(v); ok(`${V.name} added to your garage`); } }
@@ -337,7 +401,7 @@ addEventListener('resize', () => { if ($('cmdUI').classList.contains('on')) lobb
 $('play').onclick = async () => {
   audioOn(); closeSheet();
   const b = $('play'); b.disabled = true;
-  await ensureAsset(slotId(S.P.commander)); b.disabled = false;
+  await Promise.all([ensureAsset(slotId(S.P.commander)), ...S.loadoutIds().map(id => ensureAsset('wpn_' + id))]); b.disabled = false; syncAssetWarn();
   lobby.active = false; show('hud');
   const st = S.stats();
   battle = createBattle({ stats: st, profile: { ...S.P, level: S.level() }, target, home: S.country(), onEnd: endBattle });
@@ -377,7 +441,8 @@ function grant() {
   if (S.level() > lvl0) setTimeout(() => toast(`Level up! You are now level ${S.level()}`), 400);
 }
 function leaveBattle() {
-  grant(); battle?.dispose(); battle = null; $('touch').hidden = true;
+  grant();
+  const used = battle?.used || {}; for (const k in used) S.P.items[k] = Math.max(0, (S.P.items[k] || 0) - used[k]); S.save(); battle?.dispose(); battle = null; $('touch').hidden = true;
   resize(lobby.camera); lobby.resize(); enterLobby();
 }
 // expose for automated testing

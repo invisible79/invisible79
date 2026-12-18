@@ -239,6 +239,16 @@ export function instantiateVehicle(id) {
   return holder;
 }
 
+// ---------- props (weapons): scaled to their real length, centred, no ground alignment ----------
+export function instantiateProp(id) {
+  const rec = registry.byId[id], model = rec.gltf.scene.clone(true);
+  model.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const h = normalize(model, { ...rec.def.transform, groundAlign: false });
+  const inner = h.children[0]; inner.position.y = 0.05 - (new THREE.Box3().setFromObject(inner).getCenter(V()).y);
+  inner.position.z += (rec.def.transform?.length || 0.6) * 0.22; // grip near the origin, not the middle of the gun
+  return h;
+}
+
 // ---------- characters ----------
 export function instantiateCharacter(id) {
   const rec = registry.byId[id]; const a = rec.def;

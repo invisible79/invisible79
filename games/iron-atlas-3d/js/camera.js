@@ -34,9 +34,11 @@ export function createCameraRig(G) {
       G.camDist += (want - G.camDist) * Math.min(1, dt * 10);
       camera.position.copy(pivot).addScaledVector(dir, -G.camDist);
       camera.lookAt(V().copy(pivot).addScaledVector(dir, 20));
-      const W = G.player.slot.w;
-      fov = ride ? (ride.kind === 'jet' ? 66 + Math.min(14, ride.speed * 0.08) : 68) : I.aiming ? (W.id === 'sniper' ? 18 : 48) : 65;
+      const b = G.player.slot.b;
+      fov = ride ? (ride.kind === 'jet' ? 66 + Math.min(14, ride.speed * 0.08) : 68) : I.aiming ? 65 / b.zoom : 65;
     }
+    const scoped = !ride && I.aiming && G.player.slot.b.scope && !G.pl.dead;
+    if (scoped !== G.scoped) { G.scoped = scoped; document.getElementById('hScope').classList.toggle('on', scoped); if (!ride) G.me.holder.visible = !scoped; }
     if (G.fx.shake > 0) { camera.position.add(V((Math.random() - 0.5) * G.fx.shake, (Math.random() - 0.5) * G.fx.shake, 0)); G.fx.shake = Math.max(0, G.fx.shake - dt * 1.5); }
     if (Math.abs(camera.fov - fov) > 0.1) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 12); camera.updateProjectionMatrix(); }
   }

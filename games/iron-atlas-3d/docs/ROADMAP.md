@@ -40,7 +40,7 @@ the depth asked for. "Not started" means there is no code for it yet.
 | Day/night | Day and dusk | A full night cycle with working headlight beams |
 | Character animation | Idle, walk and run clips, plus a procedural crouch pose | Jump, prone, climb, vault, swim, reload and enter-vehicle clips (need licensed animation files) |
 | Customization | Armour levels visible on the model | Outfits, faces, skins |
-| Weapons | 6 guns, 2 slots, recoil, ADS zoom, sniper scope | Attachments, grenades, melee, a weapon wheel, recoil patterns per attachment |
+| Weapons | 21 guns, 3-slot loadout, attachments, skins, grenades, meds (see below) | Licensed weapon models, melee, a weapon wheel, per-weapon recoil patterns, reload clips per weapon |
 | Vehicles | 6 types, one seat each | Passenger seats and gunners, APC, motorcycle, buggy, transport aircraft, real suspension raycasts |
 | AI | Infantry squads | Enemy vehicles, enemy pilots, formal squad orders |
 | Audio | Synthesized SFX and engines | Recorded audio, 3D positional audio, music |
@@ -59,6 +59,32 @@ nobody mistakes them for finished.
 - **Real ads.** The rewarded-ad button is a 3-second stand-in. A Play Store build needs an ad SDK (for example AdMob).
 - **Mission mode** beyond the current conquest mission (waves, then capture the flag).
 - **Anti-cheat and server-side validation.**
+
+## Weapons and equipment (Phase 4)
+
+Done and play-tested:
+
+- **21 weapons in 8 categories**, all with original names: 6 assault rifles, 3 SMGs, 3 shotguns (pump, double-barrel, auto), a marksman rifle, 3 sniper rifles, an LMG, a rocket launcher (real explosive projectile) and 3 pistols. Each has its own damage, fire rate, range, spread, recoil, reload, magazine and firing sound. Each has its own procedural model (length, stock, magazine, barrel, scope, bullpup or tube layout).
+- **Loadout:** primary 1, primary 2 and a sidearm. Swap with X, the wheel or SWAP.
+- **12 attachments in 5 slots** (sight, muzzle, grip, magazine, stock). Each is bought once and fits any compatible weapon. They change gameplay, not only looks:
+  - sights set the aim zoom; the 4× and 6× scopes give a scope view that hides the soldier;
+  - the suppressor gives quiet shots with no muzzle flash, and enemies further than 12 m don't hear them (unsuppressed fire alerts enemies up to 110 m);
+  - the compensator and grips reduce recoil; grips and the stock also reduce spread;
+  - the extended magazine gives +50%; the quick-draw magazine reloads 30% faster.
+- **6 weapon skins** (factory, desert, woodland camo, arctic camo, carbon, gold), applied per weapon and shown on the soldier.
+- **Throwables (T to throw, B to pick):**
+  - frag: 2.2 s fuse, 7 m blast, it can hurt you too;
+  - smoke: 14 s cloud that blocks enemy sight lines;
+  - flashbang: stuns enemies who can see it for 3.5 s and whites out your screen if you look at it;
+  - molotov: bursts on impact, 3.5 m fire for 8 s.
+
+  Grenades bounce off the ground and walls.
+- **Medical (H):** bandage, first aid kit and med kit, chosen by how hurt you are. Using one takes time and slows you; sprinting, firing or entering a vehicle cancels it.
+- **Boosts:** painkiller and energy drink fill a boost bar that regenerates health; a high boost also runs faster.
+- **Equipment** is bought in Armory → Equipment, carried into battle, and used up.
+- **Touch:** FRAG/SMOKE/FLASH/FIRE throw button, ⇄ next throwable, HEAL.
+
+Not done: licensed weapon models (the `wpn_<id>` slots are empty), melee, weapon reload clips per weapon, loot pickup and backpack capacity (Phase 7), and a weapon wheel.
 
 ## Commanders (15)
 

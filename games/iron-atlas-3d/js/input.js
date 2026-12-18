@@ -28,6 +28,9 @@ export function createInput(G, on) {
     if (k === 'x') on.swap();
     if (k === 'v') on.cam();
     if (k === 'g') on.gear();
+    if (k === 't') on.throwIt();
+    if (k === 'b') on.cycleThrow();
+    if (k === 'h') on.heal();
   };
   const onKeyUp = e => { const k = e.key.toLowerCase(); I.keys[k] = false; if (k === 'f') I.firing = false; };
   const onDown = e => {
@@ -56,7 +59,7 @@ export function createInput(G, on) {
   document.addEventListener('pointerlockchange', onLock); document.addEventListener('pointerlockerror', onLockErr);
   cv.addEventListener('contextmenu', noMenu);
   $('hHint').hidden = coarse;
-  $('hHint').textContent = 'Click to aim · WASD move · Shift sprint · Space jump · C crouch · X swap weapon · R reload · E vehicles · V camera · 1–4 call-ins';
+  $('hHint').textContent = 'Click to aim · WASD move · Shift sprint · Space jump · C crouch · X swap weapon · R reload · T throw · B pick throwable · H heal · E vehicles · V camera · 1–4 call-ins';
   const hintT = setTimeout(() => { $('hHint').hidden = true; }, 10000);
 
   // ---- touch ----
@@ -66,6 +69,7 @@ export function createInput(G, on) {
     if (a === 'fire') I.firing = true; if (a === 'aim') I.aiming = !I.aiming; if (a === 'reload') on.reload(); if (a === 'use') on.use();
     if (a === 'up') I.tUp = true; if (a === 'down') I.tDown = true; if (a === 'rocket') on.rocket();
     if (a === 'jump') on.jump(); if (a === 'crouch') on.crouch(); if (a === 'swap') on.swap(); if (a === 'cam') on.cam(); if (a === 'gear') on.gear();
+    if (a === 'throw') on.throwIt(); if (a === 'cyc') on.cycleThrow(); if (a === 'heal') on.heal();
   };
   const tStart = e => {
     for (const t of e.changedTouches) {

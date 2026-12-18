@@ -1,7 +1,8 @@
 // Procedural 3D models: weapons, vehicles, armour and battlefield props.
 // In the Android build these can be swapped for purchased high-detail models with the same names.
 import * as THREE from 'three';
-import { assetOk, instantiateVehicle, notePlaceholder, placeholderLabel } from './assets.js';
+import { assetOk, instantiateVehicle, instantiateProp, notePlaceholder, placeholderLabel } from './assets.js';
+import { WEAPONS, SKINS } from './data.js';
 
 const mats = {};
 export function mat(color, rough = 0.6, metal = 0.2, extra = {}) {
@@ -22,35 +23,116 @@ const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const CY = (rt, rb, h, s = 16) => new THREE.CylinderGeometry(rt, rb, h, s);
 
 // ---------- weapons (barrel points +Z, grip at origin, metres) ----------
-export function makeGun(id) {
-  const g = new THREE.Group(), m = GUNMETAL(), p = POLYMER(), wood = mat('#6b4a2b', 0.75, 0);
-  const barrel = (len, r, z) => add(g, CY(r, r, len, 12), m, 0, 0.05, z + len / 2, Math.PI / 2);
-  if (id === 'pistol') {
-    add(g, B(0.035, 0.035, 0.2), m, 0, 0.06, 0.06);
-    add(g, B(0.03, 0.11, 0.045), p, 0, -0.02, 0, -0.25);
-    barrel(0.04, 0.008, 0.16);
-  } else {
-    const long = { smg: 0.42, ar: 0.62, shotgun: 0.7, lmg: 0.78, sniper: 0.95 }[id];
-    add(g, B(0.05, 0.08, long * 0.5), m, 0, 0.05, long * 0.18);                    // receiver
-    add(g, B(0.04, 0.11, 0.045), p, 0, -0.03, 0, -0.3);                             // grip
-    add(g, B(0.045, 0.06, long * 0.32), id === 'shotgun' ? wood : p, 0, 0.04, long * 0.55); // handguard
-    barrel(long * 0.45, id === 'shotgun' ? 0.016 : 0.011, long * 0.5);
-    if (id !== 'shotgun') add(g, B(0.035, id === 'lmg' ? 0.09 : 0.13, 0.05), p, 0, -0.06, long * 0.22, 0.25); // magazine
-    if (id === 'lmg') add(g, B(0.09, 0.09, 0.1), mat('#3f4a2c', 0.8, 0.1), -0.02, -0.06, long * 0.2);       // ammo box
-    add(g, B(0.04, 0.07, 0.2), id === 'shotgun' ? wood : p, 0, 0.02, -0.14);        // stock
-    add(g, B(0.006, 0.02, 0.006), m, 0, 0.1, long * 0.75);                          // front sight
-    if (id === 'sniper' || id === 'ar') {                                            // scope
-      add(g, CY(0.022, 0.022, id === 'sniper' ? 0.3 : 0.14), m, 0, 0.12, long * 0.2, Math.PI / 2);
-      add(g, CY(0.03, 0.03, 0.04), GLASS(), 0, 0.12, long * 0.2 + (id === 'sniper' ? 0.16 : 0.08), Math.PI / 2);
-    }
-    if (id === 'sniper' || id === 'lmg') {                                           // bipod
-      add(g, CY(0.005, 0.005, 0.2), m, 0.03, -0.05, long * 0.75, 0.6);
-      add(g, CY(0.005, 0.005, 0.2), m, -0.03, -0.05, long * 0.75, 0.6);
-    }
+// Built from each weapon's `look` in data.js; attachments and skins are visible on it.
+// A licensed GLB in assets/weapons/<id>/<id>.glb replaces the body (attachments still mount on it).
+const skinMats = {};
+function skinMat(skin, base, kind) { // kind: body | wood
+  const S = SKINS[skin];
+  if (!S || skin === 'std') return kind === 'wood' ? mat('#6b4a2b', 0.75, 0) : mat(base, 0.62, 0.15);
+  if (kind === 'wood' && !S.metal && !S.camo) return mat('#6b4a2b', 0.75, 0);
+  const k = skin + kind; if (skinMats[k]) return skinMats[k];
+  const m = new THREE.MeshStandardMaterial({ color: S.camo ? '#ffffff' : S.tint, roughness: S.rough ?? 0.7, metalness: S.metal ?? 0.1 });
+  if (S.camo) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = S.camo[0]; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 46; i++) { x.fillStyle = S.camo[1 + (i % (S.camo.length - 1))]; x.beginPath(); x.ellipse(Math.random() * 128, Math.random() * 128, 6 + Math.random() * 18, 4 + Math.random() * 10, Math.random() * 3, 0, 7); x.fill(); }
+    m.map = new THREE.CanvasTexture(c); m.map.colorSpace = THREE.SRGBColorSpace;
   }
+  return (skinMats[k] = m);
+}
+export function makeGun(id, { fit = {}, skin = 'std' } = {}) {
+  const w = WEAPONS.find(x => x.id === id) || WEAPONS[0], L = w.look || { len: 0.6 }, len = L.len;
+  const g = new THREE.Group(), m = L.metal ? mat('#9a9ea3', 0.3, 0.9) : GUNMETAL(), p = skinMat(skin, L.color || '#1d1f1e', 'body'), wood = skinMat(skin, '', 'wood');
+  const furn = L.wood ? wood : p;
+  g.userData.weapon = id;
+  let railY = 0.095, railZ = len * 0.2, muzzleZ = len * 0.96, gripZ = len * 0.62, magAt = [0, -0.06, len * 0.22];
+  if (assetOk('wpn_' + id)) { // licensed model: attach the body, keep procedural attachment mounts
+    const body = instantiateProp('wpn_' + id); g.add(body);
+    const bb = new THREE.Box3().setFromObject(body); railY = bb.max.y; muzzleZ = bb.max.z; railZ = (bb.min.z + bb.max.z) * 0.35;
+  } else if (w.cat === 'pistol') {
+    add(g, B(0.034, 0.036, len), m, 0, 0.06, len * 0.3);                    // slide
+    add(g, B(0.03, 0.03, len * 0.8), p, 0, 0.032, len * 0.28);              // frame
+    add(g, B(0.03, 0.11, 0.045), p, 0, -0.02, 0, -0.25);                    // grip
+    add(g, B(0.006, 0.03, 0.05), p, 0, 0.0, 0.05);                          // trigger guard
+    add(g, CY(0.008, 0.008, 0.03, 10), m, 0, 0.06, len * 0.8 + 0.015, Math.PI / 2);
+    muzzleZ = len * 0.8 + 0.03; railY = 0.08; railZ = len * 0.2; magAt = null;
+  } else if (L.tube) { // rocket launcher
+    add(g, CY(0.048, 0.048, len, 16), mat('#3b4230', 0.7, 0.2), 0, 0.08, len * 0.35, Math.PI / 2);
+    add(g, CY(0.07, 0.048, 0.14, 16), mat('#3b4230', 0.7, 0.2), 0, 0.08, len * 0.35 - len / 2 - 0.05, Math.PI / 2);  // rear flare
+    add(g, CY(0.0, 0.065, 0.24, 16), mat('#4f5a3a', 0.6, 0.3), 0, 0.08, len * 0.35 + len / 2 + 0.17, Math.PI / 2);  // warhead
+    add(g, CY(0.065, 0.03, 0.1, 16), mat('#4f5a3a', 0.6, 0.3), 0, 0.08, len * 0.35 + len / 2 + 0.0, Math.PI / 2);
+    add(g, B(0.03, 0.11, 0.045), p, 0, -0.01, 0, -0.25); add(g, B(0.03, 0.1, 0.04), p, 0, -0.0, len * 0.3, -0.2);
+    add(g, B(0.03, 0.05, 0.08), m, 0.05, 0.12, len * 0.15);                 // sight box
+    muzzleZ = len * 0.35 + len / 2 + 0.3; railY = 0.14; magAt = null;
+  } else {
+    const bull = L.bull;
+    if (bull) {
+      add(g, B(0.058, 0.1, len * 0.78), p, 0, 0.04, len * 0.12);            // bullpup shell
+      add(g, B(0.04, 0.11, 0.045), p, 0, -0.04, len * 0.28, -0.3);          // grip forward of the magazine
+      magAt = [0, -0.06, -0.05];
+      if (L.handle) add(g, B(0.022, 0.035, len * 0.5), p, 0, 0.12, len * 0.18);
+      if (L.mag === 'top') { add(g, B(0.05, 0.03, len * 0.5), mat('#3a3d36', 0.5, 0.1, { transparent: true, opacity: 0.85 }), 0, 0.105, len * 0.1); magAt = null; }
+      gripZ = len * 0.45;
+    } else {
+      add(g, B(0.05, 0.08, len * 0.5), m, 0, 0.05, len * 0.18);             // receiver
+      add(g, B(0.04, 0.11, 0.045), p, 0, -0.03, 0, -0.3);                   // pistol grip
+      add(g, B(0.047, 0.062, len * 0.32), L.wood ? wood : p, 0, 0.04, len * 0.55); // handguard
+      if (L.rails) for (const sx of [-1, 1]) add(g, B(0.006, 0.02, len * 0.3), m, sx * 0.027, 0.04, len * 0.55);
+    }
+    if (L.db) for (const sx of [-1, 1]) add(g, CY(0.014, 0.014, len * 0.62, 12), m, sx * 0.015, 0.06, len * 0.62, Math.PI / 2);
+    else add(g, CY(L.mag === 'tube' ? 0.016 : 0.011, L.mag === 'tube' ? 0.016 : 0.011, len * 0.45, 12), m, 0, 0.05, len * 0.725, Math.PI / 2);
+    if (L.mag === 'tube') add(g, CY(0.013, 0.013, len * 0.4, 10), m, 0, 0.02, len * 0.6, Math.PI / 2);
+    if (L.pump) add(g, CY(0.022, 0.022, 0.12, 12), furn, 0, 0.02, len * 0.6, Math.PI / 2);
+    if (L.bolt) add(g, CY(0.006, 0.006, 0.05, 8), m, 0.035, 0.07, len * 0.1, 0, 0, Math.PI / 2);
+    // stock
+    if (L.stock === 'fixed') add(g, B(0.04, 0.07, 0.2), p, 0, 0.02, -0.14);
+    if (L.stock === 'wood') { add(g, B(0.042, 0.075, 0.25), wood, 0, 0.015, -0.16, 0.08); add(g, B(0.045, 0.09, 0.02), wood, 0, -0.005, -0.28); }
+    if (L.stock === 'fold') { for (const y of [0.06, -0.01]) add(g, B(0.012, 0.012, 0.2), m, 0, y, -0.12); add(g, B(0.03, 0.09, 0.015), m, 0, 0.025, -0.22); }
+    if (L.stock === 'thin') add(g, B(0.012, 0.012, 0.18), m, 0, 0.04, -0.1);
+    if (L.stock === 'thumb') { add(g, B(0.045, 0.06, 0.28), p, 0, 0.04, -0.16); add(g, B(0.045, 0.04, 0.12), p, 0, -0.02, -0.22); add(g, B(0.045, 0.1, 0.025), p, 0, 0.01, -0.3); }
+    if (L.rail) add(g, B(0.028, 0.012, len * 0.34), m, 0, 0.095, len * 0.2);
+    if (L.bipod) for (const sx of [-1, 1]) add(g, CY(0.005, 0.005, 0.2), m, sx * 0.03, -0.05, len * 0.75, 0.6);
+    muzzleZ = len * 0.96; railY = bull ? 0.1 : 0.1;
+    if (!fit.sight && !w.zoom) add(g, B(0.006, 0.02, 0.006), m, 0, 0.1, len * 0.75);  // iron sight post
+  }
+  // magazine (an extended or quick-draw magazine is visibly different)
+  if (magAt && L.mag && L.mag !== 'none' && L.mag !== 'tube' && L.mag !== 'top') {
+    const ext = fit.mag === 'ext' ? 1.45 : 1, mm = mat('#2a2c2a', 0.55, 0.3);
+    const mag = L.mag === 'drum' ? add(g, CY(0.065, 0.065, 0.06, 18), mat('#3f4a2c', 0.8, 0.1), magAt[0] - 0.02, magAt[1], magAt[2], 0, 0, Math.PI / 2)
+      : add(g, B(0.034, 0.12 * ext, 0.05), mm, magAt[0], magAt[1] - 0.06 * (ext - 1), magAt[2], L.mag === 'curved' ? 0.35 : 0.12);
+    if (fit.mag === 'quick') add(g, B(0.034, 0.12, 0.05), mm, magAt[0] + 0.036, magAt[1], magAt[2] + 0.01, 0.12);
+  }
+  // sights
+  const S = fit.sight || (w.zoom ? (w.zoom >= 4 ? 'x6' : 'x4') : null), glass = GLASS();
+  if (S === 'red') { add(g, B(0.03, 0.035, 0.05), m, 0, railY + 0.022, railZ); add(g, new THREE.CircleGeometry(0.012, 12), mat('#ff3b30', 0.3, 0, { emissive: '#ff2a1a', emissiveIntensity: 1 }), 0, railY + 0.028, railZ - 0.026, 0, Math.PI); }
+  if (S === 'holo') { add(g, B(0.04, 0.01, 0.07), m, 0, railY + 0.01, railZ); for (const sx of [-1, 1]) add(g, B(0.005, 0.04, 0.07), m, sx * 0.02, railY + 0.03, railZ); add(g, B(0.04, 0.005, 0.07), m, 0, railY + 0.05, railZ); add(g, B(0.035, 0.035, 0.002), glass, 0, railY + 0.03, railZ + 0.03); }
+  if (S === 'x4' || S === 'x6') {
+    const r = S === 'x6' ? 0.024 : 0.02, l = S === 'x6' ? 0.3 : 0.17;
+    add(g, CY(r, r, l, 16), m, 0, railY + 0.035, railZ, Math.PI / 2);
+    for (const e of [-1, 1]) add(g, CY(r * 1.35, r, 0.04, 16), m, 0, railY + 0.035, railZ + e * (l / 2), Math.PI / 2);
+    add(g, CY(r * 1.25, r * 1.25, 0.004, 16), glass, 0, railY + 0.035, railZ + l / 2 + 0.022, Math.PI / 2);
+    for (const e of [-1, 1]) add(g, B(0.012, 0.03, 0.015), m, 0, railY + 0.012, railZ + e * l * 0.28);
+  }
+  // muzzle devices
+  if (fit.muzzle === 'sup') { add(g, CY(0.019, 0.019, 0.16, 14), mat('#1a1b1c', 0.5, 0.6), 0, 0.05, muzzleZ + 0.08, Math.PI / 2); muzzleZ += 0.16; }
+  if (fit.muzzle === 'comp') { add(g, CY(0.016, 0.016, 0.055, 8), m, 0, 0.05, muzzleZ + 0.027, Math.PI / 2); muzzleZ += 0.055; }
+  // grips
+  if (fit.grip === 'fore') add(g, CY(0.014, 0.016, 0.07, 10), p, 0, -0.01, gripZ);
+  if (fit.grip === 'vert') add(g, CY(0.016, 0.016, 0.1, 10), p, 0, -0.025, gripZ);
+  if (fit.grip === 'angle') add(g, B(0.03, 0.035, 0.08), p, 0, -0.0, gripZ, -0.6);
+  if (fit.stock === 'stock' && !L.bull && w.cat !== 'pistol') { add(g, B(0.046, 0.03, 0.12), p, 0, 0.065, -0.17); add(g, B(0.05, 0.11, 0.03), p, 0, 0.02, -0.27); }
   g.userData.muzzle = new THREE.Object3D();
-  g.userData.muzzle.position.set(0, 0.05, id === 'pistol' ? 0.21 : ({ smg: 0.42, ar: 0.62, shotgun: 0.7, lmg: 0.78, sniper: 0.95 }[id]) * 0.96);
+  g.userData.muzzle.position.set(0, L.tube ? 0.08 : 0.05, muzzleZ);
   g.add(g.userData.muzzle);
+  return g;
+}
+
+// Throwables and items (used in battle and in the lobby equipment view)
+export function makeItem(id) {
+  const g = new THREE.Group();
+  if (id === 'frag') { add(g, new THREE.SphereGeometry(0.045, 12, 10), mat('#4a5530', 0.7, 0.2)); add(g, CY(0.015, 0.015, 0.03), GUNMETAL(), 0, 0.05, 0); add(g, B(0.01, 0.05, 0.015), GUNMETAL(), 0.015, 0.035, 0); }
+  else if (id === 'molotov') { add(g, CY(0.03, 0.035, 0.14, 12), mat('#6a4a1f', 0.2, 0.1, { transparent: true, opacity: 0.85 })); add(g, CY(0.012, 0.025, 0.06, 10), mat('#6a4a1f', 0.2, 0.1), 0, 0.1, 0); add(g, B(0.03, 0.05, 0.01), mat('#d8d2c0', 1, 0), 0, 0.14, 0); }
+  else { add(g, CY(0.03, 0.03, 0.12, 12), mat(id === 'smoke' ? '#7a7f84' : '#3c4a5a', 0.5, 0.3)); add(g, CY(0.015, 0.015, 0.03), GUNMETAL(), 0, 0.075, 0); add(g, B(0.04, 0.015, 0.03), mat(id === 'smoke' ? '#e6e8ea' : '#e8c31a', 0.6, 0), 0, 0.0, 0.03); }
   return g;
 }
 
