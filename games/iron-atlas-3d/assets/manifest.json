@@ -469,7 +469,7 @@
    "gameplay": "playable",
    "transform": {
     "forward": "+z",
-    "length": 15.0,
+    "length": 15,
     "groundAlign": true
    },
    "hooks": {
@@ -504,7 +504,7 @@
    "gameplay": "planned",
    "transform": {
     "forward": "+z",
-    "length": 30.0,
+    "length": 30,
     "groundAlign": true
    },
    "hooks": {
@@ -539,7 +539,7 @@
    "gameplay": "playable",
    "transform": {
     "forward": "+z",
-    "length": 9.0,
+    "length": 9,
     "groundAlign": true
    },
    "hooks": {
@@ -576,6 +576,1041 @@
     "prop": "auto",
     "steeringWheel": ""
    },
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_black",
+   "type": "character",
+   "name": "Commander: Black Tactical Commander",
+   "file": "characters/commanders/black/black.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Black Tactical Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_desert",
+   "type": "character",
+   "name": "Commander: Desert Camouflage Commander",
+   "file": "characters/commanders/desert/desert.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Desert Camouflage Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_ghillie",
+   "type": "character",
+   "name": "Commander: Ghillie Suit Commander",
+   "file": "characters/commanders/ghillie/ghillie.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Ghillie Suit Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_arctic",
+   "type": "character",
+   "name": "Commander: Arctic Camouflage Commander",
+   "file": "characters/commanders/arctic/arctic.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Arctic Camouflage Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_army",
+   "type": "character",
+   "name": "Commander: Formal Army Officer",
+   "file": "characters/commanders/army/army.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Formal Army Officer outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_naval",
+   "type": "character",
+   "name": "Commander: White Naval Officer",
+   "file": "characters/commanders/naval/naval.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the White Naval Officer outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_airforce",
+   "type": "character",
+   "name": "Commander: Blue Air Force Officer",
+   "file": "characters/commanders/airforce/airforce.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Blue Air Force Officer outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_opfemale",
+   "type": "character",
+   "name": "Commander: Female Tactical Operator",
+   "file": "characters/commanders/opfemale/opfemale.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "Female realistic rigged soldier matching the Female Tactical Operator outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.7,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_officerf",
+   "type": "character",
+   "name": "Commander: Female Green Military Officer",
+   "file": "characters/commanders/officerf/officerf.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "Female realistic rigged soldier matching the Female Green Military Officer outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.7,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_merc",
+   "type": "character",
+   "name": "Commander: Special Operations Mercenary",
+   "file": "characters/commanders/merc/merc.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Special Operations Mercenary outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_armored",
+   "type": "character",
+   "name": "Commander: Advanced Armored Commander",
+   "file": "characters/commanders/armored/armored.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Advanced Armored Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_rescue",
+   "type": "character",
+   "name": "Commander: Rescue and Security Commander",
+   "file": "characters/commanders/rescue/rescue.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Rescue and Security Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_winter",
+   "type": "character",
+   "name": "Commander: Winter Operations Commander",
+   "file": "characters/commanders/winter/winter.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Winter Operations Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_scarf",
+   "type": "character",
+   "name": "Commander: Desert Scarf Commander",
+   "file": "characters/commanders/scarf/scarf.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Desert Scarf Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "cmd_sniper",
+   "type": "character",
+   "name": "Commander: Ghillie Sniper Commander",
+   "file": "characters/commanders/sniper/sniper.glb",
+   "optional": true,
+   "lazy": true,
+   "gameplay": "playable",
+   "useAnimationsFrom": "soldier",
+   "requirements": "realistic rigged soldier matching the Ghillie Sniper Commander outfit; same skeleton and bone names as the soldier slot so the shared animation files drive it; face, hands, boots, PBR textures",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
    "budget": {
     "maxTriangles": 50000,
     "maxTextureSize": 2048

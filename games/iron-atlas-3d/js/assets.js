@@ -31,33 +31,51 @@ export async function loadAssetManifest(onProgress = () => {}) {
   try { manifest = await (await fetch('assets/manifest.json', { cache: 'no-cache' })).json(); }
   catch (e) { registry.manifest = { assets: [] }; registry.error = 'assets/manifest.json could not be read: ' + e.message; registry.ready = true; return registry; }
   registry.manifest = manifest;
-  const list = manifest.assets;
+  // lazy slots (the 15 commanders) are fetched only when previewed or selected
+  const list = manifest.assets.filter(a => !a.lazy);
+  for (const a of manifest.assets) if (a.lazy) registry.byId[a.id] = { def: a, status: 'notLoaded', issues: ['Loaded on demand when this character is previewed or selected'], stats: {} };
   let done = 0;
-  await Promise.all(list.map(async a => {
-    const rec = registry.byId[a.id] = { def: a, status: 'loading', issues: [], stats: {} };
-    try {
-      const gltf = await loadGLB('assets/' + a.file);
-      if (!gltf) { rec.status = 'missing'; rec.issues.push(`File not found: assets/${a.file}`); return; }
-      rec.gltf = gltf;
-      if (a.type === 'character') {
-        rec.clips = [...gltf.animations];
-        for (const f of a.animations || []) {
-          const g = await loadGLB('assets/' + f);
-          if (!g) { rec.issues.push(`Animation file not found: assets/${f}`); continue; }
-          rec.clips.push(...g.animations);
-        }
-      }
-      validate(rec);
-    } catch (e) { rec.status = 'failed'; rec.issues.push('Load error: ' + (e.message || e)); }
-    finally { onProgress(++done / list.length); }
-  }));
-  // characters can borrow another character's animation set (same skeleton)
-  for (const rec of Object.values(registry.byId)) {
-    const from = rec.def.useAnimationsFrom && registry.byId[rec.def.useAnimationsFrom];
-    if (rec.gltf && from?.clips && !rec.clips?.length) rec.clips = from.clips;
-  }
+  await Promise.all(list.map(a => loadOne(a).finally(() => onProgress(++done / list.length))));
+  for (const rec of Object.values(registry.byId)) borrowClips(rec);
   registry.ready = true;
   return registry;
+}
+async function loadOne(a) {
+  const rec = registry.byId[a.id] = { def: a, status: 'loading', issues: [], stats: {} };
+  try {
+    const gltf = await loadGLB('assets/' + a.file);
+    if (!gltf) { rec.status = 'missing'; rec.issues.push(`File not found: assets/${a.file}`); return rec; }
+    rec.gltf = gltf;
+    if (a.type === 'character') {
+      rec.clips = [...gltf.animations];
+      for (const f of a.animations || []) {
+        const g = await loadGLB('assets/' + f);
+        if (!g) { rec.issues.push(`Animation file not found: assets/${f}`); continue; }
+        rec.clips.push(...g.animations);
+      }
+    }
+    borrowClips(rec);
+    validate(rec);
+  } catch (e) { rec.status = 'failed'; rec.issues.push('Load error: ' + (e.message || e)); }
+  return rec;
+}
+// characters can borrow another character's animation set (same skeleton)
+function borrowClips(rec) {
+  const from = rec.def.useAnimationsFrom && registry.byId[rec.def.useAnimationsFrom];
+  if (rec.gltf && from?.clips?.length && !rec.clips?.length) rec.clips = from.clips;
+}
+const pending = {};
+// Load a lazy slot once; resolves to its record (status ok / missing / rejected / failed).
+export function ensureAsset(id) {
+  const rec = registry.byId[id];
+  if (!rec) return Promise.resolve(null);
+  if (rec.status !== 'notLoaded') return pending[id] || Promise.resolve(rec);
+  rec.status = 'loading';
+  return (pending[id] = loadOne(rec.def).then(r => {
+    if (r.status !== 'ok') console.warn(`[assets] ${id}: ${r.status} — ${r.issues.join('; ')}`);
+    document.dispatchEvent(new CustomEvent('asset-loaded', { detail: id }));
+    return r;
+  }));
 }
 function loadGLB(url) {
   return new Promise((res, rej) => loader.load(url, res, undefined, err => {

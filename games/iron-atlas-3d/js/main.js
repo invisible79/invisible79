@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { renderer, resize, loadAssets, audioOn, setMuted, isMuted, tone, setVolume } from './engine.js';
 import { settings, saveSettings, applyRenderer, preset } from './settings.js';
 import { createLobby } from './lobby.js';
+import { COMMANDERS, commanderById, slotId, DEFAULT_COMMANDER } from './commanders.js';
 import { createBattle } from './battle.js';
 import * as S from './store.js';
-import { loadAssetManifest, registry, requiredMissing, reportRows, STRICT } from './assets.js';
+import { loadAssetManifest, registry, requiredMissing, reportRows, STRICT, ensureAsset } from './assets.js';
 import { COUNTRIES, PERKS, WEAPONS, ARMOR, SOLDIER, VEHICLES, DIAMOND_PACKS, COIN_PACKS, weaponUpCost, armorCost, soldierCost, vehicleUpCost, MAX_LVL } from './data.js';
 
 const $ = id => document.getElementById(id);
@@ -65,7 +66,7 @@ function loop(now) {
   if (settings.fps === 30 && now - last < 1000 / 30 - 2) return; // frame cap
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (battle) { battle.update(dt); renderer.render(battle.scene, battle.camera); }
-  else if (lobby) { lobby.update(dt); renderer.render(lobby.scene, lobby.camera); }
+  else if (lobby) { lobby.update(dt); lobby.renderThumbs(); renderer.render(lobby.scene, lobby.camera); }
 }
 addEventListener('resize', () => { resize(battle ? battle.camera : lobby?.camera); battle?.resize(); lobby?.resize(); });
 
@@ -96,8 +97,10 @@ $('pickGo').onclick = () => {
 
 // ---------- lobby ----------
 function enterLobby() {
-  show('lobbyUI'); lobby.active = true; lobby.setMode('soldier');
-  const st = S.stats(); lobby.soldier.equip(st.weapon.id); lobby.soldier.armor(S.P.armor.helmet, S.P.armor.vest);
+  show('lobbyUI'); lobby.active = true; lobby.setMode('soldier'); lobby.offset(0);
+  if (!COMMANDERS.some(c => c.id === S.P.commander)) { S.P.commander = DEFAULT_COMMANDER; S.save(); }
+  if (lobby.soldier.commander !== S.P.commander) lobby.showCommander(S.P.commander);
+  const st = S.stats(); lobby.setLoadout(st.weapon.id, S.P.armor.helmet, S.P.armor.vest);
   if (!target || target.id === S.P.country) target = [...COUNTRIES].sort((a, b) => a.diff - b.diff).find(c => c.id !== S.P.country && !S.P.conquered.includes(c.id)) || COUNTRIES.find(c => c.id !== S.P.country);
   refresh();
   if (!S.P.seenIntro) { S.P.seenIntro = true; S.save(); toast(`Welcome, Commander ${S.P.name}. Upgrade your gear, then press PLAY.`); }
@@ -130,7 +133,7 @@ function openSheet(name) {
 }
 function closeSheet() {
   $('sheet').classList.remove('on'); sheet = null; lobby.offset(0); lobby.setMode('soldier');
-  const st = S.stats(); lobby.soldier.equip(st.weapon.id); lobby.soldier.armor(S.P.armor.helmet, S.P.armor.vest);
+  const st = S.stats(); lobby.setLoadout(st.weapon.id, S.P.armor.helmet, S.P.armor.vest);
   document.querySelectorAll('.nav').forEach(n => n.setAttribute('aria-current', false));
 }
 function bar(label, v, max, txt) { return `<div class="sb">${label}<i><b style="width:${Math.min(100, v / max * 100)}%"></b></i><span>${txt ?? Math.round(v)}</span></div>`; }
@@ -204,10 +207,10 @@ $('sheetBody').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const P = S.P, a = b.dataset.a, w = b.closest('[data-w]')?.dataset.w, v = b.closest('[data-v]')?.dataset.v;
   const ok = msg => { tone(880, 0.12, 0.15, 'triangle'); toast(msg); S.save(); refresh(); };
-  if (a === 'buyW') { const W = WEAPONS.find(x => x.id === w); if (S.pay(W.price)) { P.weapons[w] = 0; P.equipped = w; lobby.soldier.equip(w); ok(`${W.name} unlocked and equipped`); } }
-  if (a === 'eqW') { P.equipped = w; lobby.soldier.equip(w); ok('Equipped'); }
+  if (a === 'buyW') { const W = WEAPONS.find(x => x.id === w); if (S.pay(W.price)) { P.weapons[w] = 0; P.equipped = w; lobby.setLoadout(w, P.armor.helmet, P.armor.vest); ok(`${W.name} unlocked and equipped`); } }
+  if (a === 'eqW') { P.equipped = w; lobby.setLoadout(w, P.armor.helmet, P.armor.vest); ok('Equipped'); }
   if (a === 'upW') { if (S.pay([weaponUpCost(P.weapons[w]), 0])) { P.weapons[w]++; ok(`Upgraded to level ${P.weapons[w]}`); } }
-  if (a === 'upA') { const k = b.dataset.k; if (S.pay(armorCost(P.armor[k]))) { P.armor[k]++; lobby.soldier.armor(P.armor.helmet, P.armor.vest); ok(`${ARMOR[k].name} level ${P.armor[k]}`); } }
+  if (a === 'upA') { const k = b.dataset.k; if (S.pay(armorCost(P.armor[k]))) { P.armor[k]++; lobby.setLoadout(P.equipped, P.armor.helmet, P.armor.vest); ok(`${ARMOR[k].name} level ${P.armor[k]}`); } }
   if (a === 'upS') { const k = b.dataset.k; if (S.pay([soldierCost(P.soldier[k]), 0])) { P.soldier[k]++; ok(`${SOLDIER[k].name} trained to level ${P.soldier[k]}`); } }
   if (a === 'view') { preview = v; lobby.showVehicle(v); lobby.setMode('garage'); renderSheet(); }
   if (a === 'buyV') { const V = VEHICLES.find(x => x.id === v); if (S.pay(V.price)) { P.vehicles[v] = 0; preview = v; lobby.showVehicle(v); ok(`${V.name} added to your garage`); } }
@@ -236,7 +239,7 @@ function openAssetReport() {
   $('assetSum').textContent = `${ok} of ${rows.length} models loaded and accepted.${registry.error ? ' ' + registry.error : ''}`;
   $('assetList').innerHTML = rows.map(r => {
     const s = r.stats || {}, m = s.maps || {};
-    const facts = r.status === 'missing' ? `Put the file at <code>${esc(r.file)}</code>` :
+    const facts = (r.status === 'missing' || r.status === 'notLoaded') ? `Put the file at <code>${esc(r.file)}</code>` :
       s.triangles != null ? `${fmt(s.triangles)} tris · ${s.materials} materials · maps: colour ${m.map || 0}, normal ${m.normalMap || 0}, rough ${m.roughnessMap || 0}, metal ${m.metalnessMap || 0}, AO ${m.aoMap || 0} · max texture ${s.maxTexture}px${s.clips ? ' · clips: ' + esc(s.clips.join(', ')) : ''}` : '';
     const lic = r.license?.name ? `${esc(r.license.name)} — ${esc(r.license.source)}` : 'not recorded';
     return `<div class="arow ${r.status}"><div><b>${esc(r.name)}</b><span class="tag">${r.status.toUpperCase()}</span>${r.gameplay === 'planned' ? '<span class="tag">not in gameplay yet</span>' : ''}</div>
@@ -278,9 +281,63 @@ $('soundB').onclick = $('soundB2').onclick = () => { audioOn(); setMuted(!isMute
 $('nationB').onclick = async () => { $('setM').classList.remove('on'); if (await ask('Change nation?', 'Your gear and coins stay. Your nation bonus changes.', 'Choose nation')) { closeSheet(); pickCountry(); } };
 $('resetB').onclick = async () => { $('setM').classList.remove('on'); if (await ask('Erase progress?', 'This deletes your commander, coins, diamonds and gear on this device.', 'Erase', 'Keep')) { S.reset(); closeSheet(); show('login'); } };
 
+// ---------- commander selection ----------
+let cmdPreview = null;
+const cmdPos = () => innerWidth <= 900 || innerHeight <= 560 ? ((Math.min(300, innerWidth * 0.4) + 10) - 66) / 2 : (Math.min(430, innerWidth * 0.44) + 12 - Math.min(360, innerWidth * 0.34) - 16) / 2;
+function openCommanders() {
+  audioOn(); closeSheet(); show('cmdUI'); lobby.setMode('commander');
+  lobby.offset(-2 * cmdPos());
+  $('cmdList').innerHTML = COMMANDERS.map((c, i) => `<button class="ccard" role="option" data-id="${c.id}"><span class="ph"></span><b>${i + 1}. ${esc(c.name)}</b></button>`).join('');
+  for (const el of $('cmdList').children) lobby.thumb(el.dataset.id).then(url => { const ph = el.querySelector('.ph'); if (ph) { const im = new Image(); im.alt = ''; im.src = url; ph.replaceWith(im); } });
+  previewCommander(S.P.commander, true);
+}
+async function previewCommander(id, scroll) {
+  cmdPreview = id; syncCommanders(scroll);
+  await lobby.showCommander(id);
+  if (cmdPreview === id) syncCommanders();
+}
+function syncCommanders(scroll) {
+  const c = commanderById(cmdPreview), P = S.P, rec = registry.byId[slotId(c.id)], ok = rec?.status === 'ok';
+  $('cmdCount').textContent = `${COMMANDERS.findIndex(x => x.id === c.id) + 1} / ${COMMANDERS.length}`;
+  $('cmdRole').textContent = c.role; $('cmdName').textContent = c.name; $('cmdDesc').textContent = c.desc;
+  const st = $('cmdStatus'); st.className = ok ? 'ok' : '';
+  st.innerHTML = ok ? `✓ Licensed 3D model · ${fmt(rec.stats.triangles)} triangles`
+    : rec?.status === 'loading' ? 'Loading model…'
+    : `<b>Stand-in model.</b> Re-coloured shared soldier, not the final character${c.female ? ' (needs a female body model)' : ''}. Final model goes in <code>assets/${esc(rec?.def.file || '')}</code>`;
+  const sel = P.commander === c.id; $('cmdSelect').disabled = sel; $('cmdSelect').textContent = sel ? 'Selected ✓' : 'Select';
+  for (const el of $('cmdList').children) {
+    const id = el.dataset.id, r = registry.byId[slotId(id)];
+    el.classList.toggle('sel', P.commander === id); el.setAttribute('aria-current', id === c.id); el.setAttribute('aria-selected', P.commander === id);
+    el.querySelector('.tag')?.remove(); el.querySelector('.si')?.remove();
+    if (P.commander === id) el.insertAdjacentHTML('beforeend', '<span class="tag">SELECTED</span>');
+    el.insertAdjacentHTML('beforeend', r?.status === 'ok' ? '<span class="si ok">3D</span>' : '<span class="si">STAND-IN</span>');
+    if (scroll && id === c.id) el.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+}
+$('cmdB').onclick = openCommanders;
+$('cmdList').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b) { tone(520, 0.05, 0.08, 'triangle'); previewCommander(b.dataset.id); } });
+$('cmdSelect').onclick = () => { S.P.commander = cmdPreview; S.save(); tone(880, 0.12, 0.15, 'triangle'); toast(`${commanderById(cmdPreview).name} selected`); syncCommanders(); };
+$('cmdBack').onclick = () => { if (lobby.soldier.commander !== S.P.commander) lobby.showCommander(S.P.commander); enterLobby(); };
+$('cmdTools').addEventListener('click', e => {
+  const a = e.target.closest('[data-ct]')?.dataset.ct; if (!a) return;
+  if (a === 'zi') lobby.setZoom(lobby.zoom + 0.25); if (a === 'zo') lobby.setZoom(lobby.zoom - 0.25);
+  if (a === 'rl') lobby.rotateBy(-0.6); if (a === 'rr') lobby.rotateBy(0.6);
+});
+addEventListener('keydown', e => {
+  if (!$('cmdUI').classList.contains('on')) return;
+  const i = COMMANDERS.findIndex(c => c.id === cmdPreview);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') previewCommander(COMMANDERS[(i + 1) % COMMANDERS.length].id, true);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') previewCommander(COMMANDERS[(i + COMMANDERS.length - 1) % COMMANDERS.length].id, true);
+  if (e.key === 'Enter' && !$('cmdSelect').disabled) $('cmdSelect').click();
+  if (e.key === 'Escape') $('cmdBack').click();
+});
+addEventListener('resize', () => { if ($('cmdUI').classList.contains('on')) lobby.offset(-2 * cmdPos()); });
+
 // ---------- battle ----------
-$('play').onclick = () => {
+$('play').onclick = async () => {
   audioOn(); closeSheet();
+  const b = $('play'); b.disabled = true;
+  await ensureAsset(slotId(S.P.commander)); b.disabled = false;
   lobby.active = false; show('hud');
   const st = S.stats();
   battle = createBattle({ stats: st, profile: { ...S.P, level: S.level() }, target, home: S.country(), onEnd: endBattle });
@@ -324,4 +381,4 @@ function leaveBattle() {
   resize(lobby.camera); lobby.resize(); enterLobby();
 }
 // expose for automated testing
-window.__ia = { get battle() { return battle; }, S };
+window.__ia = { get battle() { return battle; }, get lobby() { return lobby; }, S };

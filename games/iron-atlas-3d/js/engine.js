@@ -5,6 +5,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeGun, makeHelmet, makeVest } from './models.js';
 import { settings } from './settings.js';
 import { assetOk, instantiateCharacter, notePlaceholder, findBone } from './assets.js';
+import { commanderById, slotId, dressStandIn, hasHeadgear } from './commanders.js';
 
 export const canvas = document.getElementById('view');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -55,18 +56,22 @@ const FALLBACK = {
 };
 // if a logical clip is missing, try these instead
 const CHAIN = { sprint: ['run'], crouchWalk: ['walk'], crouchIdle: ['idle'], proneCrawl: ['crouchWalk', 'walk'], prone: ['crouchIdle', 'idle'], swim: ['walk'] };
-export function makeSoldier({ tint = null, role = 'soldier' } = {}) {
-  const id = role === 'enemy' && assetOk('enemy') ? 'enemy' : 'soldier';
-  let holder, model, clips, def, placeholder = false;
-  if (assetOk(id)) ({ holder, model, clips, def } = instantiateCharacter(id));
-  else {
-    placeholder = true; notePlaceholder('soldier');
+// `commander`: one of the 15 commander ids. Its own licensed model is used when loaded and valid
+// (assets.js ensureAsset), otherwise the stand-in soldier dressed in that commander's colours.
+export function makeSoldier({ tint = null, role = 'soldier', commander = null } = {}) {
+  const cmd = commander ? commanderById(commander) : null;
+  const id = cmd && assetOk(slotId(cmd.id)) ? slotId(cmd.id) : role === 'enemy' && assetOk('enemy') ? 'enemy' : 'soldier';
+  let holder, model, clips, def, placeholder = false, standIn = false;
+  if (assetOk(id)) {
+    ({ holder, model, clips, def } = instantiateCharacter(id));
+    if (!clips.length) clips = assets.soldier.animations; // last resort: stand-in clips (matching bone names only)
+  } else {
+    placeholder = true; standIn = !!cmd; notePlaceholder(cmd ? slotId(cmd.id) : 'soldier');
     model = SkeletonUtils.clone(assets.soldier.scene);
     model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     model.rotation.y = Math.PI; // the stand-in faces -Z
     holder = new THREE.Group(); holder.add(model); clips = assets.soldier.animations; def = FALLBACK;
   }
-  if (tint) model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } });
   holder.updateMatrixWorld(true);
 
   const mixer = new THREE.AnimationMixer(model);
@@ -113,6 +118,8 @@ export function makeSoldier({ tint = null, role = 'soldier' } = {}) {
   const inv = o => { const s = new THREE.Vector3(); o.getWorldScale(s); return 1 / s.x; };
   const sHand = inv(hand), sHead = inv(head), sSpine = inv(spine);
   const W = def.weapon;
+  if (standIn) { let base = null; model.traverse(o => { if (!base && o.isMesh && o.material.map) base = o.material.map.image; }); dressStandIn(model, cmd, { bone, inv, head, baseImage: base }); }
+  const ownHeadgear = cmd && (!placeholder || hasHeadgear(cmd));
 
   let gun = null, helmet = null, vest = null;
   function equip(wid) {
@@ -129,7 +136,7 @@ export function makeSoldier({ tint = null, role = 'soldier' } = {}) {
     if (!placeholder) return;
     if (helmet) head.remove(helmet); if (vest) spine.remove(vest);
     helmet = vest = null;
-    if (h > 0) { helmet = makeHelmet(h); helmet.scale.setScalar(sHead * 1.05); helmet.position.set(0, 0.1 * sHead, 0.01 * sHead); head.add(helmet); }
+    if (h > 0 && !ownHeadgear) { helmet = makeHelmet(h); helmet.scale.setScalar(sHead * 1.05); helmet.position.set(0, 0.1 * sHead, 0.01 * sHead); head.add(helmet); }
     if (v > 0) { vest = makeVest(v); vest.scale.setScalar(sSpine * 0.95); vest.position.set(0, 0.02 * sSpine, 0.0); spine.add(vest); }
   }
   // procedural crouch for the stand-in only (a real crouch clip replaces it)
@@ -143,7 +150,7 @@ export function makeSoldier({ tint = null, role = 'soldier' } = {}) {
     spine1?.rotateX(0.25 * crouch);
   }
   return {
-    holder, mixer, play, oneShot, has, clipDuration: k => has(k) ? actions[k].getClip().duration : 0, equip, armor, pose, model, placeholder, root,
+    holder, mixer, play, oneShot, has, clipDuration: k => has(k) ? actions[k].getClip().duration : 0, equip, armor, pose, model, placeholder, standIn, commander: cmd?.id || null, asset: placeholder ? null : id, root,
     muzzleWorld(target) { return gun ? gun.userData.muzzle.getWorldPosition(target) : holder.getWorldPosition(target).setY(1.4); },
     setTimeScale(s) { mixer.timeScale = s; },
   };

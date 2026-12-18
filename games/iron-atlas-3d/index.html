@@ -140,6 +140,39 @@ h3.sec{font-size:19px;margin:16px 0 8px}
 .tb[hidden]{display:none}
 #assetWarn{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:8;border:1px solid #ff6a5a;background:#5a0d0dee;color:#fff;font:700 13px "Barlow Condensed",sans-serif;padding:4px 12px;border-radius:8px;cursor:pointer}
 #assetWarn[hidden]{display:none}
+#cmdUI{pointer-events:none}#cmdUI>*{pointer-events:auto}
+#cmdTop{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(#0b0f0ce6,#0b0f0c00)}
+#cmdTop h2{font-size:clamp(20px,3vw,30px);text-transform:uppercase;letter-spacing:1px;flex:1;margin:0}
+#cmdList{position:fixed;left:12px;top:66px;bottom:12px;width:min(430px,44vw);overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;padding:4px;background:#0b0f0cc4;border:1px solid var(--line);border-radius:16px;scrollbar-width:thin}
+.ccard{position:relative;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0;overflow:hidden;color:var(--ink);text-align:left;cursor:pointer;min-height:44px}
+.ccard img,.ccard .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:linear-gradient(#26302a,#161c18)}
+.ccard b{display:block;font:700 13px/1.1 "Barlow Condensed",sans-serif;padding:5px 6px 6px;min-height:34px}
+.ccard[aria-current=true]{border-color:#e9eef0;box-shadow:0 0 0 2px #e9eef055}
+.ccard.sel{border-color:var(--gold);box-shadow:0 0 0 2px #f5c54255}
+.ccard .tag{position:absolute;top:5px;left:5px;font:700 11px "Barlow Condensed",sans-serif;padding:1px 6px;border-radius:6px;background:var(--gold);color:#2a1d02}
+.ccard .si{position:absolute;top:5px;right:5px;font:700 10px "Barlow Condensed",sans-serif;padding:1px 5px;border-radius:6px;background:#5a0d0dd9;color:#fff}
+.ccard .ok{background:#1d5a22d9}
+#cmdInfo{position:fixed;right:16px;bottom:16px;width:min(360px,34vw);background:#0b0f0cd9;border:1px solid var(--line);border-radius:16px;padding:14px}
+#cmdInfo h3{margin:2px 0 6px;font-size:24px}#cmdInfo p{margin:0 0 8px;color:var(--soft);font-size:14px}
+#cmdStatus{font:600 13px Barlow,sans-serif;margin-bottom:10px;padding:6px 8px;border-radius:8px;background:#5a0d0d99;border:1px solid #ff6a5a66}
+#cmdStatus.ok{background:#1d3a1f99;border-color:#6fd36b66}#cmdStatus code{font-size:11px;word-break:break-all;color:#ffd9a0}
+#cmdSelect{width:100%}#cmdSelect:disabled{background:#2a352d;color:var(--gold);box-shadow:0 4px 0 #111813;opacity:1}
+#cmdTools{position:fixed;left:calc(min(430px,44vw) + (100vw - min(430px,44vw) - min(360px,34vw)) / 2);transform:translateX(-50%);bottom:18px;display:flex;gap:8px}
+#cmdTools .icon{width:50px;height:50px;font-size:24px;background:#0b0f0cd9}
+@media (max-width:900px),(max-height:560px){
+  #cmdTop{padding:6px 10px}#cmdTop h2{font-size:18px}
+  #cmdList{left:0;right:0;top:auto;bottom:0;width:auto;height:116px;display:flex;overflow-x:auto;overflow-y:hidden;border-radius:14px 14px 0 0;gap:6px;padding:6px}
+  .ccard{flex:0 0 78px}.ccard img,.ccard .ph{height:68px;aspect-ratio:auto}.ccard b{font-size:11px;min-height:0;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ccard .si{font-size:9px;top:3px;right:3px}.ccard .tag{font-size:9px;top:3px;left:3px}
+  #cmdInfo{left:10px;right:auto;top:50px;bottom:auto;width:min(300px,40vw);padding:10px}#cmdInfo h3{font-size:19px}#cmdInfo p{font-size:12.5px;margin-bottom:6px}
+  #cmdStatus{font-size:11.5px;padding:4px 6px;margin-bottom:8px}#cmdSelect{min-height:42px}
+  #cmdInfo{max-height:calc(100vh - 50px - 128px);overflow:auto}
+  .ccard .si{top:auto;bottom:24px;right:3px}
+  #cmdTools{left:auto;right:10px;transform:none;bottom:auto;top:50px;flex-direction:column}#cmdTools .icon{width:46px;height:46px}
+}
+@media (max-width:600px){#cmdInfo{width:auto;right:66px}#cmdInfo p{display:none}}
+@media (max-height:460px){#cmdInfo p{display:none}#cmdInfo h3{font-size:17px}}
+#cmdUI.on~#assetWarn{bottom:auto;top:16px;left:auto;right:70px;transform:none;font-size:12px}
 #hud.on~#assetWarn{bottom:auto;top:84px;left:14px;transform:none;font-size:12px;padding:3px 9px}
 #assetList{display:grid;gap:8px;margin:8px 0;max-height:60vh;overflow:auto}
 .arow{border:1px solid var(--line);border-left:4px solid #ff6a5a;border-radius:10px;padding:8px 10px;background:#18201b}
@@ -233,6 +266,7 @@ h3.sec{font-size:19px;margin:16px 0 8px}
     <button class="icon" id="settingsB" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eee8d6" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <nav id="nav">
+    <button class="nav" id="cmdB"><svg viewBox="0 0 32 32"><circle cx="16" cy="9" r="5"/><path d="M6 29c0-7 4-11 10-11s10 4 10 11"/><path d="M11 6h10"/></svg>Commanders</button>
     <button class="nav" data-open="armory"><svg viewBox="0 0 32 32"><path d="M3 13h20l3-2h3v4h-6l-2 2h-5l-2 6H9l1-6H3z"/><path d="M12 17v3"/></svg>Armory</button>
     <button class="nav" data-open="garage"><svg viewBox="0 0 32 32"><path d="M4 20h24l-2 5H6z"/><path d="M8 20l2-5h12l2 5"/><path d="M16 15V12h12"/><circle cx="9" cy="23" r="1"/><circle cx="16" cy="23" r="1"/><circle cx="23" cy="23" r="1"/></svg>Garage</button>
     <button class="nav" data-open="shop"><svg viewBox="0 0 32 32"><path d="M16 4l10 8-10 16L6 12z"/><path d="M6 12h20M12 12l4 16 4-16M11 4l1 8M21 4l-1 8"/></svg>Shop</button>
@@ -242,6 +276,19 @@ h3.sec{font-size:19px;margin:16px 0 8px}
   <div id="playBox">
     <button id="target" data-open="missions"></button>
     <button class="btn" id="play">PLAY</button>
+  </div>
+</section>
+
+<section id="cmdUI" class="screen" aria-label="Commander selection">
+  <header id="cmdTop"><button class="icon" id="cmdBack" aria-label="Back to lobby">←</button><h2>Commander selection</h2><span class="lbl" id="cmdCount"></span></header>
+  <div id="cmdList" role="listbox" aria-label="Commanders"></div>
+  <div id="cmdInfo">
+    <div class="lbl" id="cmdRole"></div><h3 id="cmdName"></h3><p id="cmdDesc"></p><div id="cmdStatus"></div>
+    <button class="btn" id="cmdSelect">Select</button>
+  </div>
+  <div id="cmdTools" aria-label="Preview controls">
+    <button class="icon" data-ct="rl" aria-label="Rotate left">⟲</button><button class="icon" data-ct="zo" aria-label="Zoom out">−</button>
+    <button class="icon" data-ct="zi" aria-label="Zoom in">+</button><button class="icon" data-ct="rr" aria-label="Rotate right">⟳</button>
   </div>
 </section>
 

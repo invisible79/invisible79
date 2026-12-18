@@ -33,7 +33,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
   G.solid = G.boxes.filter(b => b.max.y > 0.6);
   G.fx = createFX(G);
   const fx = G.fx;
-  G.me = makeSoldier(); scene.add(G.me.holder); G.me.equip(stats.weapon.id); G.me.armor(profile.armor.helmet, profile.armor.vest);
+  G.me = makeSoldier({ commander: profile.commander }); scene.add(G.me.holder); G.me.equip(stats.weapon.id); G.me.armor(profile.armor.helmet, profile.armor.vest);
 
   // ---------- shared combat helpers ----------
   const tmp2 = V();

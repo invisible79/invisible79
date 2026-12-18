@@ -60,6 +60,17 @@ nobody mistakes them for finished.
 - **Mission mode** beyond the current conquest mission (waves, then capture the flag).
 - **Anti-cheat and server-side validation.**
 
+## Commanders (15)
+
+Done and tested:
+
+- The **Commanders** lobby screen: 15 cards with rendered portraits, a large 3D preview you can drag or tap to rotate and wheel, pinch or tap to zoom, plus Select.
+- The chosen commander is saved in the profile and becomes the player in battle. Move, jump, fire, reload, vehicle enter/exit and the camera were tested for all 15, on desktop and on a phone in landscape.
+
+Still a **stand-in** for every commander: the shared rigged soldier, re-textured per commander, with simple headgear and a ghillie shell.
+It is not the final character. The two female commanders use the male-proportioned body.
+A licensed model dropped at `assets/characters/commanders/<id>/<id>.glb` replaces the stand-in automatically, and is loaded only when that commander is previewed or picked.
+
 ## External assets you would need to supply
 
 **Realistic models are not in the game yet.** The soldier and all vehicles are still the

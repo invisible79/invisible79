@@ -6,7 +6,7 @@ const KEY = 'ironatlas3d';
 export function blankProfile(name) {
   return {
     v: 1, name, country: null, coins: 1500, diamonds: 50, xp: 0,
-    weapons: { pistol: 0 }, equipped: 'pistol',
+    weapons: { pistol: 0 }, equipped: 'pistol', commander: 'black',
     armor: { helmet: 0, vest: 0 },
     soldier: { health: 0, speed: 0, reload: 0 },
     vehicles: { truck: 0 },

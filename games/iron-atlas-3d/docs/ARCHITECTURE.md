@@ -10,6 +10,7 @@ js/
   main.js           GameManager: boot, screens, lobby menus, economy, battle start/end, main loop, frame cap
   settings.js       GraphicsSettings + control/audio settings (presets, saved per device)
   assets.js         AssetManager: loads assets/manifest.json models, validates (tris, PBR maps, skeleton, clips, licence), maps node names to gameplay hooks, asset report
+  commanders.js     the 15 commanders: data, stand-in re-texturing, headgear, ghillie shell
   engine.js         renderer, asset loading, soldier (licensed model or labelled stand-in), logical clips + one-shots (animations, gear, crouch pose), synthesized audio + engine sound
   store.js          player profile, currencies, upgrades, derived combat stats (localStorage)
   data.js           countries, weapons, armour, vehicles, shop packs

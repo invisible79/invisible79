@@ -18,6 +18,7 @@ command-line checker (`tools/validate-assets.mjs`) both read it.
 |---|---|---|---|---|
 | soldier | `characters/soldier/soldier.glb` | player | rigged human, face, hands, uniform, vest, helmet, PBR textures | ≤ 60k tris, 2K textures |
 | soldier clips | `characters/soldier/animations/locomotion.glb`, `combat.glb`, `traversal.glb` | player + enemies | clips on the **same skeleton**: Idle, Walk, Run, Sprint, Jump, CrouchIdle, CrouchWalk, ProneIdle, ProneCrawl, Aim, Fire, Reload, WeaponSwitch, Climb, EnterVehicle, ExitVehicle, Swim, Hit | — |
+| 15 commanders (optional, loaded on demand) | `characters/commanders/<id>/<id>.glb` (ids: black, desert, ghillie, arctic, army, naval, airforce, opfemale, officerf, merc, armored, rescue, winter, scarf, sniper) | player, chosen in **Commanders** | the commander's outfit from the reference board; **same skeleton and bone names as the soldier**, so the shared animation files drive it; opfemale/officerf need a female body | ≤ 50k tris, 2K textures |
 | enemy (optional) | `characters/enemy/enemy.glb` | enemies | same skeleton as soldier, different uniform | ≤ 40k |
 | jeep | `vehicles/jeep/jeep.glb` | playable | separate wheel nodes, steering-wheel node, interior | ≤ 60k |
 | truck | `vehicles/truck/truck.glb` | playable | separate wheels | ≤ 80k |
