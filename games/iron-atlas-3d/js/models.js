@@ -1,6 +1,7 @@
 // Procedural 3D models: weapons, vehicles, armour and battlefield props.
 // In the Android build these can be swapped for purchased high-detail models with the same names.
 import * as THREE from 'three';
+import { assetOk, instantiateVehicle, notePlaceholder, placeholderLabel } from './assets.js';
 
 const mats = {};
 export function mat(color, rough = 0.6, metal = 0.2, extra = {}) {
@@ -226,7 +227,29 @@ export function makeBoat(col = '#e9e6dc') {
   return g;
 }
 
+// Procedural stand-ins. They are only used when the real model in assets/ is missing or was
+// rejected, and they always carry a red PLACEHOLDER label (see makeVehicle).
 export const VEHICLE_MAKERS = { tank: makeTank, heli: makeHeli, jet: makeJet, truck: makeTruck, jeep: makeJeep, boat: makeBoat };
+
+// The one entry point for vehicle models: the licensed asset when it is present and valid,
+// otherwise the labelled stand-in (reported in the asset report).
+export function makeVehicle(id, { tint = null, label = true } = {}) {
+  if (assetOk(id)) {
+    const inner = instantiateVehicle(id), v = new THREE.Group();
+    // physics places these origins at skid / gear / waterline height; real models are ground-aligned
+    inner.position.y = -({ heli: 1.4, jet: 1.55, boat: 0.4 }[id] || 0);
+    v.add(inner); v.userData = inner.userData;
+    if (tint) v.traverse(o => { if (o.isMesh && !o.material.emissive?.getHex()) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } });
+    return v;
+  }
+  const maker = VEHICLE_MAKERS[id];
+  if (!maker) throw new Error(`No model and no stand-in for vehicle "${id}" — add assets/ for it`);
+  notePlaceholder(id);
+  const g = maker(tint && id === 'tank' ? '#6a5a3a' : undefined);
+  g.userData.placeholder = true;
+  if (label) { const l = placeholderLabel(), b = new THREE.Box3().setFromObject(g); l.position.set(0, b.max.y + 0.9, 0); g.add(l); }
+  return g;
+}
 
 // ---------- textures ----------
 function canvasTex(w, h, draw, rep = [1, 1]) {

@@ -5,6 +5,7 @@ import { settings, saveSettings, applyRenderer, preset } from './settings.js';
 import { createLobby } from './lobby.js';
 import { createBattle } from './battle.js';
 import * as S from './store.js';
+import { loadAssetManifest, registry, requiredMissing, reportRows, STRICT } from './assets.js';
 import { COUNTRIES, PERKS, WEAPONS, ARMOR, SOLDIER, VEHICLES, DIAMOND_PACKS, COIN_PACKS, weaponUpCost, armorCost, soldierCost, vehicleUpCost, MAX_LVL } from './data.js';
 
 const $ = id => document.getElementById(id);
@@ -33,8 +34,17 @@ let lobby = null, battle = null, mode = 'boot', target = null;
 // ---------- boot ----------
 applyRenderer(renderer);
 resize();
-loadAssets(p => { $('bootBar').style.width = Math.round(p * 100) + '%'; $('bootTxt').textContent = `Loading soldier and battlefield… ${Math.round(p * 100)}%`; })
+let pBase = 0, pModels = 0;
+const bootProgress = () => { const p = (pBase + pModels) / 2; $('bootBar').style.width = Math.round(p * 100) + '%'; $('bootTxt').textContent = `Loading models and battlefield… ${Math.round(p * 100)}%`; };
+Promise.all([loadAssets(p => { pBase = p; bootProgress(); }), loadAssetManifest(p => { pModels = p; bootProgress(); })])
   .then(() => {
+    const missing = requiredMissing();
+    for (const r of missing) console.error(`[assets] ${r.def.id}: ${r.status} — ${r.issues.join('; ')}`);
+    if (STRICT && missing.length) { // development mode: refuse to run on stand-ins
+      $('bootTxt').innerHTML = `<b style="color:#ff6a5a">${missing.length} required model(s) missing or rejected.</b><br>${missing.map(r => esc(`${r.def.name}: ${r.issues[0] || r.status}`)).join('<br>')}`;
+      $('bootBar').parentElement.hidden = true; openAssetReport(); return;
+    }
+    syncAssetWarn();
     lobby = createLobby(); lobby.active = true; resize(lobby.camera); lobby.resize();
     const start = d => {
       S.load(d);
@@ -211,6 +221,29 @@ $('sheetBody').addEventListener('click', async e => {
   if (a === 'ad') fakeAd(b, 'Watch ad', () => { P.lastAd = Date.now(); P.coins += 300; ok('+300 coins'); });
   if (a === 'tgt') { target = COUNTRIES.find(c => c.id === b.dataset.c); refresh(); }
 });
+
+// ---------- asset report ----------
+function syncAssetWarn() {
+  const n = requiredMissing().length, el = $('assetWarn');
+  el.hidden = !n; el.textContent = `⚠ ${n} required model${n === 1 ? '' : 's'} missing — placeholders in use`;
+}
+document.addEventListener('asset-placeholder', syncAssetWarn);
+$('assetWarn').onclick = () => openAssetReport();
+$('assetB').onclick = () => { $('setM').classList.remove('on'); openAssetReport(); };
+$('assetX').onclick = () => $('assetM').classList.remove('on');
+function openAssetReport() {
+  const rows = reportRows(), ok = rows.filter(r => r.status === 'ok').length;
+  $('assetSum').textContent = `${ok} of ${rows.length} models loaded and accepted.${registry.error ? ' ' + registry.error : ''}`;
+  $('assetList').innerHTML = rows.map(r => {
+    const s = r.stats || {}, m = s.maps || {};
+    const facts = r.status === 'missing' ? `Put the file at <code>${esc(r.file)}</code>` :
+      s.triangles != null ? `${fmt(s.triangles)} tris · ${s.materials} materials · maps: colour ${m.map || 0}, normal ${m.normalMap || 0}, rough ${m.roughnessMap || 0}, metal ${m.metalnessMap || 0}, AO ${m.aoMap || 0} · max texture ${s.maxTexture}px${s.clips ? ' · clips: ' + esc(s.clips.join(', ')) : ''}` : '';
+    const lic = r.license?.name ? `${esc(r.license.name)} — ${esc(r.license.source)}` : 'not recorded';
+    return `<div class="arow ${r.status}"><div><b>${esc(r.name)}</b><span class="tag">${r.status.toUpperCase()}</span>${r.gameplay === 'planned' ? '<span class="tag">not in gameplay yet</span>' : ''}</div>
+      <small>${facts}</small><small>License: ${lic}</small>${r.issues.length ? `<ul>${r.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div>`;
+  }).join('');
+  $('assetM').classList.add('on');
+}
 
 // ---------- settings ----------
 function openSettings(inBattle) {

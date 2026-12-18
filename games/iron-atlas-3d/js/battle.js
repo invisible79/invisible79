@@ -51,7 +51,7 @@ export function createBattle({ stats, profile, target, home, onEnd }) {
   G.hurtPlayer = (n, direct) => {
     if (pl.dead) return;
     if (G.ride && !direct) { G.vehicles.damage(G.ride, n * 0.7); $('hDmg').style.opacity = 0.2; return; }
-    pl.hp -= n * (1 - stats.armor); pl.hurtT = 0;
+    pl.hp -= n * (1 - stats.armor); pl.hurtT = 0; if (n > 8) G.me.oneShot('hit');
     $('hDmg').style.opacity = clamp(0.25 + n / 40, 0, 0.8);
     if (pl.hp <= 0) { pl.hp = 0; pl.dead = true; finish(false); }
   };

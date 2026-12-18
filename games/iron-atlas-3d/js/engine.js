@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeGun, makeHelmet, makeVest } from './models.js';
 import { settings } from './settings.js';
+import { assetOk, instantiateCharacter, notePlaceholder, findBone } from './assets.js';
 
 export const canvas = document.getElementById('view');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -44,66 +45,105 @@ export function loadAssets(onProgress) {
 }
 
 // ---------- soldier rig ----------
-// Returns a holder group facing +Z with animations, a gun in the right hand and armour on the body.
-export function makeSoldier({ tint = null } = {}) {
-  const model = SkeletonUtils.clone(assets.soldier.scene);
-  model.traverse(o => {
-    if (o.isMesh) {
-      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-      if (tint) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); }
-    }
-  });
-  const holder = new THREE.Group();
-  model.rotation.y = Math.PI; // the source model faces -Z
-  holder.add(model);
+// Uses the realistic character from assets/manifest.json when it is present and valid.
+// Otherwise it uses the bundled stand-in (Soldier.glb) and registers it as a placeholder,
+// which the asset report and the HUD warning show.
+const FALLBACK = {
+  bones: { rightHand: 'RightHand', head: 'Head', spine: 'Spine2', hips: 'Hips' },
+  weapon: { position: [0.02, 0.09, 0.03], rotation: [Math.PI / 2 + 0.15, Math.PI, Math.PI / 2], scale: 1 },
+  clips: { idle: 'Idle', walk: 'Walk', run: 'Run' }, upperBodyRoot: 'Spine',
+};
+// if a logical clip is missing, try these instead
+const CHAIN = { sprint: ['run'], crouchWalk: ['walk'], crouchIdle: ['idle'], proneCrawl: ['crouchWalk', 'walk'], prone: ['crouchIdle', 'idle'], swim: ['walk'] };
+export function makeSoldier({ tint = null, role = 'soldier' } = {}) {
+  const id = role === 'enemy' && assetOk('enemy') ? 'enemy' : 'soldier';
+  let holder, model, clips, def, placeholder = false;
+  if (assetOk(id)) ({ holder, model, clips, def } = instantiateCharacter(id));
+  else {
+    placeholder = true; notePlaceholder('soldier');
+    model = SkeletonUtils.clone(assets.soldier.scene);
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+    model.rotation.y = Math.PI; // the stand-in faces -Z
+    holder = new THREE.Group(); holder.add(model); clips = assets.soldier.animations; def = FALLBACK;
+  }
+  if (tint) model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } });
   holder.updateMatrixWorld(true);
 
   const mixer = new THREE.AnimationMixer(model);
+  const byName = Object.fromEntries(clips.map(c => [c.name, c]));
   const actions = {};
-  for (const clip of assets.soldier.animations) if (clip.name !== 'TPose') actions[clip.name] = mixer.clipAction(clip);
+  for (const [logical, name] of Object.entries(def.clips || {})) if (byName[name]) actions[logical] = mixer.clipAction(byName[name]);
+  const has = k => !!actions[k];
+  const resolve = k => has(k) ? k : (CHAIN[k] || []).find(has) || null;
   let current = null;
   function play(name, fade = 0.25) {
-    if (current === name || !actions[name]) return;
-    const next = actions[name];
+    const k = resolve(name); if (!k || current === k) return;
+    const next = actions[k];
     next.reset().setEffectiveWeight(1).play();
     if (current) actions[current].crossFadeTo(next, fade, false);
-    current = name;
+    current = k;
   }
-  play('Idle', 0);
+  play('idle', 0);
 
-  const bone = n => model.getObjectByName('mixamorig' + n);
-  const hand = bone('RightHand'), head = bone('Head'), spine = bone('Spine2');
+  // upper-body layer: one-shot clips (reload, fire, swap, hit) masked to the spine and above,
+  // so the legs keep walking while the arms reload
+  const bone = n => findBone(model, n);
+  const upRoot = bone(def.upperBodyRoot || 'Spine'), upper = new Set();
+  upRoot?.traverse(o => upper.add(o.name));
+  const masked = {};
+  function oneShot(name, { full = false, speed = 1 } = {}) {
+    if (!has(name)) return 0;
+    let act;
+    if (full) { act = actions[name]; }
+    else {
+      if (!masked[name]) {
+        const c = actions[name].getClip().clone();
+        c.tracks = c.tracks.filter(t => upper.has(t.name.split('.')[0]));
+        masked[name] = mixer.clipAction(c);
+      }
+      act = masked[name];
+    }
+    act.reset(); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = false; act.timeScale = speed;
+    act.setEffectiveWeight(full ? 1 : 4).fadeIn(0.1).play();
+    if (full && current) { actions[current].crossFadeTo(act, 0.15, false); current = null; }
+    return act.getClip().duration / speed;
+  }
+
+  const hand = bone(def.bones.rightHand), head = bone(def.bones.head), spine = bone(def.bones.spine);
   const inv = o => { const s = new THREE.Vector3(); o.getWorldScale(s); return 1 / s.x; };
   const sHand = inv(hand), sHead = inv(head), sSpine = inv(spine);
+  const W = def.weapon;
 
   let gun = null, helmet = null, vest = null;
-  function equip(id) {
+  function equip(wid) {
     if (gun) hand.remove(gun);
-    gun = makeGun(id);
-    gun.scale.setScalar(sHand);
-    // grip in palm, barrel along the fist's forward direction
-    gun.position.set(0.02 * sHand, 0.09 * sHand, 0.03 * sHand);
-    gun.rotation.set(Math.PI / 2 + 0.15, Math.PI, Math.PI / 2);
+    gun = makeGun(wid);
+    gun.scale.setScalar(sHand * (W.scale || 1));
+    gun.position.set(W.position[0] * sHand, W.position[1] * sHand, W.position[2] * sHand);
+    gun.rotation.set(...W.rotation);
     gun.traverse(o => { if (o.isMesh) o.castShadow = true; });
     hand.add(gun);
   }
+  // the realistic character ships its own helmet and vest; armour levels only add parts to the stand-in
   function armor(h, v) {
+    if (!placeholder) return;
     if (helmet) head.remove(helmet); if (vest) spine.remove(vest);
     helmet = vest = null;
     if (h > 0) { helmet = makeHelmet(h); helmet.scale.setScalar(sHead * 1.05); helmet.position.set(0, 0.1 * sHead, 0.01 * sHead); head.add(helmet); }
     if (v > 0) { vest = makeVest(v); vest.scale.setScalar(sSpine * 0.95); vest.position.set(0, 0.02 * sSpine, 0.0); spine.add(vest); }
   }
-  // Procedural crouch layered on top of the clip (the source model ships no crouch clip).
+  // procedural crouch for the stand-in only (a real crouch clip replaces it)
   const legs = ['Left', 'Right'].map(sd => ({ up: bone(sd + 'UpLeg'), low: bone(sd + 'Leg'), foot: bone(sd + 'Foot') }));
-  const hips = bone('Hips'), spine1 = bone('Spine');
+  const spine1 = bone('Spine'), root = placeholder ? model : holder.children[0];
   function pose(crouch) {
+    if (has('crouchIdle') || !legs[0].up) return;
     model.position.y = -0.42 * crouch;
     if (crouch <= 0.001) return;
-    for (const l of legs) { l.up.rotateX(-1.25 * crouch); l.low.rotateX(1.9 * crouch); l.foot.rotateX(-0.55 * crouch); }
-    spine1.rotateX(0.25 * crouch);
+    for (const l of legs) { l.up.rotateX(-1.25 * crouch); l.low.rotateX(1.9 * crouch); l.foot?.rotateX(-0.55 * crouch); }
+    spine1?.rotateX(0.25 * crouch);
   }
   return {
-    holder, mixer, play, equip, armor, pose, model, hips,
+    holder, mixer, play, oneShot, has, clipDuration: k => has(k) ? actions[k].getClip().duration : 0, equip, armor, pose, model, placeholder, root,
     muzzleWorld(target) { return gun ? gun.userData.muzzle.getWorldPosition(target) : holder.getWorldPosition(target).setY(1.4); },
     setTimeScale(s) { mixer.timeScale = s; },
   };

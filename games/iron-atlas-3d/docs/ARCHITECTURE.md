@@ -9,10 +9,11 @@ index.html          screens, HUD, touch controls, modals (all CSS inline)
 js/
   main.js           GameManager: boot, screens, lobby menus, economy, battle start/end, main loop, frame cap
   settings.js       GraphicsSettings + control/audio settings (presets, saved per device)
-  engine.js         renderer, asset loading, soldier rig (animations, gear, crouch pose), synthesized audio + engine sound
+  assets.js         AssetManager: loads assets/manifest.json models, validates (tris, PBR maps, skeleton, clips, licence), maps node names to gameplay hooks, asset report
+  engine.js         renderer, asset loading, soldier (licensed model or labelled stand-in), logical clips + one-shots (animations, gear, crouch pose), synthesized audio + engine sound
   store.js          player profile, currencies, upgrades, derived combat stats (localStorage)
   data.js           countries, weapons, armour, vehicles, shop packs
-  models.js         procedural 3D models: guns, armour, vehicles, buildings, props
+  models.js         makeVehicle(): licensed model if present, else labelled procedural stand-in; procedural guns, armour, buildings, props: guns, armour, vehicles, buildings, props
   lobby.js          3D hangar scene for the menus (soldier + vehicle turntable)
   battle.js         battle orchestrator: builds the shared context G, mission rules, HUD
   world.js          map: sky/weather/time of day, terrain, bases, airfield, lake, instanced vegetation
@@ -23,7 +24,8 @@ js/
   enemies.js        enemy soldiers: waves, patrol, cover, flanking, suppression, vehicle dodging
   support.js        call-ins (1–4): supply truck, AI tank, gunship, air strike
   camera.js         third-person, vehicle chase and cockpit cameras
-assets/             soldier model (GLB as base64 JSON) and grass texture
+assets/             manifest.json + characters/ and vehicles/ slots (see assets/README.md), stand-in soldier, grass texture
+tools/              validate-assets.mjs (command-line model checker)
 docs/               this file, ROADMAP.md, MULTIPLAYER.md
 ```
 

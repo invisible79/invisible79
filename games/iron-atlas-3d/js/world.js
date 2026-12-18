@@ -97,7 +97,7 @@ export function buildWorld(G) {
   for (const [x, z] of [[4, 8], [-9, 24], [11, -22]]) place(M.makeBarrel('#3f4b33'), x, z);
   // home base (south)
   for (const x of [-12, 12]) place(M.makeSandbags(6), x, 62);
-  const parked = M.makeTruck(); parked.userData.headMat.emissiveIntensity = 0; place(parked, 30, 84, -0.4);
+  const parked = M.makeVehicle('truck'); parked.userData.headMat.emissiveIntensity = 0; place(parked, 30, 84, -0.4);
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 0.12, 40), M.mat('#6b6d68', 0.85, 0.1)); pad.position.set(0, 0.06, 86); pad.receiveShadow = true; scene.add(pad);
   const padRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.12, 6, 48), M.mat('#e0b520', 0.6, 0)); padRing.rotation.x = Math.PI / 2; padRing.position.set(0, 0.13, 86); scene.add(padRing);
 

@@ -22,7 +22,7 @@ export function createSupport(G) {
     cd[id] = COOLDOWN[id] * stats.cd; tone(520, 0.2, 0.2, 'square');
     const fwd = V(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
     if (id === 'truck') {
-      const t = M.makeTruck(); const start = V().copy(pl.pos).setY(0).addScaledVector(fwd, -40); t.position.copy(start); scene.add(t);
+      const t = M.makeVehicle('truck'); const start = V().copy(pl.pos).setY(0).addScaledVector(fwd, -40); t.position.copy(start); scene.add(t);
       const stop = V().copy(pl.pos).setY(0).addScaledVector(fwd, -6); let st = 'in', wait = 0; fx.feed('Supply truck en route');
       G.units.push(dt => {
         if (st === 'in') {
@@ -38,7 +38,7 @@ export function createSupport(G) {
       });
     }
     if (id === 'tank') {
-      const t = M.makeTank(); t.position.copy(pl.pos).setY(0).addScaledVector(fwd, -10).add(V(5, 0, 0)); scene.add(t);
+      const t = M.makeVehicle('tank'); t.position.copy(pl.pos).setY(0).addScaledVector(fwd, -10).add(V(5, 0, 0)); scene.add(t);
       let life = 20, c = 1.5; fx.feed('Battle tank deployed');
       G.units.push(dt => {
         life -= dt; c -= dt; const e = nearestEnemy(t.position, 90);
@@ -56,7 +56,7 @@ export function createSupport(G) {
       });
     }
     if (id === 'heli') {
-      const h = M.makeHeli(); h.position.set(pl.pos.x, 30, pl.pos.z + 60); scene.add(h);
+      const h = M.makeVehicle('heli'); h.position.set(pl.pos.x, 30, pl.pos.z + 60); scene.add(h);
       let life = 16, ang = 0, c = 0, rk = 2; fx.feed('Gunship on station');
       G.units.push(dt => {
         life -= dt; h.userData.rotor.rotation.y += dt * 25; h.userData.tail.rotation.x += dt * 40;
@@ -75,7 +75,7 @@ export function createSupport(G) {
       });
     }
     if (id === 'jet') {
-      const j = M.makeJet(); j.userData.gear.visible = false; const c = enemyCentre();
+      const j = M.makeVehicle('jet'); j.userData.gear.visible = false; const c = enemyCentre();
       j.position.set(c.x, 38, 160); j.rotation.y = Math.PI; scene.add(j);
       let dropped = 0; fx.feed('Air strike inbound'); tone(200, 1.2, 0.15, 'sawtooth');
       G.units.push(dt => {

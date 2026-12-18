@@ -37,16 +37,17 @@ export function createPlayer(G) {
     if (G.ride || pl.reload > 0 || s.mag === s.w.mag || swapT > 0) return;
     if (s.reserve <= 0) { fx.feed('No reserve ammo — call the supply truck (1)'); sfx('click'); return; }
     pl.reload = s.reload; sfx('reload');
+    const d = me.clipDuration('reload'); if (d) me.oneShot('reload', { speed: d / s.reload }); // stretch the clip to the reload time
   }
   function swap() {
     if (G.ride || slots.length < 2 || swapT > 0) return;
     slot = (slot + 1) % slots.length; pl.reload = 0; swapT = 0.45;
-    me.equip(cur().w.id); sfx('reload', 0.6);
+    me.equip(cur().w.id); sfx('reload', 0.6); me.oneShot('swap');
   }
   function jump() {
     if (G.ride || pl.dead || pl.chute) return;
     if (pl.crouch) { pl.crouch = false; return; }
-    if (pl.pos.y <= 0.001) { pl.vy = 5.4; sfx('step', 1.4); }
+    if (pl.pos.y <= 0.001) { pl.vy = 5.4; sfx('step', 1.4); me.oneShot('jump', { full: true }); }
   }
   function crouch() { if (!G.ride && !pl.chute && pl.pos.y <= 0.01) pl.crouch = !pl.crouch; }
   function resupply() { for (const s of slots) { s.reserve = s.full; s.mag = s.w.mag; } pl.reload = 0; }
@@ -58,7 +59,7 @@ export function createPlayer(G) {
     sfx(W.id, 0.9);
     const camDir = G.camera.getWorldDirection(V());
     const origin = V().copy(G.camera.position).addScaledVector(camDir, G.camDist + 0.3);
-    me.muzzleWorld(tmp); fx.muzzle(tmp, W.id === 'pistol' ? 0.3 : 0.45);
+    me.muzzleWorld(tmp); fx.muzzle(tmp, W.id === 'pistol' ? 0.3 : 0.45); me.oneShot('fire');
     const pellets = W.pellets || 1;
     const spread = W.spread * (G.input.aiming ? 0.35 : 1) * (pl.moving ? 1.6 : 1) * (pl.crouch ? 0.7 : 1) * (pl.pos.y > 0.05 ? 2.5 : 1);
     let any = false;
@@ -113,17 +114,17 @@ export function createPlayer(G) {
         if (inLake(pl.pos.x, pl.pos.z, -1.2) && !onDock(pl.pos.x, pl.pos.z) && pl.pos.y < 1) { pl.pos.x = prev.x; pl.pos.z = prev.z; }
         pl.pos.x = clamp(pl.pos.x, -MAP.foot.x, MAP.foot.x); pl.pos.z = clamp(pl.pos.z, -MAP.foot.z, MAP.foot.z);
         if (!air) {
-          me.play(sprint ? 'Run' : ml > 0.6 && !I.aiming && !pl.crouch ? 'Run' : 'Walk');
+          me.play(pl.crouch ? 'crouchWalk' : sprint ? 'sprint' : ml > 0.6 && !I.aiming ? 'run' : 'walk');
           me.setTimeScale(sprint ? 1.1 : I.aiming || pl.crouch ? 0.7 : 1);
           if ((stepT -= dt) <= 0) { stepT = sprint ? 0.32 : pl.crouch ? 0.6 : 0.45; sfx('step', pl.crouch ? 0.4 : 0.8); }
         }
-      } else if (!air) { me.play('Idle'); me.setTimeScale(1); }
+      } else if (!air) { me.play(pl.crouch ? 'crouchIdle' : 'idle'); me.setTimeScale(1); }
       // vertical: jump arc, parachute descent, fall damage
       if (air) {
         pl.vy -= (pl.chute ? 4 : 15) * dt;
         if (pl.chute) pl.vy = Math.max(pl.vy, -5);
         pl.pos.y += pl.vy * dt;
-        if (pl.chute) me.play('Idle');
+        if (pl.chute) me.play('idle');
         if (pl.pos.y <= 0) {
           if (!pl.chute && pl.vy < -12) G.hurtPlayer((-pl.vy - 12) * 6, true);
           if (pl.chute) fx.feed('Landed');
@@ -138,8 +139,7 @@ export function createPlayer(G) {
       if (pl.chute) { chute.position.copy(pl.pos); chute.rotation.y = pl.yaw; }
     } else chute.visible = false;
     pl.crouchK += ((pl.crouch && !G.ride ? 1 : 0) - pl.crouchK) * Math.min(1, dt * 10);
-    me.holder.position.copy(pl.pos);
-    me.holder.rotation.y = pl.yaw + Math.PI;
+    if (!G.ride) { me.holder.position.copy(pl.pos); me.holder.rotation.y = pl.yaw + Math.PI; } // in a vehicle the body stays where it got in (hidden after the get-in clip)
     me.mixer.update(dt);
     me.pose(pl.crouchK);
     // weapon timers

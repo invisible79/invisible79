@@ -1,0 +1,594 @@
+{
+ "version": 1,
+ "notes": "Edit node names after running: node tools/validate-assets.mjs --nodes <file>. '*' wildcards are allowed. 'auto' searches common names (wheel/tire, rotor/blade...).",
+ "assets": [
+  {
+   "id": "soldier",
+   "type": "character",
+   "name": "Player soldier",
+   "file": "characters/soldier/soldier.glb",
+   "animations": [
+    "characters/soldier/animations/locomotion.glb",
+    "characters/soldier/animations/combat.glb",
+    "characters/soldier/animations/traversal.glb"
+   ],
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sprint": "Sprint",
+    "jump": "Jump",
+    "crouchIdle": "CrouchIdle",
+    "crouchWalk": "CrouchWalk",
+    "prone": "ProneIdle",
+    "proneCrawl": "ProneCrawl",
+    "aim": "Aim",
+    "fire": "Fire",
+    "reload": "Reload",
+    "swap": "WeaponSwitch",
+    "climb": "Climb",
+    "enterVehicle": "EnterVehicle",
+    "exitVehicle": "ExitVehicle",
+    "swim": "Swim",
+    "hit": "Hit"
+   },
+   "upperBodyRoot": "Spine",
+   "budget": {
+    "maxTriangles": 60000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "enemy",
+   "type": "character",
+   "name": "Enemy soldier (may reuse the soldier with a different texture)",
+   "file": "characters/enemy/enemy.glb",
+   "optional": true,
+   "animations": [],
+   "useAnimationsFrom": "soldier",
+   "transform": {
+    "forward": "+z",
+    "height": 1.8,
+    "groundAlign": true
+   },
+   "bones": {
+    "rightHand": "RightHand",
+    "head": "Head",
+    "spine": "Spine2",
+    "hips": "Hips"
+   },
+   "weapon": {
+    "position": [
+     0.02,
+     0.09,
+     0.03
+    ],
+    "rotation": [
+     1.72,
+     3.1416,
+     1.5708
+    ],
+    "scale": 1
+   },
+   "budget": {
+    "maxTriangles": 40000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "jeep",
+   "type": "vehicle",
+   "name": "Military jeep",
+   "kind": "car",
+   "file": "vehicles/jeep/jeep.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 4.2,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null
+   },
+   "budget": {
+    "maxTriangles": 60000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "suv",
+   "type": "vehicle",
+   "name": "Military SUV",
+   "kind": "car",
+   "file": "vehicles/suv/suv.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 4.9,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null
+   },
+   "budget": {
+    "maxTriangles": 60000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "pickup",
+   "type": "vehicle",
+   "name": "Military pickup",
+   "kind": "car",
+   "file": "vehicles/pickup/pickup.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 5.3,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null
+   },
+   "budget": {
+    "maxTriangles": 60000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "truck",
+   "type": "vehicle",
+   "name": "Transport truck",
+   "kind": "car",
+   "file": "vehicles/truck/truck.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 7.8,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null
+   },
+   "budget": {
+    "maxTriangles": 80000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "apc",
+   "type": "vehicle",
+   "name": "Armoured personnel carrier",
+   "kind": "car",
+   "file": "vehicles/apc/apc.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 7.6,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null,
+    "turret": "",
+    "barrel": "",
+    "muzzle": null
+   },
+   "budget": {
+    "maxTriangles": 90000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "tank",
+   "type": "vehicle",
+   "name": "Main battle tank",
+   "kind": "tank",
+   "file": "vehicles/tank/tank.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 9.5,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "tracks": [],
+    "turret": "Turret*",
+    "barrel": "Gun*",
+    "muzzle": {
+     "node": "Gun*",
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "tip": true
+    },
+    "hatches": []
+   },
+   "budget": {
+    "maxTriangles": 120000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "motorcycle",
+   "type": "vehicle",
+   "name": "Military motorcycle",
+   "kind": "bike",
+   "file": "vehicles/motorcycle/motorcycle.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 2.2,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "handlebar": ""
+   },
+   "budget": {
+    "maxTriangles": 40000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "buggy",
+   "type": "vehicle",
+   "name": "Off-road buggy",
+   "kind": "car",
+   "file": "vehicles/buggy/buggy.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 3.6,
+    "groundAlign": true
+   },
+   "hooks": {
+    "wheels": "auto",
+    "steeringWheel": "",
+    "headLights": [],
+    "brakeLights": [],
+    "doors": [],
+    "seat": null
+   },
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "heli",
+   "type": "vehicle",
+   "name": "Attack helicopter",
+   "kind": "heli",
+   "file": "vehicles/helicopter/helicopter.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 15.5,
+    "groundAlign": true
+   },
+   "hooks": {
+    "rotor": "auto",
+    "tailRotor": "auto",
+    "gear": [],
+    "gun": ""
+   },
+   "budget": {
+    "maxTriangles": 100000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "transportHeli",
+   "type": "vehicle",
+   "name": "Transport helicopter",
+   "kind": "heli",
+   "file": "vehicles/transport-helicopter/transport-helicopter.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 19.5,
+    "groundAlign": true
+   },
+   "hooks": {
+    "rotor": "auto",
+    "tailRotor": "auto",
+    "gear": [],
+    "doors": []
+   },
+   "budget": {
+    "maxTriangles": 110000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "jet",
+   "type": "vehicle",
+   "name": "Fighter jet",
+   "kind": "jet",
+   "file": "vehicles/fighter-jet/fighter-jet.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 15.0,
+    "groundAlign": true
+   },
+   "hooks": {
+    "gear": "auto",
+    "ailerons": [],
+    "elevators": [],
+    "rudder": [],
+    "flaps": [],
+    "canopy": "",
+    "afterburner": ""
+   },
+   "budget": {
+    "maxTriangles": 100000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "transportPlane",
+   "type": "vehicle",
+   "name": "Military transport aircraft",
+   "kind": "jet",
+   "file": "vehicles/transport-aircraft/transport-aircraft.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 30.0,
+    "groundAlign": true
+   },
+   "hooks": {
+    "gear": "auto",
+    "props": [],
+    "ailerons": [],
+    "elevators": [],
+    "rudder": [],
+    "flaps": [],
+    "rampDoor": ""
+   },
+   "budget": {
+    "maxTriangles": 120000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "boat",
+   "type": "vehicle",
+   "name": "Military patrol boat",
+   "kind": "boat",
+   "file": "vehicles/boat/boat.glb",
+   "gameplay": "playable",
+   "transform": {
+    "forward": "+z",
+    "length": 9.0,
+    "groundAlign": true
+   },
+   "hooks": {
+    "prop": "auto",
+    "steeringWheel": ""
+   },
+   "budget": {
+    "maxTriangles": 60000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  },
+  {
+   "id": "speedboat",
+   "type": "vehicle",
+   "name": "Speedboat",
+   "kind": "boat",
+   "file": "vehicles/speedboat/speedboat.glb",
+   "gameplay": "planned",
+   "transform": {
+    "forward": "+z",
+    "length": 6.5,
+    "groundAlign": true
+   },
+   "hooks": {
+    "prop": "auto",
+    "steeringWheel": ""
+   },
+   "budget": {
+    "maxTriangles": 50000,
+    "maxTextureSize": 2048
+   },
+   "license": {
+    "name": "",
+    "source": "",
+    "author": "",
+    "url": "",
+    "commercialUse": null,
+    "modification": null,
+    "attribution": ""
+   }
+  }
+ ]
+}

@@ -16,7 +16,7 @@ export function createEnemies(G) {
   const cover = G.boxes.filter(b => b.max.y > 0.6 && b.max.y < 1.7);
 
   function spawn(x, z, role = 'rifle') {
-    const s = makeSoldier({ tint: '#d9a48c' });
+    const s = makeSoldier({ tint: '#d9a48c', role: 'enemy' });
     s.equip(diff >= 3 && Math.random() < 0.3 ? 'lmg' : 'ar'); s.armor(Math.min(5, diff + (Math.random() < 0.5 ? 1 : 0)), diff);
     s.holder.position.set(x, 0, z); scene.add(s.holder);
     const bg = new THREE.Sprite(barBg); bg.scale.set(0.9, 0.09, 1); bg.position.y = 2.15; bg.renderOrder = 9;
@@ -33,10 +33,10 @@ export function createEnemies(G) {
   }
   function hurt(e, n, head, src = 'you') {
     if (e.dead) return;
-    e.hp -= n; e.alert = true; e.coverT = 0; fx.dmgNum(V().copy(e.o.position).setY(head ? 2 : 1.4), n, head);
+    e.hp -= n; e.alert = true; e.coverT = 0; if (e.hp > 0) e.s.oneShot('hit'); fx.dmgNum(V().copy(e.o.position).setY(head ? 2 : 1.4), n, head);
     if (e.hp <= 0) {
       e.dead = true; e.deadT = 0; G.kills++; if (head) G.heads++;
-      e.s.play('Idle', 0.1); e.bg.visible = e.fill.visible = false;
+      e.s.play('idle', 0.1); e.bg.visible = e.fill.visible = false;
       fx.feed(`${src === 'you' ? profile.name : src} ✕ enemy soldier${head ? ' · headshot' : ''}`);
       tone(head ? 880 : 660, 0.12, 0.15, 'triangle');
       // squad reacts: nearby allies become alert and seek cover
@@ -68,7 +68,7 @@ export function createEnemies(G) {
       if (!free(np)) { e.side = -e.side; return true; }
     }
     pos.copy(np);
-    e.s.play(speed > 2 ? 'Run' : 'Walk');
+    e.s.play(speed > 2 ? 'run' : 'walk');
     e.o.rotation.y = Math.atan2(dir.x, dir.z);
     return true;
   }
@@ -87,7 +87,7 @@ export function createEnemies(G) {
         if (e.deadT > 6 && e.o.parent) scene.remove(e.o);
         continue;
       }
-      if (pl.dead || G.ended) { e.s.play('Idle'); e.firing = false; continue; }
+      if (pl.dead || G.ended) { e.s.play('idle'); e.firing = false; continue; }
       const pos = e.o.position, to = V().subVectors(threat, pos), d = to.length();
       // staggered decision making
       if ((e.think -= dt) <= 0) {
@@ -126,7 +126,7 @@ export function createEnemies(G) {
       if (!moved) e.o.rotation.y = Math.atan2(to.x, to.z);
       // shooting
       if (e.alert && e.los && d < 42 && !e.dodge) {
-        if (!moved) e.s.play('Idle');
+        if (!moved) e.s.play('idle');
         e.cd -= dt;
         if (e.cd <= 0) {
           e.burst++; e.cd = e.burst % 3 === 0 ? 1.1 + Math.random() : 0.18; e.firing = true;

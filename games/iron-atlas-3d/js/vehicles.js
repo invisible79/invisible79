@@ -25,11 +25,11 @@ const JET = { stall: 46, rotate: 52, thrust: 16, drag: 0.0008, gearH: 1.55, bell
 export function createVehicles(G) {
   const { scene, pl, fx, profile } = G;
   const rides = [];
-  let engine = null, camMode = 'chase';
+  let engine = null, camMode = 'chase', hideT = 0;
 
   function spawn(id, x, z, heading, opts = {}) {
     const def = DEF[id], model = id === 'etank' ? 'tank' : id;
-    const obj = id === 'etank' ? M.makeTank('#6a5a3a') : M.VEHICLE_MAKERS[model]();
+    const obj = M.makeVehicle(model, { tint: id === 'etank' ? '#b8a27a' : null });
     obj.rotation.order = 'YXZ';
     const mul = opts.mul || 1;
     const r = {
@@ -127,6 +127,7 @@ export function createVehicles(G) {
     r.bodyR += (clamp(lat * 0.01, -0.08, 0.08) - r.bodyR) * Math.min(1, dt * 6);
     o.rotation.set(-r.bodyP, r.heading, r.bodyR);
     spinWheels(r, dt);
+    if (o.userData.steeringWheel) o.userData.steeringWheel.rotation.z = -r.steer * 3;
     ram(r);
   }
   function tank(r, dt, thr, steerIn) {
@@ -146,6 +147,7 @@ export function createVehicles(G) {
     r.bodyP += (clamp(acc * 0.01, -0.04, 0.04) - r.bodyP) * Math.min(1, dt * 5);
     o.rotation.set(-r.bodyP, r.heading, 0);
     spinWheels(r, dt, s => r.speed - s * yawRate * 1.75);
+    for (const t of o.userData.tracks || []) for (const m of t.mats) m.map.offset.y += (r.speed - t.side * yawRate * 1.75) * dt * 0.25;
     // turret traverses toward the camera at a limited rate
     const tur = o.userData.turret, tgt = angDiff(pl.yaw + Math.PI, r.heading), err = angDiff(tgt, tur.rotation.y);
     tur.rotation.y += clamp(err, -d.traverse * dt, d.traverse * dt);
@@ -219,7 +221,8 @@ export function createVehicles(G) {
       const yawErr = angDiff(pl.yaw + Math.PI, r.heading), maxTurn = 0.85 * auth;
       const yawRate = clamp(yawErr * 1.4, -maxTurn, maxTurn);
       r.heading += yawRate * dt;
-      r.roll += (clamp(-yawRate * 1.4, -1.25, 1.25) - r.roll) * Math.min(1, dt * 3);
+      r.wantRoll = clamp(-yawRate * 1.4, -1.25, 1.25);
+      r.roll += (r.wantRoll - r.roll) * Math.min(1, dt * 3);
       const pErr = pl.pitch - r.pitch;
       r.pitch += clamp(pErr * 1.6, -0.75 * auth, 0.75 * auth) * dt;
       r.pitch = clamp(r.pitch, -1.2, 1.2);
@@ -260,6 +263,12 @@ export function createVehicles(G) {
     if (!r.airborne && r.speed < 5 && r.throttle < 0.05) r.msg = 'Throttle up to take off';
     o.rotation.set(-r.pitch, r.heading, r.roll);
     o.userData.gear.visible = r.gear;
+    // control surfaces follow the stick: ailerons roll, elevators pitch, rudder yaw, flaps on approach
+    const u = o.userData, surf = (list, ang) => { for (const s of list || []) s.pivot.rotation[s.axis] = ang * s.sign; };
+    surf(u.ailerons, clamp((r.wantRoll ?? 0) - r.roll, -0.35, 0.35));
+    surf(u.elevators, clamp(r.pitch - pl.pitch, -0.35, 0.35));
+    surf(u.rudder, clamp(rudder * 0.3, -0.3, 0.3));
+    surf(u.flaps, r.gear && r.speed < 90 ? 0.3 : 0);
     const fl = o.userData.flame; fl.visible = r.throttle > 0.05 && r.fuel > 0; fl.scale.setScalar(0.4 + r.throttle * 0.8 + Math.random() * 0.15);
     useFuel(r, r.throttle, dt);
   }
@@ -329,10 +338,13 @@ export function createVehicles(G) {
       const spot = cands.find(freeSpot);
       if (!spot) { G.fx.feed(r.kind === 'boat' ? 'Steer to the shore or the dock to get out' : 'No room to get out here'); return; }
       pl.pos.copy(spot); pl.vy = 0; r.speed = 0; r.vel.set(0, 0, 0); r.throttle = 0; r.braking = false;
-      G.ride = null; G.me.holder.visible = true; stopEngine(); tone(440, 0.1, 0.15); lights(r);
+      G.ride = null; G.me.holder.visible = true; clearTimeout(hideT); G.me.oneShot('exitVehicle', { full: true }); stopEngine(); tone(440, 0.1, 0.15); lights(r);
     } else {
       const n = nearest(); if (!n) return;
-      G.ride = n; G.me.holder.visible = false; G.input.release(); pl.reload = 0; pl.crouch = false;
+      G.ride = n; G.input.release();
+      // play the get-in clip (if the character has one) before the soldier disappears into the seat
+      const d = G.me.oneShot('enterVehicle', { full: true }); clearTimeout(hideT);
+      if (d) { hideT = setTimeout(() => { if (G.ride === n) G.me.holder.visible = false; }, Math.min(1200, d * 1000)); } else G.me.holder.visible = false; pl.reload = 0; pl.crouch = false;
       n.pilotless = false;
       pl.yaw = n.heading + Math.PI; pl.pitch = n.kind === 'jet' ? 0 : -0.12;
       if (n.owner === 'enemy') { n.owner = 'you'; G.fx.feed('Enemy tank captured!'); }

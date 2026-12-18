@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { renderer, makeSoldier } from './engine.js';
-import { VEHICLE_MAKERS, mat, concrete, makeCrate, makeBarrel } from './models.js';
+import { makeVehicle, mat, concrete, makeCrate, makeBarrel } from './models.js';
 
 export function createLobby() {
   const scene = new THREE.Scene();
@@ -67,14 +67,11 @@ export function createLobby() {
   function showVehicle(id) {
     if (vehicleId === id) return;
     if (vehicle) turn.remove(vehicle);
-    vehicle = VEHICLE_MAKERS[id](); vehicleId = id;
+    vehicle = makeVehicle(id); vehicleId = id;
     const box = new THREE.Box3().setFromObject(vehicle), size = box.getSize(new THREE.Vector3());
     vRadius = Math.max(size.x, size.z) / 2;
-    vehicle.position.y = id === 'heli' ? 1.5 : id === 'jet' ? 1.6 : 0;
+    vehicle.position.y = { heli: 1.4, jet: 1.55, boat: 0.4 }[id] || 0;
     if (id === 'jet') vehicle.userData.flame.visible = false;
-    if (id === 'heli') { // stand on skids
-      vehicle.position.y = 1.4;
-    }
     turn.add(vehicle);
     target();
   }

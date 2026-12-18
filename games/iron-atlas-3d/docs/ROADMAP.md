@@ -62,15 +62,27 @@ nobody mistakes them for finished.
 
 ## External assets you would need to supply
 
-Everything in the game today is original procedural geometry or permissively licensed. To
-reach "realistic" quality you'd need licensed assets like these:
+**Realistic models are not in the game yet.** The soldier and all vehicles are still the
+old procedural or stand-in models. On screen they are marked **PLACEHOLDER**, and the
+3D asset report lists every missing file.
+
+The asset pipeline is done:
+
+- `assets/manifest.json` lists the slots;
+- `js/assets.js` loads, validates, licence-checks and hooks up each model;
+- `tools/validate-assets.mjs` checks the files from the command line;
+- `?strictAssets` mode blocks start-up while models are missing.
+
+Dropping a licensed GLB at the listed path replaces the stand-in with no code change.
+`assets/README.md` has the exact file list, licence rules, sourcing options and
+optimisation command.
+
+Other assets you would need to supply:
 
 | Asset | Where it plugs in | Notes |
 |---|---|---|
-| Soldier animation set (jump, crouch walk, prone, reload, vehicle enter/exit, swim) | `engine.js` `makeSoldier()` | The current rig is Mixamo-skeleton compatible, so Mixamo exports fit without re-rigging (Adobe account required; check their licence terms for your use) |
-| Vehicle models (GLB) | `models.js` `VEHICLE_MAKERS` | Keep the same names and the `userData` hooks (`wheels`, `turret`, `muzzle`, `rotor`, `gear`, `flame`, `prop`) |
-| PBR terrain and building textures | `world.js` | 1K–2K, compressed (KTX2) for mobile |
+| PBR terrain and building textures | `world.js` | 1K–2K, CC0 sources such as Poly Haven or ambientCG |
 | Recorded weapon, engine and ambient audio | `engine.js` `sfx()` / `engineSound()` | Licensed for commercial use |
-| Weapon models with attachment points | `models.js` `makeGun()` | |
+| Weapon models with attachment points | `models.js` `makeGun()` | Not yet in the manifest |
 
 Don't use ripped or copyrighted game assets, names or branding from other games.
