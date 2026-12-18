@@ -64,7 +64,7 @@ export const VEHICLES = [
   { id: 'truck', name: 'Supply truck', role: 'Drive it from your base, or call it in to heal 60 and refill ammo.', cd: 30, price: [800, 0] },
   { id: 'tank', name: 'M-90 Battle tank', role: 'Drive it from your base and fire the 120 mm cannon, or call it in to shell enemies.', cd: 55, price: [4000, 0] },
   { id: 'heli', name: 'AH-8 Gunship', role: 'Fly it from your helipad with gun and rockets, or call it in to circle and fire.', cd: 50, price: [0, 150] },
-  { id: 'jet', name: 'F-50 Striker', role: 'Bombing run across the enemy base.', cd: 70, price: [0, 250] },
+  { id: 'jet', name: 'F-50 Striker', role: 'Fly it from the airfield (cannon + bombs, landing gear, real take-off and landing), or call in a bombing run.', cd: 70, price: [0, 250] },
 ];
 export const vehicleUpCost = lvl => Math.round(900 * (lvl + 1) ** 1.6);
 

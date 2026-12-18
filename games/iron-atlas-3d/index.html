@@ -135,15 +135,33 @@ h3.sec{font-size:19px;margin:16px 0 8px}
 .tb[data-t=aim]{right:132px;bottom:150px;width:62px;height:62px}
 .tb[data-t=reload]{right:40px;bottom:214px;width:56px;height:56px}
 .tb[data-t=use]{right:132px;bottom:230px;width:72px;height:72px;background:#e5a91f99;font-size:13px}
-.tb[data-t=up]{left:24px;bottom:250px;width:60px;height:60px}.tb[data-t=down]{left:24px;bottom:180px;width:60px;height:60px}
+.tb[data-t=up]{left:24px;bottom:180px;width:60px;height:60px}.tb[data-t=down]{left:24px;bottom:110px;width:60px;height:60px}
 .tb[data-t=rocket]{right:132px;bottom:150px;width:62px;height:62px;background:#ff7a2f99}
 .tb[hidden]{display:none}
+.tb[data-t=jump]{right:206px;bottom:164px;width:62px;height:62px}
+.tb[data-t=crouch]{right:210px;bottom:98px;width:56px;height:56px;font-size:12px}.tb.on{border-color:var(--gold);color:var(--gold)}
+.tb[data-t=swap]{right:140px;bottom:96px;width:52px;height:52px;font-size:12px}
+.tb[data-t=cam]{right:206px;bottom:164px;width:62px;height:62px}
+.tb[data-t=gear]{right:210px;bottom:98px;width:56px;height:56px;font-size:12px}
+#hVeh{position:absolute;right:18px;bottom:96px;min-width:170px;background:#000a;border:1px solid #fff2;border-radius:12px;padding:6px 10px;font:700 14px "Barlow Condensed",sans-serif;text-shadow:0 1px 2px #000}
+#hVeh div{display:flex;justify-content:space-between;gap:12px}#hVeh b{color:var(--gold)}#hVeh .warn,#hVeh .warn b{color:#ff6a5a}
+#hVeh[hidden]{display:none}
+@media (pointer:coarse){#hVeh{bottom:auto;top:76px;right:auto;left:50%;transform:translateX(-50%);min-width:150px;font-size:13px;padding:3px 10px;background:#0008}}
+.set{text-align:left;margin:4px 0 10px;display:grid;gap:10px}
+.set .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#1e2721;color:var(--ink);padding:8px 12px;font:700 15px "Barlow Condensed",sans-serif;min-width:54px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1d02}
+.set input[type=range]{flex:1;max-width:170px;accent-color:var(--gold)}
+.set output{min-width:42px;text-align:right;color:var(--gold)}
+.set .note{font-size:13px;color:var(--soft);margin:0}
+
 #hUse{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#000b;border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;max-width:92vw}
 #hUse[hidden]{display:none}
 /* modals */
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
-.modal>div{width:min(420px,100%);background:#141b16;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.modal>div{width:min(420px,100%);max-height:94vh;overflow:auto;background:#141b16;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
 .modal h2{font-size:38px;margin-bottom:6px}
 .modal p{color:var(--soft);margin:4px 0 14px}
 .modal .btn{width:100%;margin-top:8px}
@@ -162,6 +180,7 @@ h3.sec{font-size:19px;margin:16px 0 8px}
   #sheet{top:auto;height:72vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}
   #hSup{bottom:auto;top:58px;left:14px;transform:none}.sup{width:58px;height:46px;font-size:11px}
   #hud .br{bottom:auto;top:56px;right:14px}#hAmmo{font-size:26px}
+
   #hFeed{top:110px}
   #hud .tl{width:40vw}#hud .tc{left:auto;right:64px;transform:none;padding:3px 10px;max-width:42vw}#hWave{font-size:14px}#hObj{font-size:13px}
   #me .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}.pill{height:36px;padding:0 4px 0 8px;font-size:14px}.pill button{width:26px;height:26px;margin-left:4px}#top{gap:6px;padding:8px}
@@ -238,18 +257,30 @@ h3.sec{font-size:19px;margin:16px 0 8px}
   <div id="hUse" hidden></div>
   <div id="touch" hidden><div id="joy"><div id="knob"></div></div>
     <div class="tb" data-t="fire">FIRE</div><div class="tb" data-t="aim" id="tAim">AIM</div><div class="tb" data-t="reload" id="tRel">R</div>
-    <div class="tb" data-t="use" id="tUse" hidden>DRIVE</div><div class="tb" data-t="up" id="tUp" hidden>UP</div><div class="tb" data-t="down" id="tDown" hidden>DOWN</div><div class="tb" data-t="rocket" id="tRkt" hidden>RKT</div></div>
+    <div class="tb" data-t="use" id="tUse" hidden>DRIVE</div><div class="tb" data-t="up" id="tUp" hidden>UP</div><div class="tb" data-t="down" id="tDown" hidden>DOWN</div><div class="tb" data-t="rocket" id="tRkt" hidden>RKT</div>
+    <div class="tb" data-t="jump" id="tJump">JUMP</div><div class="tb" data-t="crouch" id="tCrouch">CROUCH</div><div class="tb" data-t="swap" id="tSwap">SWAP</div>
+    <div class="tb" data-t="cam" id="tCam" hidden>CAM</div><div class="tb" data-t="gear" id="tGear" hidden>GEAR</div></div>
+  <div id="hVeh" hidden></div>
   <div class="br"><span id="hAmmo"></span> <span id="hMag"></span><div id="hWpn"></div></div>
   <div id="hSup"></div>
 </section>
 <div id="fxLayer"></div>
 
 <div class="modal" id="pauseM"><div><h2>Paused</h2><p>Take a breath, commander.</p>
-  <button class="btn" id="resumeB">Resume</button><button class="btn alt" id="soundB2">Sound: on</button><button class="btn alt" id="quitB">Retreat to base</button></div></div>
+  <button class="btn" id="resumeB">Resume</button><button class="btn alt" id="soundB2">Sound: on</button><button class="btn alt" id="setB2">Settings</button><button class="btn alt" id="quitB">Retreat to base</button></div></div>
 <div class="modal" id="resultM"><div><h2 id="rT"></h2><p id="rP"></p><div class="kv" id="rKV"></div><div class="rew" id="rRew"></div>
   <button class="btn gold" id="reviveB" hidden>Revive · watch ad</button><button class="btn" id="baseB">Back to base</button></div></div>
 <div class="modal" id="dlg"><div><h2 id="dT" style="font-size:28px"></h2><p id="dP"></p><button class="btn" id="dOk">OK</button><button class="btn alt" id="dNo">Cancel</button></div></div>
 <div class="modal" id="setM"><div><h2 style="font-size:30px">Settings</h2><p id="setP"></p>
+  <div class="set">
+    <div class="row"><span>Graphics</span><div class="seg" id="qSeg"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="ultra">Ultra</button></div></div>
+    <div class="row"><label for="sRes">Resolution</label><input type="range" id="sRes" min="0.5" max="1" step="0.05"><output id="oRes"></output></div>
+    <div class="row"><span>Frame rate</span><div class="seg" id="fSeg"><button data-f="30">30 FPS</button><button data-f="60">60 FPS</button></div></div>
+    <div class="row"><label for="sSens">Look sensitivity</label><input type="range" id="sSens" min="0.3" max="2.5" step="0.1"><output id="oSens"></output></div>
+    <div class="row"><label for="sVeh">Vehicle sensitivity</label><input type="range" id="sVeh" min="0.3" max="2.5" step="0.1"><output id="oVeh"></output></div>
+    <div class="row"><label for="sVol">Volume</label><input type="range" id="sVol" min="0" max="1" step="0.05"><output id="oVol"></output></div>
+    <p class="note">Shadows, resolution and frame rate change at once. Trees, rocks and rain change from the next battle.</p>
+  </div>
   <button class="btn alt" id="soundB">Sound: on</button><button class="btn alt" id="nationB">Change nation</button><button class="btn alt" id="resetB">New commander (erase progress)</button><button class="btn" id="setX">Close</button></div></div>
 <div id="toast"></div>
 

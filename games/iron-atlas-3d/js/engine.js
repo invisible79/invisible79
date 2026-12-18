@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeGun, makeHelmet, makeVest } from './models.js';
+import { settings } from './settings.js';
 
 export const canvas = document.getElementById('view');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -92,8 +93,17 @@ export function makeSoldier({ tint = null } = {}) {
     if (h > 0) { helmet = makeHelmet(h); helmet.scale.setScalar(sHead * 1.05); helmet.position.set(0, 0.1 * sHead, 0.01 * sHead); head.add(helmet); }
     if (v > 0) { vest = makeVest(v); vest.scale.setScalar(sSpine * 0.95); vest.position.set(0, 0.02 * sSpine, 0.0); spine.add(vest); }
   }
+  // Procedural crouch layered on top of the clip (the source model ships no crouch clip).
+  const legs = ['Left', 'Right'].map(sd => ({ up: bone(sd + 'UpLeg'), low: bone(sd + 'Leg'), foot: bone(sd + 'Foot') }));
+  const hips = bone('Hips'), spine1 = bone('Spine');
+  function pose(crouch) {
+    model.position.y = -0.42 * crouch;
+    if (crouch <= 0.001) return;
+    for (const l of legs) { l.up.rotateX(-1.25 * crouch); l.low.rotateX(1.9 * crouch); l.foot.rotateX(-0.55 * crouch); }
+    spine1.rotateX(0.25 * crouch);
+  }
   return {
-    holder, mixer, play, equip, armor,
+    holder, mixer, play, equip, armor, pose, model, hips,
     muzzleWorld(target) { return gun ? gun.userData.muzzle.getWorldPosition(target) : holder.getWorldPosition(target).setY(1.4); },
     setTimeScale(s) { mixer.timeScale = s; },
   };
@@ -103,11 +113,12 @@ export function makeSoldier({ tint = null } = {}) {
 let ac = null, master = null, muted = false;
 export function audioOn() {
   if (!ac) {
-    try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination); } catch (e) { ac = null; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = settings.volume; master.connect(ac.destination); } catch (e) { ac = null; }
   }
   ac?.resume?.();
 }
-export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.6; }
+export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : settings.volume; }
+export function setVolume(v) { settings.volume = v; if (master && !muted) master.gain.value = v; }
 export const isMuted = () => muted;
 const noiseBuf = {};
 function noise(sec) {
@@ -124,6 +135,7 @@ export function sfx(kind, vol = 1) {
     shotgun: [0.4, 'lowpass', 900, 0.8], lmg: [0.22, 'bandpass', 900, 0.55], sniper: [0.7, 'lowpass', 1300, 0.9],
     enemy: [0.16, 'bandpass', 1200, 0.18], boom: [1.6, 'lowpass', 300, 1.2], cannon: [0.9, 'lowpass', 500, 1],
     hit: [0.05, 'highpass', 3000, 0.25], reload: [0.08, 'highpass', 2500, 0.2],
+    step: [0.06, 'lowpass', 700, 0.22], splash: [0.5, 'lowpass', 1400, 0.35], click: [0.03, 'highpass', 4000, 0.2],
   }[kind] || [0.2, 'bandpass', 1000, 0.4];
   src.buffer = noise(P[0]); f.type = P[1]; f.frequency.value = P[2];
   g.gain.setValueAtTime(P[3] * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + P[0]);
@@ -138,4 +150,39 @@ export function tone(freq, dur = 0.15, vol = 0.2, type = 'sine') {
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
   o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur);
+}
+
+// Continuous engine sound for the vehicle you are in: an oscillator for the engine note,
+// filtered noise for intake/rotor wash, and an LFO for rotor thump. Pitch follows load.
+const ENGINE = {
+  jeep: { wave: 'sawtooth', f0: 55, f1: 150, cut: 900, noise: 0.05, nf: 500, lfo: 0, vol: 0.18 },
+  truck: { wave: 'sawtooth', f0: 40, f1: 105, cut: 700, noise: 0.06, nf: 400, lfo: 0, vol: 0.2 },
+  tank: { wave: 'sawtooth', f0: 32, f1: 70, cut: 500, noise: 0.12, nf: 300, lfo: 0, vol: 0.24 },
+  heli: { wave: 'triangle', f0: 70, f1: 110, cut: 600, noise: 0.25, nf: 700, lfo: 5, vol: 0.22 },
+  jet: { wave: 'sawtooth', f0: 180, f1: 620, cut: 2600, noise: 0.35, nf: 1800, lfo: 0, vol: 0.16 },
+  boat: { wave: 'square', f0: 60, f1: 170, cut: 800, noise: 0.08, nf: 900, lfo: 0, vol: 0.14 },
+};
+export function engineSound(kind) {
+  const P = ENGINE[kind] || ENGINE.jeep;
+  if (!ac) return { set() {}, stop() {} };
+  const t = ac.currentTime, out = ac.createGain(); out.gain.value = 0; out.connect(master);
+  const o = ac.createOscillator(), f = ac.createBiquadFilter(); o.type = P.wave; o.frequency.value = P.f0; f.type = 'lowpass'; f.frequency.value = P.cut;
+  o.connect(f).connect(out); o.start(t);
+  const n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+  n.buffer = noise(2); n.loop = true; nf.type = 'bandpass'; nf.frequency.value = P.nf; ng.gain.value = P.noise;
+  n.connect(nf).connect(ng).connect(out); n.start(t);
+  let lfo = null;
+  if (P.lfo) { lfo = ac.createOscillator(); const lg = ac.createGain(); lfo.frequency.value = P.lfo; lg.gain.value = 0.5; lfo.connect(lg).connect(out.gain); lfo.start(t); }
+  out.gain.linearRampToValueAtTime(P.vol, t + 0.6);
+  return {
+    // load 0..1 = engine rpm; on = engine running
+    set(load, on = true) {
+      const k = Math.max(0, Math.min(1, load)), now = ac.currentTime;
+      o.frequency.setTargetAtTime(P.f0 + (P.f1 - P.f0) * k, now, 0.12);
+      nf.frequency.setTargetAtTime(P.nf * (0.7 + k * 0.8), now, 0.12);
+      if (lfo) lfo.frequency.setTargetAtTime(P.lfo * (0.4 + k * 0.8), now, 0.2);
+      out.gain.setTargetAtTime(on ? P.vol * (0.7 + k * 0.5) : 0, now, 0.2);
+    },
+    stop() { const now = ac.currentTime; out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0, now, 0.15); setTimeout(() => { try { o.stop(); n.stop(); lfo?.stop(); out.disconnect(); } catch (e) {} }, 800); },
+  };
 }

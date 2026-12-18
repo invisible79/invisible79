@@ -75,21 +75,25 @@ export function makeVest(lvl) {
 }
 
 // ---------- vehicles (face +Z) ----------
-function wheel(parent, r, w, x, y, z) {
-  const t = add(parent, CY(r, r, w, 18), mat('#1a1a1a', 0.9, 0), x, y, z, 0, 0, Math.PI / 2);
-  add(parent, CY(r * 0.55, r * 0.55, w + 0.02, 12), mat('#55583f', 0.6, 0.3), x, y, z, 0, 0, Math.PI / 2);
-  return t;
+// Wheel = steer pivot (rotate .y) > spinning hub (rotate .x)
+function wheel(parent, r, w, x, y, z, hubCol = '#55583f') {
+  const pivot = new THREE.Group(); pivot.position.set(x, y, z); parent.add(pivot);
+  const spin = new THREE.Group(); pivot.add(spin);
+  add(spin, CY(r, r, w, 18), mat('#1a1a1a', 0.9, 0), 0, 0, 0, 0, 0, Math.PI / 2);
+  add(spin, CY(r * 0.55, r * 0.55, w + 0.02, 12), mat(hubCol, 0.6, 0.3), 0, 0, 0, 0, 0, Math.PI / 2);
+  add(spin, B(w + 0.04, r * 0.25, r * 0.25), mat('#2a2a2a', 0.7, 0.4)); // hub bolt bar shows rotation
+  return { pivot, spin, r };
 }
 
 export function makeTank(col = '#5b6236') {
-  const g = new THREE.Group(), hull = mat(col, 0.8, 0.25), dark = mat('#2a2b25', 0.85, 0.3);
+  const g = new THREE.Group(), hull = mat(col, 0.8, 0.25), dark = mat('#2a2b25', 0.85, 0.3), wheels = [];
   add(g, B(3.0, 0.9, 6.2), hull, 0, 1.05, 0);
   add(g, B(3.0, 0.5, 1.2), hull, 0, 1.0, 3.35, -0.55);                     // glacis
   add(g, B(3.0, 0.5, 0.8), hull, 0, 1.05, -3.3, 0.4);
   for (const s of [-1, 1]) {
     add(g, B(0.75, 0.95, 6.8), dark, s * 1.75, 0.55, 0);                    // track
     add(g, B(0.85, 0.08, 6.9), hull, s * 1.75, 1.1, 0);                     // fender
-    for (let i = 0; i < 7; i++) wheel(g, 0.36, 0.5, s * 1.75, 0.45, -2.7 + i * 0.9);
+    for (let i = 0; i < 7; i++) wheels.push(wheel(g, 0.36, 0.5, s * 1.75, 0.45, -2.7 + i * 0.9));
     for (let i = 0; i < 4; i++) add(g, B(0.5, 0.35, 0.8), mat('#4b5130', 0.9, 0), s * 1.2, 1.6, -2.2 + i * 1.1); // stowage
   }
   const tur = new THREE.Group(); tur.position.set(0, 1.5, -0.2); g.add(tur);
@@ -102,7 +106,7 @@ export function makeTank(col = '#5b6236') {
   add(tur, CY(0.03, 0.03, 0.9), dark, 0.6, 1.1, 0.1, Math.PI / 2);         // roof MG
   add(tur, B(1.2, 0.4, 0.9), mat('#4b5130', 0.9, 0), 0, 0.3, -1.7);        // bustle rack
   const mz = new THREE.Object3D(); mz.position.set(0, 0.42, 6.5); tur.add(mz);
-  g.userData = { turret: tur, barrel: bar, muzzle: mz };
+  g.userData = { turret: tur, barrel: bar, muzzle: mz, wheels };
   return g;
 }
 
@@ -149,7 +153,12 @@ export function makeJet(col = '#7f8a93') {
   add(g, CY(0.7, 0.6, 0.8, 20), dark, 0, 0, -4.9, Math.PI / 2);             // nozzle
   const flame = add(g, new THREE.ConeGeometry(0.5, 2.4, 16), new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: 0.8 }), 0, 0, -6.4, -Math.PI / 2);
   flame.castShadow = false;
-  g.userData = { flame };
+  const gear = new THREE.Group(); g.add(gear);
+  for (const [x, z] of [[0, 4.5], [1.4, -1], [-1.4, -1]]) {
+    add(gear, CY(0.06, 0.06, 1.3), mat('#333', 0.5, 0.6), x, -0.95, z);
+    add(gear, CY(0.28, 0.28, 0.2, 16), mat('#111', 0.9, 0), x, -1.5, z, 0, 0, Math.PI / 2);
+  }
+  g.userData = { flame, gear };
   return g;
 }
 
@@ -161,12 +170,63 @@ export function makeTruck(col = '#59603a') {
   add(g, B(2.5, 0.25, 5.2), mat('#2b2d27', 0.8, 0.3), 0, 0.95, -0.9);       // chassis
   add(g, B(2.5, 0.7, 4.6), body, 0, 1.45, -1.1);                            // bed
   add(g, new THREE.CylinderGeometry(1.25, 1.25, 4.6, 20, 1, false, -Math.PI / 2, Math.PI), canvasM, 0, 1.8, -1.1, -Math.PI / 2); // canvas cover
-  for (const s of [-1, 1]) for (const z of [3.4, -0.6, -2.3]) wheel(g, 0.55, 0.45, s * 1.15, 0.55, z);
+  const wheels = [];
+  for (const s of [-1, 1]) for (const z of [3.4, -0.6, -2.3]) { const w = wheel(g, 0.55, 0.45, s * 1.15, 0.55, z); w.front = z > 3; wheels.push(w); }
+  const lights = lightSet(g, [[-0.85, 1.25, 4.36], [0.85, 1.25, 4.36]], [[-1.05, 1.15, -3.52], [1.05, 1.15, -3.52]]);
+  g.userData = { wheels, ...lights };
   add(g, B(0.6, 0.6, 0.6), mat('#a23b2b', 0.7, 0), 0, 2.9, -1.1);           // red cross crate
   return g;
 }
 
-export const VEHICLE_MAKERS = { tank: makeTank, heli: makeHeli, jet: makeJet, truck: makeTruck };
+// head lights (emissive) and brake lights (emissive, brightened while braking)
+function lightSet(g, heads, brakes) {
+  const hm = new THREE.MeshStandardMaterial({ color: '#fff6d8', emissive: '#fff1c4', emissiveIntensity: 0.6 });
+  const bm = new THREE.MeshStandardMaterial({ color: '#5a0d0d', emissive: '#ff2a1a', emissiveIntensity: 0.15 });
+  for (const p of heads) add(g, CY(0.14, 0.14, 0.08, 14), hm, ...p, Math.PI / 2).castShadow = false;
+  for (const p of brakes) add(g, B(0.3, 0.14, 0.06), bm, ...p).castShadow = false;
+  return { headMat: hm, brakeMat: bm };
+}
+
+export function makeJeep(col = '#4e5a35') {
+  const g = new THREE.Group(), body = mat(col, 0.75, 0.25), dark = mat('#22251f', 0.8, 0.3), seat = mat('#2e2a22', 0.9, 0);
+  add(g, B(1.9, 0.5, 4.1), body, 0, 0.85, 0);                                // tub
+  add(g, B(1.8, 0.35, 1.4), body, 0, 1.15, 1.35, -0.06);                      // hood
+  add(g, B(1.95, 0.12, 0.6), dark, 0, 0.75, 2.15);                            // bumper
+  add(g, B(1.2, 0.35, 0.06), mat('#1b1b1b', 0.6, 0.3), 0, 1.0, 2.06);         // grille
+  add(g, B(1.8, 0.6, 0.06), dark, 0, 1.6, 0.62, -0.25);                       // windscreen frame
+  add(g, B(1.6, 0.45, 0.02), mat('#1b2a33', 0.05, 0.9, { transparent: true, opacity: 0.45 }), 0, 1.62, 0.64, -0.25);
+  for (const x of [-0.45, 0.45]) { add(g, B(0.55, 0.15, 0.55), seat, x, 1.18, -0.05); add(g, B(0.55, 0.55, 0.12), seat, x, 1.45, -0.32); }
+  add(g, B(1.5, 0.15, 0.6), seat, 0, 1.18, -1.2);
+  for (const x of [-0.88, 0.88]) { add(g, CY(0.04, 0.04, 1.0), dark, x, 1.6, -0.6); add(g, CY(0.04, 0.04, 1.0), dark, x, 1.6, -1.6); }
+  add(g, CY(0.04, 0.04, 1.8), dark, 0, 2.1, -0.6, 0, 0, Math.PI / 2); add(g, CY(0.04, 0.04, 1.8), dark, 0, 2.1, -1.6, 0, 0, Math.PI / 2);
+  add(g, CY(0.36, 0.36, 0.24, 16), mat('#1a1a1a', 0.9, 0), 0, 1.2, -2.15, Math.PI / 2); // spare wheel
+  for (const s of [-1, 1]) add(g, B(0.3, 0.1, 1.2), body, s * 1.0, 1.08, 1.4);            // fenders
+  const wheels = [];
+  for (const s of [-1, 1]) for (const z of [1.35, -1.35]) { const w = wheel(g, 0.42, 0.32, s * 0.98, 0.42, z, '#3a3d33'); w.front = z > 0; wheels.push(w); }
+  const lights = lightSet(g, [[-0.65, 1.12, 2.08], [0.65, 1.12, 2.08]], [[-0.8, 0.95, -2.06], [0.8, 0.95, -2.06]]);
+  g.userData = { wheels, ...lights };
+  return g;
+}
+
+export function makeBoat(col = '#e9e6dc') {
+  const g = new THREE.Group(), hullM = mat(col, 0.45, 0.1), stripe = mat('#2b5a78', 0.5, 0.1), dark = mat('#22262a', 0.6, 0.4);
+  const sh = new THREE.Shape(); sh.moveTo(-1.1, -3); sh.lineTo(1.1, -3); sh.lineTo(1.15, 1.2); sh.quadraticCurveTo(0.9, 2.8, 0, 3.6); sh.quadraticCurveTo(-0.9, 2.8, -1.15, 1.2); sh.closePath();
+  const hull = new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 2 });
+  add(g, hull, hullM, 0, 0.9, 0, Math.PI / 2);                                // hull (extruded downward)
+  const st = add(g, hull, stripe, 0, 0.5, 0, Math.PI / 2); st.scale.set(0.97, 0.97, 0.35);
+  add(g, B(1.9, 0.05, 4.6), mat('#b9a27c', 0.8, 0), 0, 0.92, -0.3);           // deck
+  add(g, B(0.9, 0.8, 0.7), mat('#d8d4c8', 0.5, 0.1), 0, 1.3, 0.6);            // console
+  add(g, B(1.0, 0.5, 0.05), mat('#1b2a33', 0.05, 0.9, { transparent: true, opacity: 0.5 }), 0, 1.9, 0.95, -0.4);
+  add(g, B(0.7, 0.2, 0.6), mat('#2e2a22', 0.9, 0), 0, 1.05, -0.4);            // seat
+  add(g, B(0.4, 0.9, 0.4), dark, 0, 0.9, -3.15);                              // outboard
+  const prop = new THREE.Group(); prop.position.set(0, 0.25, -3.25); g.add(prop);
+  for (let i = 0; i < 3; i++) { const b = add(prop, B(0.05, 0.3, 0.08), dark); b.rotation.z = i * 2.1; }
+  for (const s of [-1, 1]) add(g, CY(0.025, 0.025, 3.2), mat('#c9c9c9', 0.3, 0.8), s * 1.0, 1.25, 0.8, Math.PI / 2);
+  g.userData = { prop };
+  return g;
+}
+
+export const VEHICLE_MAKERS = { tank: makeTank, heli: makeHeli, jet: makeJet, truck: makeTruck, jeep: makeJeep, boat: makeBoat };
 
 // ---------- textures ----------
 function canvasTex(w, h, draw, rep = [1, 1]) {

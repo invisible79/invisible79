@@ -71,13 +71,7 @@ export function createLobby() {
     const box = new THREE.Box3().setFromObject(vehicle), size = box.getSize(new THREE.Vector3());
     vRadius = Math.max(size.x, size.z) / 2;
     vehicle.position.y = id === 'heli' ? 1.5 : id === 'jet' ? 1.6 : 0;
-    if (id === 'jet') { // landing gear
-      for (const [x, z] of [[0, 4.5], [1.4, -1], [-1.4, -1]]) {
-        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3), mat('#333', 0.5, 0.6)); s.position.set(x, -0.95, z); vehicle.add(s);
-        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 16), mat('#111', 0.9, 0)); w.rotation.z = Math.PI / 2; w.position.set(x, -1.5, z); vehicle.add(w);
-      }
-      vehicle.userData.flame.visible = false;
-    }
+    if (id === 'jet') vehicle.userData.flame.visible = false;
     if (id === 'heli') { // stand on skids
       vehicle.position.y = 1.4;
     }

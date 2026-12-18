@@ -1,6 +1,7 @@
 // Screens, menus, economy and the main loop.
 import * as THREE from 'three';
-import { renderer, resize, loadAssets, audioOn, setMuted, isMuted, tone } from './engine.js';
+import { renderer, resize, loadAssets, audioOn, setMuted, isMuted, tone, setVolume } from './engine.js';
+import { settings, saveSettings, applyRenderer, preset } from './settings.js';
 import { createLobby } from './lobby.js';
 import { createBattle } from './battle.js';
 import * as S from './store.js';
@@ -30,6 +31,7 @@ function fakeAd(btn, label, done) {
 let lobby = null, battle = null, mode = 'boot', target = null;
 
 // ---------- boot ----------
+applyRenderer(renderer);
 resize();
 loadAssets(p => { $('bootBar').style.width = Math.round(p * 100) + '%'; $('bootTxt').textContent = `Loading soldier and battlefield… ${Math.round(p * 100)}%`; })
   .then(() => {
@@ -49,10 +51,11 @@ loadAssets(p => { $('bootBar').style.width = Math.round(p * 100) + '%'; $('bootT
 
 let last = performance.now();
 function loop(now) {
+  requestAnimationFrame(loop);
+  if (settings.fps === 30 && now - last < 1000 / 30 - 2) return; // frame cap
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (battle) { battle.update(dt); renderer.render(battle.scene, battle.camera); }
   else if (lobby) { lobby.update(dt); renderer.render(lobby.scene, lobby.camera); }
-  requestAnimationFrame(loop);
 }
 addEventListener('resize', () => { resize(battle ? battle.camera : lobby?.camera); battle?.resize(); lobby?.resize(); });
 
@@ -210,8 +213,33 @@ $('sheetBody').addEventListener('click', async e => {
 });
 
 // ---------- settings ----------
-$('settingsB').onclick = () => { $('setP').textContent = `Commander ${S.P.name} · ${S.country().name} · Level ${S.level()}`; syncSound(); $('setM').classList.add('on'); };
-$('setX').onclick = () => $('setM').classList.remove('on');
+function openSettings(inBattle) {
+  $('setP').textContent = `Commander ${S.P.name} · ${S.country().name} · Level ${S.level()}`;
+  $('nationB').hidden = $('resetB').hidden = inBattle;
+  syncSound(); syncSettings(); $('setM').classList.add('on');
+}
+$('settingsB').onclick = () => openSettings(false);
+$('setB2').onclick = () => { $('pauseM').classList.remove('on'); openSettings(true); };
+$('setX').onclick = () => { $('setM').classList.remove('on'); if (battle?.paused) $('pauseM').classList.add('on'); };
+function syncSettings() {
+  document.querySelectorAll('#qSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === settings.quality));
+  document.querySelectorAll('#fSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === settings.fps));
+  for (const [id, key, fmtV] of [['Res', 'resScale', v => Math.round(v * 100) + '%'], ['Sens', 'sens', v => v.toFixed(1) + '×'], ['Veh', 'vehSens', v => v.toFixed(1) + '×'], ['Vol', 'volume', v => Math.round(v * 100) + '%']]) {
+    $('s' + id).value = settings[key]; $('o' + id).textContent = fmtV(settings[key]);
+  }
+}
+function changed() { saveSettings(); applyRenderer(renderer); battle?.setShadows(preset().shadows); resize(battle ? battle.camera : lobby?.camera); syncSettings(); }
+$('qSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings.quality = b.dataset.q; changed();
+  // shadow on/off changes shader programs: recompile what is on screen
+  (battle ? battle.scene : lobby?.scene)?.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+};
+$('fSeg').onclick = e => { const b = e.target.closest('button'); if (b) { settings.fps = +b.dataset.f; changed(); } };
+$('sRes').oninput = e => { settings.resScale = +e.target.value; changed(); };
+$('sSens').oninput = e => { settings.sens = +e.target.value; changed(); };
+$('sVeh').oninput = e => { settings.vehSens = +e.target.value; changed(); };
+$('sVol').oninput = e => { setVolume(+e.target.value); changed(); };
 function syncSound() { $('soundB').textContent = $('soundB2').textContent = `Sound: ${isMuted() ? 'off' : 'on'}`; }
 $('soundB').onclick = $('soundB2').onclick = () => { audioOn(); setMuted(!isMuted()); syncSound(); };
 $('nationB').onclick = async () => { $('setM').classList.remove('on'); if (await ask('Change nation?', 'Your gear and coins stay. Your nation bonus changes.', 'Choose nation')) { closeSheet(); pickCountry(); } };
