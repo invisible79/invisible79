@@ -24,8 +24,16 @@ export const assets = { soldier: null, grass: null };
 export function loadAssets(onProgress) {
   const parts = { soldier: 0, grass: 0 };
   const report = () => onProgress((parts.soldier * 0.8 + parts.grass * 0.2));
-  const soldier = new Promise((res, rej) => new GLTFLoader().load('assets/soldier.glb', g => { parts.soldier = 1; report(); res(g); },
-    e => { if (e.total) { parts.soldier = e.loaded / e.total; report(); } }, rej));
+  // The model ships as base64 GLB inside JSON so any static host can serve it.
+  const soldier = new Promise((res, rej) => {
+    const fl = new THREE.FileLoader(); fl.setResponseType('json');
+    fl.load('assets/soldier.json', j => {
+      const bin = atob(j.data), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      parts.soldier = 1; report();
+      new GLTFLoader().parse(buf.buffer, 'assets/', res, rej);
+    }, e => { const total = e.total || 2900000; parts.soldier = Math.min(0.99, e.loaded / total); report(); }, rej);
+  });
   const grass = new Promise((res, rej) => new THREE.TextureLoader().load('assets/grass.jpg', t => { parts.grass = 1; report(); res(t); }, undefined, rej));
   return Promise.all([soldier, grass]).then(([s, g]) => {
     assets.soldier = s;

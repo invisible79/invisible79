@@ -12,6 +12,6 @@ Run locally: serve this folder with any static web server (for example `python3 
 
 ## Credits
 - Three.js r170 (MIT) — `lib/`
-- Soldier model and animations: `Soldier.glb` from the three.js examples (character from Mixamo)
+- Soldier model and animations: `Soldier.glb` from the three.js examples (character from Mixamo), stored as base64 in `assets/soldier.json`
 - Grass texture: `grasslight-big.jpg` from the three.js examples
 - Vehicles, weapons, armour and buildings are generated in code (`js/models.js`)
