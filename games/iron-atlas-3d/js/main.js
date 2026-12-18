@@ -1,0 +1,266 @@
+// Screens, menus, economy and the main loop.
+import * as THREE from 'three';
+import { renderer, resize, loadAssets, audioOn, setMuted, isMuted, tone } from './engine.js';
+import { createLobby } from './lobby.js';
+import { createBattle } from './battle.js';
+import * as S from './store.js';
+import { COUNTRIES, PERKS, WEAPONS, ARMOR, SOLDIER, VEHICLES, DIAMOND_PACKS, COIN_PACKS, weaponUpCost, armorCost, soldierCost, vehicleUpCost, MAX_LVL } from './data.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Math.floor(n).toLocaleString();
+const price = ([c, d]) => c ? `<i class="coin"></i>${fmt(c)}` : `<i class="gem"></i>${fmt(d)}`;
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
+let tt; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); }
+function ask(title, text, ok = 'OK', cancel = 'Cancel') {
+  return new Promise(res => {
+    $('dT').textContent = title; $('dP').textContent = text; $('dOk').textContent = ok; $('dNo').textContent = cancel; $('dNo').hidden = !cancel;
+    $('dlg').classList.add('on');
+    $('dOk').onclick = () => { $('dlg').classList.remove('on'); res(true); };
+    $('dNo').onclick = () => { $('dlg').classList.remove('on'); res(false); };
+  });
+}
+function fakeAd(btn, label, done) {
+  // Android build: AdMob rewarded ad; reward is granted in its onUserEarnedReward callback.
+  btn.disabled = true; let n = 3;
+  const tick = () => { if (n > 0) { btn.textContent = `Ad playing… ${n--}`; setTimeout(tick, 1000); } else { btn.disabled = false; btn.textContent = label; done(); } };
+  tick();
+}
+
+let lobby = null, battle = null, mode = 'boot', target = null;
+
+// ---------- boot ----------
+resize();
+loadAssets(p => { $('bootBar').style.width = Math.round(p * 100) + '%'; $('bootTxt').textContent = `Loading soldier and battlefield… ${Math.round(p * 100)}%`; })
+  .then(() => {
+    lobby = createLobby(); lobby.active = true; resize(lobby.camera); lobby.resize();
+    const start = d => {
+      S.load(d);
+      if (!S.P) { show('login'); setTimeout(() => $('callsign').focus(), 50); }
+      else if (!S.P.country) pickCountry();
+      else enterLobby();
+      mode = 'lobby';
+    };
+    window.claude?.hot?.snapshot?.(() => S.P);
+    window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+    requestAnimationFrame(loop);
+  })
+  .catch(err => { $('bootTxt').textContent = 'Could not load the 3D assets. Please reload.'; console.error(err); });
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (battle) { battle.update(dt); renderer.render(battle.scene, battle.camera); }
+  else if (lobby) { lobby.update(dt); renderer.render(lobby.scene, lobby.camera); }
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => { resize(battle ? battle.camera : lobby?.camera); battle?.resize(); lobby?.resize(); });
+
+// ---------- login & nation ----------
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault(); audioOn();
+  const name = $('callsign').value.trim().slice(0, 16); if (!name) return;
+  S.create(name); pickCountry();
+});
+let picked = null;
+function pickCountry() {
+  show('pick'); picked = S.P.country;
+  $('ctryGrid').innerHTML = COUNTRIES.map(c => `<button class="ctry" data-c="${c.id}" aria-pressed="${c.id === picked}">
+    <span class="badge" style="background:linear-gradient(135deg,${c.c[0]} 50%,${c.c[1]} 50%)">${c.code}</span>
+    <span><b>${esc(c.name)}</b><span>${PERKS[c.perk]}</span></span></button>`).join('');
+  $('ctryGrid').querySelectorAll('.ctry').forEach(b => b.onclick = () => {
+    picked = b.dataset.c; $('ctryGrid').querySelectorAll('.ctry').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const c = COUNTRIES.find(x => x.id === picked); $('pickInfo').textContent = `${c.name}: ${PERKS[c.perk]}`; $('pickGo').disabled = false;
+  });
+  $('pickGo').disabled = !picked;
+}
+$('pickGo').onclick = () => {
+  if (!picked) return; audioOn();
+  const changed = S.P.country && S.P.country !== picked;
+  S.P.country = picked; if (changed) S.P.conquered = S.P.conquered.filter(x => x !== picked);
+  target = null; S.save(); enterLobby();
+};
+
+// ---------- lobby ----------
+function enterLobby() {
+  show('lobbyUI'); lobby.active = true; lobby.setMode('soldier');
+  const st = S.stats(); lobby.soldier.equip(st.weapon.id); lobby.soldier.armor(S.P.armor.helmet, S.P.armor.vest);
+  if (!target || target.id === S.P.country) target = [...COUNTRIES].sort((a, b) => a.diff - b.diff).find(c => c.id !== S.P.country && !S.P.conquered.includes(c.id)) || COUNTRIES.find(c => c.id !== S.P.country);
+  refresh();
+  if (!S.P.seenIntro) { S.P.seenIntro = true; S.save(); toast(`Welcome, Commander ${S.P.name}. Upgrade your gear, then press PLAY.`); }
+}
+function power() {
+  const st = S.stats();
+  return Math.round(st.dmg * st.weapon.rate * 2 + st.maxHp + st.armor * 400 + Object.keys(S.P.vehicles).length * 120 + S.level() * 20);
+}
+function refresh() {
+  const c = S.country(), P = S.P;
+  $('me').innerHTML = `<span class="badge" style="background:linear-gradient(135deg,${c.c[0]} 50%,${c.c[1]} 50%)">${c.code}</span>
+    <div><h3>${esc(P.name)}</h3><div class="lbl">Level ${S.level()} · ${esc(c.name)}</div><div class="xp"><i style="width:${S.levelProgress() * 100}%"></i></div></div>`;
+  $('tCoins').textContent = fmt(P.coins); $('tGems').textContent = fmt(P.diamonds);
+  const st = S.stats();
+  $('loadout').innerHTML = `<div class="lbl">Combat power</div><b>${fmt(power())}</b><div>${esc(st.weapon.name)} · Helmet ${P.armor.helmet} · Vest ${P.armor.vest} · ${Object.keys(P.vehicles).length} vehicles</div>`;
+  const stars = '★'.repeat(target.diff) + '☆'.repeat(3 - target.diff);
+  $('target').innerHTML = `<span class="lbl">Target · ${stars}</span><b>${esc(target.name)}${P.conquered.includes(target.id) ? ' · captured' : ''}</b>`;
+  if ($('sheet').classList.contains('on')) renderSheet();
+}
+
+// ---------- panels ----------
+let sheet = null, tab = null, preview = null;
+document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open); });
+$('sheetX').onclick = closeSheet;
+function openSheet(name) {
+  audioOn(); sheet = name; tab = { armory: 'weapons', shop: 'diamonds' }[name] || null;
+  if (name === 'garage') { preview = preview || 'truck'; lobby.setMode('garage', preview); } else lobby.setMode('soldier');
+  document.querySelectorAll('.nav').forEach(n => n.setAttribute('aria-current', n.dataset.open === name));
+  $('sheet').classList.add('on'); lobby.offset($('sheet').offsetWidth); renderSheet();
+}
+function closeSheet() {
+  $('sheet').classList.remove('on'); sheet = null; lobby.offset(0); lobby.setMode('soldier');
+  const st = S.stats(); lobby.soldier.equip(st.weapon.id); lobby.soldier.armor(S.P.armor.helmet, S.P.armor.vest);
+  document.querySelectorAll('.nav').forEach(n => n.setAttribute('aria-current', false));
+}
+function bar(label, v, max, txt) { return `<div class="sb">${label}<i><b style="width:${Math.min(100, v / max * 100)}%"></b></i><span>${txt ?? Math.round(v)}</span></div>`; }
+const pips = l => `<div class="pips">${Array.from({ length: MAX_LVL }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div>`;
+function tabs(list) {
+  $('sheetTabs').innerHTML = list.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}</button>`).join('');
+  $('sheetTabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderSheet(); });
+}
+function renderSheet() {
+  const P = S.P, body = $('sheetBody'); let h = '';
+  $('sheetTabs').innerHTML = '';
+  if (sheet === 'armory') {
+    $('sheetT').textContent = 'Armory';
+    tabs([['weapons', 'Weapons'], ['armor', 'Armour'], ['soldier', 'Soldier']]);
+    if (tab === 'weapons') h = WEAPONS.map(w => {
+      const own = P.weapons[w.id] !== undefined, l = P.weapons[w.id] || 0, eq = P.equipped === w.id, up = weaponUpCost(l);
+      const dmg = w.dmg * (w.pellets || 1) * (1 + 0.12 * l);
+      return `<div class="item ${eq ? 'sel' : ''}" data-w="${w.id}"><h4>${esc(w.name)} <small>${w.type}</small></h4>
+        ${bar('Damage', dmg, 150)}${bar('Fire rate', w.rate, 14, w.rate + '/s')}${bar('Range', w.range, 160, w.range + ' m')}${bar('Magazine', w.mag, 100)}
+        ${own ? pips(l) : ''}<div class="acts">
+        ${!own ? `<button class="btn" data-a="buyW" ${S.canPay(w.price) ? '' : 'disabled'}>Buy · ${price(w.price)}</button>` :
+          `<button class="btn ${eq ? 'alt' : ''}" data-a="eqW" ${eq ? 'disabled' : ''}>${eq ? 'Equipped' : 'Equip'}</button>
+           <button class="btn gold" data-a="upW" ${l >= MAX_LVL || P.coins < up ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `Upgrade · ${price([up, 0])}`}</button>`}</div></div>`;
+    }).join('');
+    if (tab === 'armor') h = Object.entries(ARMOR).map(([k, a]) => {
+      const l = P.armor[k], cost = armorCost(l);
+      return `<div class="item"><h4>${a.name} <small>Level ${l}</small></h4><p>${a.info}. Shown on your soldier.</p>${pips(l)}
+        ${bar('Protection', l * a.per * 100, 45, Math.round(l * a.per * 100) + '%')}
+        <div class="acts"><button class="btn gold" data-a="upA" data-k="${k}" ${l >= MAX_LVL || !S.canPay(cost) ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `${l ? 'Upgrade' : 'Buy'} · ${price(cost)}`}</button></div></div>`;
+    }).join('') + `<p class="lbl">Total damage blocked: ${Math.round(S.stats().armor * 100)}%</p>`;
+    if (tab === 'soldier') h = Object.entries(SOLDIER).map(([k, s]) => {
+      const l = P.soldier[k], cost = soldierCost(l);
+      return `<div class="item"><h4>${s.name} <small>Level ${l}</small></h4><p>${s.info}</p>${pips(l)}
+        <div class="acts"><button class="btn gold" data-a="upS" data-k="${k}" ${l >= MAX_LVL || P.coins < cost ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `Train · ${price([cost, 0])}`}</button></div></div>`;
+    }).join('') + (() => { const st = S.stats(); return `<div class="item"><h4>Current stats</h4>${bar('Health', st.maxHp, 260)}${bar('Speed', st.speed * 100, 160, Math.round(st.speed * 100) + '%')}${bar('Reload', st.reload, 4, st.reload.toFixed(1) + ' s')}</div>`; })();
+  }
+  if (sheet === 'garage') {
+    $('sheetT').textContent = 'Garage';
+    h = `<p class="lbl" style="margin:0 0 10px">Call vehicles into battle with keys 1–4 or the buttons at the bottom of the screen.</p>` + VEHICLES.map(v => {
+      const own = P.vehicles[v.id] !== undefined, l = P.vehicles[v.id] || 0, up = vehicleUpCost(l);
+      return `<div class="item ${preview === v.id ? 'sel' : ''}" data-v="${v.id}"><h4>${esc(v.name)} <small>${own ? 'Level ' + l : 'Locked'}</small></h4><p>${v.role} Cooldown ${v.cd} s.</p>
+        ${own ? pips(l) + bar('Power', 100 + 20 * l, 200, '+' + 20 * l + '%') : ''}
+        <div class="acts"><button class="btn alt" data-a="view">${preview === v.id ? 'On display' : 'View'}</button>
+        ${!own ? `<button class="btn" data-a="buyV" ${S.canPay(v.price) ? '' : 'disabled'}>Buy · ${price(v.price)}</button>` :
+          `<button class="btn gold" data-a="upV" ${l >= MAX_LVL || P.coins < up ? 'disabled' : ''}>${l >= MAX_LVL ? 'Max level' : `Upgrade · ${price([up, 0])}`}</button>`}</div></div>`;
+    }).join('');
+  }
+  if (sheet === 'shop') {
+    $('sheetT').textContent = 'Shop';
+    const now = Date.now(), daily = now - (P.lastDaily || 0) > 20 * 3600e3, adReady = now - (P.lastAd || 0) > 180e3;
+    h = `<h3 class="sec">Diamonds</h3><div class="packs">${DIAMOND_PACKS.map((p, i) => `<div class="pack"><b><i class="gem"></i>${fmt(p.d)}</b>${p.tag ? `<span class="tag">${p.tag}</span>` : '<span class="tag" style="visibility:hidden">-</span>'}<button class="btn gold" style="width:100%;margin-top:6px" data-a="iap" data-i="${i}">${p.price}</button></div>`).join('')}</div>
+      <p class="lbl">Test mode: buying adds diamonds for free. The Play Store version charges through Google Play billing.</p>
+      <h3 class="sec">Coins</h3>${COIN_PACKS.map((p, i) => `<div class="item"><h4><span><i class="coin"></i>${fmt(p.coins)} coins</span></h4><div class="acts"><button class="btn" data-a="coins" data-i="${i}" ${P.diamonds < p.d ? 'disabled' : ''}>Buy · ${price([0, p.d])}</button></div></div>`).join('')}
+      <h3 class="sec">Free rewards</h3>
+      <div class="item"><h4>Daily supply crate</h4><p>500 coins and 15 diamonds every day.</p><div class="acts"><button class="btn gold" data-a="daily" ${daily ? '' : 'disabled'}>${daily ? 'Claim' : 'Come back tomorrow'}</button></div></div>
+      <div class="item"><h4>Watch an ad</h4><p>300 free coins. Available every 3 minutes.</p><div class="acts"><button class="btn alt" id="adB" data-a="ad" ${adReady ? '' : 'disabled'}>${adReady ? 'Watch ad' : 'Recharging'}</button></div></div>`;
+  }
+  if (sheet === 'missions') {
+    $('sheetT').textContent = 'Missions';
+    h = `<p class="lbl" style="margin:0 0 10px">Captured ${P.conquered.length} of ${COUNTRIES.length - 1} nations. Pick a target, then press PLAY.</p>` +
+      COUNTRIES.filter(c => c.id !== P.country).map(c => {
+        const done = P.conquered.includes(c.id), sel = target.id === c.id;
+        return `<div class="item ${sel ? 'sel' : ''}"><h4><span style="display:flex;gap:10px;align-items:center"><span class="badge" style="width:44px;height:32px;font-size:12px;background:linear-gradient(135deg,${c.c[0]} 50%,${c.c[1]} 50%)">${c.code}</span>${esc(c.name)}</span><small>${'★'.repeat(c.diff)}${'☆'.repeat(3 - c.diff)}</small></h4>
+          <p>${done ? 'Captured · replay for coins' : `First capture: about ${fmt(260 * c.diff + 300)} coins + ${10 * c.diff} diamonds`}</p>
+          <div class="acts"><button class="btn ${sel ? 'alt' : ''}" data-a="tgt" data-c="${c.id}" ${sel ? 'disabled' : ''}>${sel ? 'Selected' : 'Select target'}</button></div></div>`;
+      }).join('');
+  }
+  body.innerHTML = h;
+}
+$('sheetBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const P = S.P, a = b.dataset.a, w = b.closest('[data-w]')?.dataset.w, v = b.closest('[data-v]')?.dataset.v;
+  const ok = msg => { tone(880, 0.12, 0.15, 'triangle'); toast(msg); S.save(); refresh(); };
+  if (a === 'buyW') { const W = WEAPONS.find(x => x.id === w); if (S.pay(W.price)) { P.weapons[w] = 0; P.equipped = w; lobby.soldier.equip(w); ok(`${W.name} unlocked and equipped`); } }
+  if (a === 'eqW') { P.equipped = w; lobby.soldier.equip(w); ok('Equipped'); }
+  if (a === 'upW') { if (S.pay([weaponUpCost(P.weapons[w]), 0])) { P.weapons[w]++; ok(`Upgraded to level ${P.weapons[w]}`); } }
+  if (a === 'upA') { const k = b.dataset.k; if (S.pay(armorCost(P.armor[k]))) { P.armor[k]++; lobby.soldier.armor(P.armor.helmet, P.armor.vest); ok(`${ARMOR[k].name} level ${P.armor[k]}`); } }
+  if (a === 'upS') { const k = b.dataset.k; if (S.pay([soldierCost(P.soldier[k]), 0])) { P.soldier[k]++; ok(`${SOLDIER[k].name} trained to level ${P.soldier[k]}`); } }
+  if (a === 'view') { preview = v; lobby.showVehicle(v); lobby.setMode('garage'); renderSheet(); }
+  if (a === 'buyV') { const V = VEHICLES.find(x => x.id === v); if (S.pay(V.price)) { P.vehicles[v] = 0; preview = v; lobby.showVehicle(v); ok(`${V.name} added to your garage`); } }
+  if (a === 'upV') { if (S.pay([vehicleUpCost(P.vehicles[v]), 0])) { P.vehicles[v]++; ok(`Upgraded to level ${P.vehicles[v]}`); } }
+  if (a === 'iap') {
+    const p = DIAMOND_PACKS[+b.dataset.i];
+    if (await ask('Test purchase', `Add ${p.d} diamonds? This prototype does not charge you. In the Play Store version this button opens Google Play billing for ${p.price}.`, 'Add diamonds')) { P.diamonds += p.d; ok(`+${p.d} diamonds`); }
+  }
+  if (a === 'coins') { const p = COIN_PACKS[+b.dataset.i]; if (S.pay([0, p.d])) { P.coins += p.coins; ok(`+${fmt(p.coins)} coins`); } }
+  if (a === 'daily') { P.lastDaily = Date.now(); P.coins += 500; P.diamonds += 15; ok('+500 coins, +15 diamonds'); }
+  if (a === 'ad') fakeAd(b, 'Watch ad', () => { P.lastAd = Date.now(); P.coins += 300; ok('+300 coins'); });
+  if (a === 'tgt') { target = COUNTRIES.find(c => c.id === b.dataset.c); refresh(); }
+});
+
+// ---------- settings ----------
+$('settingsB').onclick = () => { $('setP').textContent = `Commander ${S.P.name} · ${S.country().name} · Level ${S.level()}`; syncSound(); $('setM').classList.add('on'); };
+$('setX').onclick = () => $('setM').classList.remove('on');
+function syncSound() { $('soundB').textContent = $('soundB2').textContent = `Sound: ${isMuted() ? 'off' : 'on'}`; }
+$('soundB').onclick = $('soundB2').onclick = () => { audioOn(); setMuted(!isMuted()); syncSound(); };
+$('nationB').onclick = async () => { $('setM').classList.remove('on'); if (await ask('Change nation?', 'Your gear and coins stay. Your nation bonus changes.', 'Choose nation')) { closeSheet(); pickCountry(); } };
+$('resetB').onclick = async () => { $('setM').classList.remove('on'); if (await ask('Erase progress?', 'This deletes your commander, coins, diamonds and gear on this device.', 'Erase', 'Keep')) { S.reset(); closeSheet(); show('login'); } };
+
+// ---------- battle ----------
+$('play').onclick = () => {
+  audioOn(); closeSheet();
+  lobby.active = false; show('hud');
+  const st = S.stats();
+  battle = createBattle({ stats: st, profile: { ...S.P, level: S.level() }, target, home: S.country(), onEnd: endBattle });
+  resize(battle.camera); battle.resize();
+  battle.onPause = pause;
+  revived = false;
+};
+let revived = false;
+function pause() { if (!battle || battle.paused) return; battle.pause(); syncSound(); $('pauseM').classList.add('on'); }
+$('pauseB').onclick = pause;
+$('resumeB').onclick = () => { $('pauseM').classList.remove('on'); battle?.resume(); };
+$('quitB').onclick = () => { $('pauseM').classList.remove('on'); leaveBattle(); };
+function endBattle(r) {
+  const P = S.P, st = S.stats(), first = r.win && !P.conquered.includes(target.id);
+  const coins = Math.round((r.win ? 260 * target.diff + 300 : 0) + r.kills * 30 + r.heads * 20) * (first || !r.win ? 1 : 0.6) * st.coins;
+  const gems = r.win ? (first ? 10 * target.diff : 2) : 0, xp = r.kills * 12 + (r.win ? 120 * target.diff : 20);
+  pending = { coins: Math.round(coins), gems, xp, kills: r.kills, win: r.win, first, id: target.id };
+  $('rT').textContent = r.win ? 'Victory' : 'Defeated';
+  $('rP').textContent = r.win ? `${target.name} has been captured.` : `Your soldier fell in ${target.name}.`;
+  $('rKV').innerHTML = `<div><b>${r.kills}</b><span>Kills</span></div><div><b>${r.heads}</b><span>Headshots</span></div><div><b>${Math.floor(r.time / 60)}:${String(Math.floor(r.time % 60)).padStart(2, '0')}</b><span>Time</span></div>`;
+  $('rRew').innerHTML = `<span><i class="coin"></i>+${fmt(coins)}</span>${gems ? `<span><i class="gem"></i>+${gems}</span>` : ''}<span>+${xp} XP</span>`;
+  $('reviveB').hidden = r.win || revived;
+  $('resultM').classList.add('on');
+  if (r.win) tone(660, 0.3, 0.2, 'triangle');
+}
+$('reviveB').onclick = () => fakeAd($('reviveB'), 'Revive · watch ad', () => {
+  revived = true; pending = null; $('resultM').classList.remove('on');
+  battle.revive();
+});
+$('baseB').onclick = () => { $('resultM').classList.remove('on'); leaveBattle(); };
+let pending = null;
+function grant() {
+  if (!pending) return; const P = S.P, g = pending, lvl0 = S.level(); pending = null;
+  P.coins += g.coins; P.diamonds += g.gems; P.xp += g.xp; P.kills += g.kills;
+  if (g.win) { P.wins++; if (g.first) P.conquered.push(g.id); }
+  S.save();
+  if (S.level() > lvl0) setTimeout(() => toast(`Level up! You are now level ${S.level()}`), 400);
+}
+function leaveBattle() {
+  grant(); battle?.dispose(); battle = null; $('touch').hidden = true;
+  resize(lobby.camera); lobby.resize(); enterLobby();
+}
+// expose for automated testing
+window.__ia = { get battle() { return battle; }, S };

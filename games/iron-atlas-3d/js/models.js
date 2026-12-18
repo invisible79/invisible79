@@ -1,0 +1,272 @@
+// Procedural 3D models: weapons, vehicles, armour and battlefield props.
+// In the Android build these can be swapped for purchased high-detail models with the same names.
+import * as THREE from 'three';
+
+const mats = {};
+export function mat(color, rough = 0.6, metal = 0.2, extra = {}) {
+  const k = color + rough + metal + JSON.stringify(extra);
+  return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }));
+}
+const GUNMETAL = () => mat('#2b2e31', 0.38, 0.85);
+const POLYMER = () => mat('#1d1f1e', 0.7, 0.1);
+const GLASS = () => mat('#1b2a33', 0.05, 0.9, { transparent: true, opacity: 0.55 });
+
+function add(parent, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z); o.rotation.set(rx, ry, rz);
+  o.castShadow = true; o.receiveShadow = true;
+  parent.add(o); return o;
+}
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const CY = (rt, rb, h, s = 16) => new THREE.CylinderGeometry(rt, rb, h, s);
+
+// ---------- weapons (barrel points +Z, grip at origin, metres) ----------
+export function makeGun(id) {
+  const g = new THREE.Group(), m = GUNMETAL(), p = POLYMER(), wood = mat('#6b4a2b', 0.75, 0);
+  const barrel = (len, r, z) => add(g, CY(r, r, len, 12), m, 0, 0.05, z + len / 2, Math.PI / 2);
+  if (id === 'pistol') {
+    add(g, B(0.035, 0.035, 0.2), m, 0, 0.06, 0.06);
+    add(g, B(0.03, 0.11, 0.045), p, 0, -0.02, 0, -0.25);
+    barrel(0.04, 0.008, 0.16);
+  } else {
+    const long = { smg: 0.42, ar: 0.62, shotgun: 0.7, lmg: 0.78, sniper: 0.95 }[id];
+    add(g, B(0.05, 0.08, long * 0.5), m, 0, 0.05, long * 0.18);                    // receiver
+    add(g, B(0.04, 0.11, 0.045), p, 0, -0.03, 0, -0.3);                             // grip
+    add(g, B(0.045, 0.06, long * 0.32), id === 'shotgun' ? wood : p, 0, 0.04, long * 0.55); // handguard
+    barrel(long * 0.45, id === 'shotgun' ? 0.016 : 0.011, long * 0.5);
+    if (id !== 'shotgun') add(g, B(0.035, id === 'lmg' ? 0.09 : 0.13, 0.05), p, 0, -0.06, long * 0.22, 0.25); // magazine
+    if (id === 'lmg') add(g, B(0.09, 0.09, 0.1), mat('#3f4a2c', 0.8, 0.1), -0.02, -0.06, long * 0.2);       // ammo box
+    add(g, B(0.04, 0.07, 0.2), id === 'shotgun' ? wood : p, 0, 0.02, -0.14);        // stock
+    add(g, B(0.006, 0.02, 0.006), m, 0, 0.1, long * 0.75);                          // front sight
+    if (id === 'sniper' || id === 'ar') {                                            // scope
+      add(g, CY(0.022, 0.022, id === 'sniper' ? 0.3 : 0.14), m, 0, 0.12, long * 0.2, Math.PI / 2);
+      add(g, CY(0.03, 0.03, 0.04), GLASS(), 0, 0.12, long * 0.2 + (id === 'sniper' ? 0.16 : 0.08), Math.PI / 2);
+    }
+    if (id === 'sniper' || id === 'lmg') {                                           // bipod
+      add(g, CY(0.005, 0.005, 0.2), m, 0.03, -0.05, long * 0.75, 0.6);
+      add(g, CY(0.005, 0.005, 0.2), m, -0.03, -0.05, long * 0.75, 0.6);
+    }
+  }
+  g.userData.muzzle = new THREE.Object3D();
+  g.userData.muzzle.position.set(0, 0.05, id === 'pistol' ? 0.21 : ({ smg: 0.42, ar: 0.62, shotgun: 0.7, lmg: 0.78, sniper: 0.95 }[id]) * 0.96);
+  g.add(g.userData.muzzle);
+  return g;
+}
+
+// ---------- armour ----------
+const ARMOR_COL = ['#4a5236', '#4a5236', '#5a5f3c', '#6b6a4a', '#3a3f45', '#1f2326'];
+export function makeHelmet(lvl) {
+  const g = new THREE.Group(), m = mat(ARMOR_COL[lvl], 0.75, 0.15);
+  add(g, new THREE.SphereGeometry(0.135, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), m, 0, 0.02, 0);
+  add(g, new THREE.TorusGeometry(0.128, 0.012, 8, 24), m, 0, 0.0, 0, Math.PI / 2);
+  if (lvl >= 3) add(g, B(0.06, 0.04, 0.05), mat('#111', 0.5, 0.6), 0, 0.09, 0.1);     // night-vision mount
+  if (lvl >= 5) add(g, B(0.2, 0.05, 0.03), GLASS(), 0, -0.03, 0.13);                 // visor
+  return g;
+}
+export function makeVest(lvl) {
+  const g = new THREE.Group(), m = mat(ARMOR_COL[lvl], 0.85, 0.05), pouch = mat('#3b3f2b', 0.9, 0);
+  add(g, B(0.36, 0.36, 0.07), m, 0, 0, 0.13);
+  add(g, B(0.36, 0.36, 0.07), m, 0, 0, -0.13);
+  add(g, B(0.07, 0.3, 0.2), m, 0.18, -0.02, 0);
+  add(g, B(0.07, 0.3, 0.2), m, -0.18, -0.02, 0);
+  for (let i = -1; i <= 1; i++) add(g, B(0.09, 0.11, 0.05), pouch, i * 0.11, -0.1, 0.18);
+  if (lvl >= 3) add(g, B(0.3, 0.08, 0.05), pouch, 0, 0.1, 0.18);
+  return g;
+}
+
+// ---------- vehicles (face +Z) ----------
+function wheel(parent, r, w, x, y, z) {
+  const t = add(parent, CY(r, r, w, 18), mat('#1a1a1a', 0.9, 0), x, y, z, 0, 0, Math.PI / 2);
+  add(parent, CY(r * 0.55, r * 0.55, w + 0.02, 12), mat('#55583f', 0.6, 0.3), x, y, z, 0, 0, Math.PI / 2);
+  return t;
+}
+
+export function makeTank(col = '#5b6236') {
+  const g = new THREE.Group(), hull = mat(col, 0.8, 0.25), dark = mat('#2a2b25', 0.85, 0.3);
+  add(g, B(3.0, 0.9, 6.2), hull, 0, 1.05, 0);
+  add(g, B(3.0, 0.5, 1.2), hull, 0, 1.0, 3.35, -0.55);                     // glacis
+  add(g, B(3.0, 0.5, 0.8), hull, 0, 1.05, -3.3, 0.4);
+  for (const s of [-1, 1]) {
+    add(g, B(0.75, 0.95, 6.8), dark, s * 1.75, 0.55, 0);                    // track
+    add(g, B(0.85, 0.08, 6.9), hull, s * 1.75, 1.1, 0);                     // fender
+    for (let i = 0; i < 7; i++) wheel(g, 0.36, 0.5, s * 1.75, 0.45, -2.7 + i * 0.9);
+    for (let i = 0; i < 4; i++) add(g, B(0.5, 0.35, 0.8), mat('#4b5130', 0.9, 0), s * 1.2, 1.6, -2.2 + i * 1.1); // stowage
+  }
+  const tur = new THREE.Group(); tur.position.set(0, 1.5, -0.2); g.add(tur);
+  add(tur, B(2.4, 0.75, 2.9), hull, 0, 0.38, 0);
+  add(tur, B(2.2, 0.6, 0.9), hull, 0, 0.35, 1.7, 0.35);
+  add(tur, B(0.9, 0.5, 0.5), dark, 0, 0.4, 1.9);                          // mantlet
+  const bar = add(tur, CY(0.11, 0.13, 4.6), dark, 0, 0.42, 4.2, Math.PI / 2);
+  add(tur, CY(0.17, 0.17, 0.5), dark, 0, 0.42, 4.6, Math.PI / 2);          // bore evacuator
+  add(tur, CY(0.38, 0.38, 0.25), hull, 0.6, 0.85, -0.3);                  // hatch
+  add(tur, CY(0.03, 0.03, 0.9), dark, 0.6, 1.1, 0.1, Math.PI / 2);         // roof MG
+  add(tur, B(1.2, 0.4, 0.9), mat('#4b5130', 0.9, 0), 0, 0.3, -1.7);        // bustle rack
+  const mz = new THREE.Object3D(); mz.position.set(0, 0.42, 6.5); tur.add(mz);
+  g.userData = { turret: tur, barrel: bar, muzzle: mz };
+  return g;
+}
+
+export function makeHeli(col = '#3d4639') {
+  const g = new THREE.Group(), body = mat(col, 0.65, 0.35), dark = mat('#1f2320', 0.7, 0.4);
+  add(g, new THREE.SphereGeometry(1, 24, 16), body, 0, 0, 0).scale.set(1.05, 1.05, 2.7);
+  add(g, new THREE.SphereGeometry(0.85, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), GLASS(), 0, 0.25, 1.6).scale.set(0.85, 0.9, 1.4);
+  add(g, CY(0.18, 0.42, 6, 12), body, 0, 0.35, -4.6, Math.PI / 2);         // tail boom
+  add(g, B(0.12, 1.6, 0.9), body, 0, 1.0, -7.4, -0.3);                     // fin
+  add(g, B(2.2, 0.08, 0.6), body, 0, 0.35, -6.6);                          // stabiliser
+  add(g, B(0.6, 0.5, 1.6), body, 0, 1.15, -0.3);                           // engine
+  for (const s of [-1, 1]) {
+    add(g, B(1.6, 0.1, 0.7), body, s * 1.6, -0.2, 0.2);                    // stub wing
+    add(g, CY(0.18, 0.18, 1.3, 12), dark, s * 2.2, -0.45, 0.3, Math.PI / 2); // rocket pod
+    add(g, CY(0.05, 0.05, 3.2), dark, s * 0.8, -1.35, 0, Math.PI / 2);     // skid
+    add(g, CY(0.04, 0.04, 0.7), dark, s * 0.72, -1.05, 0.8, 0, 0, s * 0.3);
+    add(g, CY(0.04, 0.04, 0.7), dark, s * 0.72, -1.05, -0.8, 0, 0, s * 0.3);
+  }
+  add(g, CY(0.06, 0.06, 1.0), dark, 0, -0.95, 2.1, Math.PI / 2);           // chin gun
+  const rotor = new THREE.Group(); rotor.position.set(0, 1.55, -0.2); g.add(rotor);
+  add(rotor, CY(0.18, 0.18, 0.3), dark);
+  for (let i = 0; i < 4; i++) { const b = add(rotor, B(0.32, 0.04, 6.2), dark, 0, 0.1, 0); b.rotation.y = i * Math.PI / 2; b.position.set(Math.sin(i * Math.PI / 2) * 3.1, 0.1, Math.cos(i * Math.PI / 2) * 3.1); }
+  const tail = new THREE.Group(); tail.position.set(0.15, 1.1, -7.5); g.add(tail);
+  for (let i = 0; i < 2; i++) { const b = add(tail, B(0.04, 1.3, 0.14), dark); b.rotation.x = i * Math.PI / 2; }
+  g.userData = { rotor, tail };
+  return g;
+}
+
+export function makeJet(col = '#7f8a93') {
+  const g = new THREE.Group(), body = mat(col, 0.45, 0.55), dark = mat('#2c3136', 0.5, 0.6);
+  add(g, CY(0.75, 0.85, 9, 20), body, 0, 0, 0, Math.PI / 2);
+  add(g, new THREE.ConeGeometry(0.75, 3.2, 20), body, 0, 0, 6.1, Math.PI / 2);
+  add(g, new THREE.SphereGeometry(0.6, 20, 12), GLASS(), 0, 0.55, 3.2).scale.set(0.8, 0.7, 2.2);
+  const wing = new THREE.Shape(); wing.moveTo(0, 2.5); wing.lineTo(5, -2.2); wing.lineTo(5, -3.2); wing.lineTo(0, -3.4);
+  const wg = new THREE.ExtrudeGeometry(wing, { depth: 0.12, bevelEnabled: false });
+  for (const s of [-1, 1]) {
+    const w = add(g, wg, body, s * 0.5, -0.1, 0, Math.PI / 2, 0, 0); w.scale.x = s;
+    const tail = new THREE.Shape(); tail.moveTo(0, 0); tail.lineTo(0.4, 2.2); tail.lineTo(1.5, 2.2); tail.lineTo(2.2, 0);
+    add(g, new THREE.ExtrudeGeometry(tail, { depth: 0.08, bevelEnabled: false }), body, s * 0.6, 0.5, -4.4, 0, -Math.PI / 2, s * -0.35);
+    const hs = add(g, wg, body, s * 0.5, 0, -4.2, Math.PI / 2, 0, 0); hs.scale.set(s * 0.45, 0.45, 1);
+    add(g, CY(0.1, 0.1, 2.4, 10), mat('#d9dde0', 0.4, 0.3), s * 3.0, -0.35, -0.8, Math.PI / 2); // missile
+    add(g, B(0.6, 0.35, 2.5), dark, s * 0.95, -0.35, 1.2);                   // intake
+  }
+  add(g, CY(0.7, 0.6, 0.8, 20), dark, 0, 0, -4.9, Math.PI / 2);             // nozzle
+  const flame = add(g, new THREE.ConeGeometry(0.5, 2.4, 16), new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: 0.8 }), 0, 0, -6.4, -Math.PI / 2);
+  flame.castShadow = false;
+  g.userData = { flame };
+  return g;
+}
+
+export function makeTruck(col = '#59603a') {
+  const g = new THREE.Group(), body = mat(col, 0.8, 0.2), canvasM = mat('#6f6a4b', 0.95, 0);
+  add(g, B(2.4, 1.4, 1.9), body, 0, 1.6, 2.3);                              // cab
+  add(g, B(2.3, 0.9, 1.2), body, 0, 1.3, 3.75);                             // hood
+  add(g, B(2.0, 0.6, 0.05), GLASS(), 0, 2.0, 3.27);                         // windscreen
+  add(g, B(2.5, 0.25, 5.2), mat('#2b2d27', 0.8, 0.3), 0, 0.95, -0.9);       // chassis
+  add(g, B(2.5, 0.7, 4.6), body, 0, 1.45, -1.1);                            // bed
+  add(g, new THREE.CylinderGeometry(1.25, 1.25, 4.6, 20, 1, false, -Math.PI / 2, Math.PI), canvasM, 0, 1.8, -1.1, -Math.PI / 2); // canvas cover
+  for (const s of [-1, 1]) for (const z of [3.4, -0.6, -2.3]) wheel(g, 0.55, 0.45, s * 1.15, 0.55, z);
+  add(g, B(0.6, 0.6, 0.6), mat('#a23b2b', 0.7, 0), 0, 2.9, -1.1);           // red cross crate
+  return g;
+}
+
+export const VEHICLE_MAKERS = { tank: makeTank, heli: makeHeli, jet: makeJet, truck: makeTruck };
+
+// ---------- textures ----------
+function canvasTex(w, h, draw, rep = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 4; return t;
+}
+let winTex, crateTex, concreteTex;
+function windows() {
+  return winTex || (winTex = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#b8ad97'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      x.fillStyle = '#8a816f'; x.fillRect(c * 64 + 10, r * 64 + 12, 44, 40);
+      x.fillStyle = Math.random() < 0.3 ? '#2a2f33' : '#3e5463'; x.fillRect(c * 64 + 14, r * 64 + 16, 36, 32);
+      x.fillStyle = '#ffffff22'; x.fillRect(c * 64 + 14, r * 64 + 16, 36, 6);
+    }
+  }));
+}
+function crate() {
+  return crateTex || (crateTex = canvasTex(128, 128, (x, w, h) => {
+    x.fillStyle = '#7a5b34'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#6d5030' : '#84643b'; x.fillRect(0, i * 22, w, 20); }
+    x.strokeStyle = '#4a3520'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
+    x.beginPath(); x.moveTo(8, 8); x.lineTo(w - 8, h - 8); x.stroke();
+  }));
+}
+export function concrete() {
+  return concreteTex || (concreteTex = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#5d6063'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4000; i++) { const v = 70 + Math.random() * 40; x.fillStyle = `rgba(${v},${v},${v + 4},.35)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    x.strokeStyle = '#3f4245'; x.lineWidth = 2; x.strokeRect(0, 0, w, h);
+  }, [20, 20]));
+}
+
+// ---------- props (each returns {obj, box?}) ----------
+export function makeBuilding(w, h, d) {
+  const t = windows().clone(); t.repeat.set(w / 8, h / 8); t.needsUpdate = true;
+  const t2 = t.clone(); t2.repeat.set(d / 8, h / 8); t2.needsUpdate = true;
+  const roof = mat('#55524a', 0.9, 0), side = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), side2 = new THREE.MeshStandardMaterial({ map: t2, roughness: 0.85 });
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(B(w, h, d), [side2, side2, roof, roof, side, side]);
+  m.position.y = h / 2; m.castShadow = m.receiveShadow = true; g.add(m);
+  add(g, B(w + 0.3, 0.5, 0.3), roof, 0, h + 0.25, d / 2); add(g, B(w + 0.3, 0.5, 0.3), roof, 0, h + 0.25, -d / 2);
+  add(g, B(0.3, 0.5, d), roof, w / 2, h + 0.25, 0); add(g, B(0.3, 0.5, d), roof, -w / 2, h + 0.25, 0);
+  add(g, B(1.4, 0.9, 1.4), mat('#8d9195', 0.5, 0.6), w * 0.2, h + 0.45, d * 0.15);     // AC unit
+  return g;
+}
+export function makeCrate(s = 1.2) { const g = new THREE.Group(); add(g, B(s, s, s), new THREE.MeshStandardMaterial({ map: crate(), roughness: 0.85 }), 0, s / 2, 0); return g; }
+export function makeBarrel(col = '#7a2a1f') {
+  const g = new THREE.Group(), m = mat(col, 0.55, 0.5);
+  add(g, CY(0.4, 0.4, 1.2, 18), m, 0, 0.6, 0);
+  for (const y of [0.25, 0.95]) add(g, new THREE.TorusGeometry(0.405, 0.025, 6, 20), m, 0, y, 0, Math.PI / 2);
+  return g;
+}
+export function makeSandbags(len = 4) {
+  const g = new THREE.Group(), m = mat('#9c8b62', 0.95, 0), geo = new THREE.CapsuleGeometry(0.22, 0.45, 4, 8);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < len / 0.72; i++) {
+    const s = add(g, geo, m, -len / 2 + i * 0.72 + (row % 2) * 0.36, 0.2 + row * 0.36, 0, 0, 0, Math.PI / 2);
+    s.scale.set(1, 1, 0.7);
+  }
+  return g;
+}
+export function makeTower() {
+  const g = new THREE.Group(), wood = mat('#5a4630', 0.9, 0);
+  for (const x of [-1.2, 1.2]) for (const z of [-1.2, 1.2]) add(g, B(0.25, 6, 0.25), wood, x, 3, z);
+  add(g, B(3.2, 0.25, 3.2), wood, 0, 6, 0);
+  for (const [x, z, ry] of [[0, 1.5, 0], [0, -1.5, 0], [1.5, 0, Math.PI / 2], [-1.5, 0, Math.PI / 2]]) add(g, B(3.2, 1, 0.12), wood, x, 6.6, z, 0, ry);
+  add(g, new THREE.ConeGeometry(2.6, 1.4, 4), mat('#3f4a2c', 0.9, 0), 0, 8.4, 0, 0, Math.PI / 4);
+  for (const x of [-1.2, 1.2]) for (const z of [-1.2, 1.2]) add(g, B(0.12, 1.6, 0.12), wood, x, 7.3, z);
+  return g;
+}
+export function makeTree(s = 1) {
+  const g = new THREE.Group();
+  add(g, CY(0.15 * s, 0.25 * s, 2.4 * s, 8), mat('#5a4330', 0.95, 0), 0, 1.2 * s, 0);
+  const leaf = mat('#3d5a2a', 0.9, 0);
+  for (let i = 0; i < 3; i++) add(g, new THREE.ConeGeometry((1.9 - i * 0.45) * s, 2.2 * s, 9), leaf, 0, (2.4 + i * 1.1) * s, 0);
+  return g;
+}
+export function makeRock(s = 1) {
+  const g = new THREE.Group(); const r = add(g, new THREE.DodecahedronGeometry(s, 0), mat('#77756d', 0.95, 0), 0, s * 0.5, 0);
+  r.scale.set(1, 0.6, 0.8); r.rotation.y = Math.random() * 6; return g;
+}
+export function makeFlag(colors, code) {
+  const g = new THREE.Group();
+  add(g, CY(0.07, 0.09, 9, 10), mat('#c9c9c9', 0.3, 0.8), 0, 4.5, 0);
+  const tex = canvasTex(256, 160, (x, w, h) => {
+    x.fillStyle = colors[0]; x.fillRect(0, 0, w, h / 2); x.fillStyle = colors[1]; x.fillRect(0, h / 2, w, h / 2);
+    x.fillStyle = '#fff'; x.strokeStyle = '#0008'; x.lineWidth = 6; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.strokeText(code, w / 2, h / 2); x.fillText(code, w / 2, h / 2);
+  });
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  const geo = new THREE.PlaneGeometry(3.2, 2, 16, 4); geo.translate(1.6, 0, 0);
+  const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.9 }));
+  cloth.position.y = 7.8; cloth.castShadow = true; g.add(cloth);
+  g.userData.cloth = cloth; g.userData.base = geo.attributes.position.array.slice();
+  return g;
+}
+export function waveFlag(f, t) {
+  const pos = f.userData.cloth.geometry.attributes.position, b = f.userData.base;
+  for (let i = 0; i < pos.count; i++) { const x = b[i * 3]; pos.setZ(i, Math.sin(x * 2 - t * 5) * 0.15 * x / 3.2); }
+  pos.needsUpdate = true;
+}

@@ -1,0 +1,133 @@
+// Shared renderer, asset loading, soldier rig and synthesized sound.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { makeGun, makeHelmet, makeVest } from './models.js';
+
+export const canvas = document.getElementById('view');
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+export function resize(camera) {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  if (camera) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
+}
+
+export const assets = { soldier: null, grass: null };
+
+export function loadAssets(onProgress) {
+  const parts = { soldier: 0, grass: 0 };
+  const report = () => onProgress((parts.soldier * 0.8 + parts.grass * 0.2));
+  const soldier = new Promise((res, rej) => new GLTFLoader().load('assets/soldier.glb', g => { parts.soldier = 1; report(); res(g); },
+    e => { if (e.total) { parts.soldier = e.loaded / e.total; report(); } }, rej));
+  const grass = new Promise((res, rej) => new THREE.TextureLoader().load('assets/grass.jpg', t => { parts.grass = 1; report(); res(t); }, undefined, rej));
+  return Promise.all([soldier, grass]).then(([s, g]) => {
+    assets.soldier = s;
+    g.colorSpace = THREE.SRGBColorSpace; g.wrapS = g.wrapT = THREE.RepeatWrapping; g.anisotropy = 8;
+    assets.grass = g;
+  });
+}
+
+// ---------- soldier rig ----------
+// Returns a holder group facing +Z with animations, a gun in the right hand and armour on the body.
+export function makeSoldier({ tint = null } = {}) {
+  const model = SkeletonUtils.clone(assets.soldier.scene);
+  model.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      if (tint) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); }
+    }
+  });
+  const holder = new THREE.Group();
+  model.rotation.y = Math.PI; // the source model faces -Z
+  holder.add(model);
+  holder.updateMatrixWorld(true);
+
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const clip of assets.soldier.animations) if (clip.name !== 'TPose') actions[clip.name] = mixer.clipAction(clip);
+  let current = null;
+  function play(name, fade = 0.25) {
+    if (current === name || !actions[name]) return;
+    const next = actions[name];
+    next.reset().setEffectiveWeight(1).play();
+    if (current) actions[current].crossFadeTo(next, fade, false);
+    current = name;
+  }
+  play('Idle', 0);
+
+  const bone = n => model.getObjectByName('mixamorig' + n);
+  const hand = bone('RightHand'), head = bone('Head'), spine = bone('Spine2');
+  const inv = o => { const s = new THREE.Vector3(); o.getWorldScale(s); return 1 / s.x; };
+  const sHand = inv(hand), sHead = inv(head), sSpine = inv(spine);
+
+  let gun = null, helmet = null, vest = null;
+  function equip(id) {
+    if (gun) hand.remove(gun);
+    gun = makeGun(id);
+    gun.scale.setScalar(sHand);
+    // grip in palm, barrel along the fist's forward direction
+    gun.position.set(0.02 * sHand, 0.09 * sHand, 0.03 * sHand);
+    gun.rotation.set(Math.PI / 2 + 0.15, Math.PI, Math.PI / 2);
+    gun.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    hand.add(gun);
+  }
+  function armor(h, v) {
+    if (helmet) head.remove(helmet); if (vest) spine.remove(vest);
+    helmet = vest = null;
+    if (h > 0) { helmet = makeHelmet(h); helmet.scale.setScalar(sHead * 1.05); helmet.position.set(0, 0.1 * sHead, 0.01 * sHead); head.add(helmet); }
+    if (v > 0) { vest = makeVest(v); vest.scale.setScalar(sSpine * 0.95); vest.position.set(0, 0.02 * sSpine, 0.0); spine.add(vest); }
+  }
+  return {
+    holder, mixer, play, equip, armor,
+    muzzleWorld(target) { return gun ? gun.userData.muzzle.getWorldPosition(target) : holder.getWorldPosition(target).setY(1.4); },
+    setTimeScale(s) { mixer.timeScale = s; },
+  };
+}
+
+// ---------- sound (synthesized, no files) ----------
+let ac = null, master = null, muted = false;
+export function audioOn() {
+  if (!ac) {
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination); } catch (e) { ac = null; }
+  }
+  ac?.resume?.();
+}
+export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.6; }
+export const isMuted = () => muted;
+const noiseBuf = {};
+function noise(sec) {
+  if (noiseBuf[sec]) return noiseBuf[sec];
+  const n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return (noiseBuf[sec] = b);
+}
+export function sfx(kind, vol = 1) {
+  if (!ac || muted) return;
+  const t = ac.currentTime, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  const P = {
+    pistol: [0.18, 'bandpass', 1400, 0.5], smg: [0.12, 'bandpass', 1800, 0.35], ar: [0.2, 'bandpass', 1100, 0.5],
+    shotgun: [0.4, 'lowpass', 900, 0.8], lmg: [0.22, 'bandpass', 900, 0.55], sniper: [0.7, 'lowpass', 1300, 0.9],
+    enemy: [0.16, 'bandpass', 1200, 0.18], boom: [1.6, 'lowpass', 300, 1.2], cannon: [0.9, 'lowpass', 500, 1],
+    hit: [0.05, 'highpass', 3000, 0.25], reload: [0.08, 'highpass', 2500, 0.2],
+  }[kind] || [0.2, 'bandpass', 1000, 0.4];
+  src.buffer = noise(P[0]); f.type = P[1]; f.frequency.value = P[2];
+  g.gain.setValueAtTime(P[3] * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + P[0]);
+  src.connect(f).connect(g).connect(master); src.start(t);
+  if (kind === 'boom' || kind === 'cannon') {
+    const o = ac.createOscillator(), og = ac.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.6);
+    og.gain.setValueAtTime(0.8 * vol, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.8); o.connect(og).connect(master); o.start(t); o.stop(t + 0.8);
+  }
+}
+export function tone(freq, dur = 0.15, vol = 0.2, type = 'sine') {
+  if (!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur);
+}
