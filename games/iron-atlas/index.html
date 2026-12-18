@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Atlas</title>
+<meta name="claude:search" content="Iron Atlas is a world map war strategy game prototype. The player picks a real country, completes tasks to earn money and oil, recruits infantry, tanks, jets and missiles, and can attack any country on the map while AI nations grow, fight each other and launch counter-attacks. It looks like a dark military war-room map, similar to grand strategy and world conquest games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151c16;--panel:#1f2a20;--line:#34443a;--ink:#ece6d2;--soft:#a9b3a0;--sea:#1c2f36;--land:#8d8a72;--me:#3d9bff;--acc:#ff4a3d;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 16px;background:#0f1510;border-bottom:1px solid var(--line)}
+h1{font:400 30px/1.05 "Black Ops One",Barlow,sans-serif;margin:0;color:var(--ink);letter-spacing:.5px}
+h1 span{color:var(--acc)}
+#res{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:700;font-size:16px;flex:1}
+#res div{display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+#res small{color:var(--soft);font-weight:600;font-size:13px}
+.ctl{display:flex;gap:6px}
+.ib{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;padding:0 10px}
+.ib[aria-pressed=true]{background:var(--me);border-color:var(--me);color:#04122a}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;min-height:calc(100vh - 62px)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#mapwrap{position:relative;background:var(--sea);overflow:hidden;min-height:340px}
+#map{display:block;width:100%;height:100%;min-height:340px;max-height:calc(100vh - 62px);touch-action:none;cursor:grab}
+@media(max-width:900px){#map{height:56vh}}
+@media(max-width:640px){#res{order:3;flex-basis:100%;gap:2px 14px;font-size:15px}.ctl{margin-left:auto}h1{font-size:26px}}
+.c{stroke:#151c16;stroke-width:.5;cursor:pointer;vector-effect:non-scaling-stroke}
+.c:hover{filter:brightness(1.18)}
+.c.sel{stroke:#fff;stroke-width:2}
+.c.me{stroke:#bfe0ff;stroke-width:.9}
+#banner{position:absolute;left:12px;right:12px;top:12px;display:none;padding:10px 14px;border-radius:12px;background:#5c1410ee;border:1px solid var(--acc);font-weight:700}
+#banner.on{display:block}
+#card{position:absolute;left:12px;bottom:12px;width:min(360px,calc(100% - 24px));background:#121a14f2;border:1px solid var(--line);border-radius:14px;padding:14px;display:none;box-shadow:0 10px 30px #0009}
+#card.on{display:block}
+#card h3{margin:0 0 2px;font:400 22px/1.1 "Black Ops One",sans-serif}
+#card .who{color:var(--soft);font-size:14px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:15px;margin:6px 0 10px}
+.stats b{display:block;font-size:18px}
+.stats span{color:var(--soft);font-size:13px}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#141a14}
+.go{width:100%;min-height:48px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:400 18px "Black Ops One",sans-serif;cursor:pointer;margin-top:6px}
+.go.blue{background:var(--me);color:#03132b}
+.go.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font:700 15px Barlow,sans-serif}
+.go:disabled,.buy:disabled{opacity:.4;cursor:not-allowed}
+.odds{height:10px;border-radius:6px;background:#3a2622;overflow:hidden;margin:4px 0 2px}
+.odds i{display:block;height:100%;background:var(--me)}
+.x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;height:48px;border:0;background:none;cursor:pointer;font-weight:700;color:var(--soft);border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{display:none;padding:14px;overflow:auto;max-height:calc(100vh - 112px)}
+.pane.on{display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row h4{margin:0;font-size:17px}
+.row p{margin:0;color:var(--soft);font-size:13px}
+.row .n{font:400 20px "Black Ops One",sans-serif;color:var(--ink)}
+.btns{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+.buy{flex:1;min-height:42px;border-radius:9px;border:1px solid var(--line);background:#2a382b;cursor:pointer;font-weight:700;font-size:14px;padding:4px 8px}
+.buy:hover:not(:disabled){background:#35493a}
+.task{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#18221a}
+.task h4{margin:0 0 4px;font-size:16px}
+.bar{height:8px;background:#0e140f;border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--gold)}
+.task p{margin:0;color:var(--soft);font-size:13px}
+#log{list-style:none;margin:0;padding:0;font-size:14px}
+#log li{padding:7px 0;border-bottom:1px solid var(--line)}
+#log .d{color:var(--soft);margin-right:6px}
+#log .w{color:#7fd17f}#log .l{color:#ff8a80}
+.note{color:var(--soft);font-size:13px;margin:12px 0 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d130ef0;border:1px solid var(--line);padding:10px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90vw;text-align:center}
+#toast.on{display:block}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+#modal.on{display:flex}
+#modal div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:380px;text-align:center}
+#modal h2{font:400 34px/1.05 "Black Ops One",sans-serif;margin:0 0 8px}
+#intro{position:absolute;left:12px;top:12px;max-width:340px;background:#121a14f2;border:1px solid var(--line);border-radius:14px;padding:14px}
+#intro h2{margin:0 0 4px;font:400 22px/1.1 "Black Ops One",sans-serif}
+#intro p{margin:0;color:var(--soft);font-size:14px}
+.arc{fill:none;stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+@media(prefers-reduced-motion:reduce){.arc{stroke-dasharray:none}}
+@media(max-width:900px){#card,#intro{position:static;width:auto;max-width:none;margin:0;border-radius:0;border-width:1px 0 0;box-shadow:none}#card{position:relative}}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Iron <span>Atlas</span></h1>
+  <div id="res">
+    <div>$ <span id="rCash">0</span><small id="rInc"></small></div>
+    <div>Oil <span id="rOil">0</span><small id="rOilInc"></small></div>
+    <div>Power <span id="rPow">0</span></div>
+    <div>Countries <span id="rOwn">0</span></div>
+    <div>Day <span id="rDay">0</span></div>
+  </div>
+  <div class="ctl">
+    <button class="ib" id="bPause" aria-pressed="false" aria-label="Pause">II</button>
+    <button class="ib" id="bSpeed" aria-pressed="false" aria-label="Double speed">×2</button>
+  </div>
+</header>
+<main>
+  <section id="mapwrap">
+    <div id="load">Loading world map…</div>
+    <svg id="map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map"></svg>
+    <div id="intro"><h2>Choose your nation</h2><p>Tap any country to see its strength, then lead it. Big powers are easy mode; small nations are a real challenge. Drag to pan, pinch or scroll to zoom.</p></div>
+    <div id="banner"></div>
+    <div id="card"></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-p="pArmy">Army</button>
+      <button role="tab" aria-selected="false" data-p="pBuild">Build</button>
+      <button role="tab" aria-selected="false" data-p="pTasks">Tasks <span id="tBadge"></span></button>
+      <button role="tab" aria-selected="false" data-p="pLog">Log</button>
+    </div>
+    <div class="pane on" id="pArmy"></div>
+    <div class="pane" id="pBuild"></div>
+    <div class="pane" id="pTasks"></div>
+    <div class="pane" id="pLog"><ul id="log"></ul></div>
+  </aside>
+</main>
+<div id="toast"></div>
+<div id="modal"><div><h2 id="mT"></h2><p id="mP"></p><button class="go blue" id="mB">New game</button></div></div>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n.toLocaleString()};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const setHTML=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
+
+// ---------- rules ----------
+const TIER_S=['United States of America','China','Russia'];
+const TIER_A=['India','United Kingdom','France','Germany','Japan','South Korea','Turkey','Israel','Pakistan','Iran','Brazil','Italy','Egypt','Saudi Arabia','Ukraine','Australia','Indonesia','Poland','North Korea','Canada'];
+const TIER_B=['Spain','Vietnam','Mexico','Taiwan','Thailand','Algeria','Greece','Sweden','Argentina','Nigeria','Iraq','Syria','Netherlands','Norway','Myanmar','Bangladesh','Philippines','Malaysia','South Africa','Ethiopia','Colombia','Kazakhstan','United Arab Emirates','Romania','Switzerland','Belgium','Finland','Denmark','Morocco','Venezuela','Chile','Peru'];
+const OIL=['Saudi Arabia','Iraq','Iran','Kuwait','United Arab Emirates','Qatar','Russia','Venezuela','Nigeria','Libya','Kazakhstan','Algeria','Norway','Canada','United States of America','Oman','Angola','Azerbaijan','Brazil','Mexico'];
+const UNITS={
+  inf:{n:'Infantry',c:10,o:0,a:1,d:1.5,range:3000,info:'Cheap, holds ground. Weak far from home.'},
+  tank:{n:'Tanks',c:60,o:1,a:6,d:5,range:3000,info:'Heavy hitters on nearby fronts.'},
+  jet:{n:'Fighter jets',c:200,o:4,a:20,d:8,range:12000,info:'Strike anywhere in the world.'},
+  mis:{n:'Missiles',c:500,o:2,a:60,d:0,range:1e9,info:'Used up in an attack. No range limit.'}
+};
+const BLD={
+  fac:{n:'Factories',base:150,info:l=>`+${15*l}% income, +$${5*l}/day`},
+  rig:{n:'Oil rigs',base:120,info:l=>`+${2*l} oil/day`},
+  bunk:{n:'Bunkers',base:100,info:l=>`+${25*l}% defence on all your land`}
+};
+const bCost=(k,l)=>Math.round(BLD[k].base*1.7**l);
+
+// ---------- state ----------
+let C=[],P=null,sel=null,commit=1,paused=false,speed=1,acc=0,picking=true;
+const svg=d3.select('#map'),gRoot=svg.append('g'),gMap=gRoot.append('g'),gFx=gRoot.append('g');
+const proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
+
+function tierOf(n){return TIER_S.includes(n)?6:TIER_A.includes(n)?3:TIER_B.includes(n)?1.6:1}
+function distKm(a,b){return d3.geoDistance(C[a].cen,C[b].cen)*6371}
+function mine(i){return P&&C[i].owner===P.me}
+function myList(){return C.filter(c=>mine(c.i))}
+function nearestMine(t){let best=null,bd=1e9;for(const c of myList()){const d=distKm(c.i,t);if(d<bd){bd=d;best=c.i}}return{from:best,d:bd}}
+function income(){
+  let e=0,o=1;for(const c of myList()){e+=c.econ;if(c.oil)o+=3}
+  const boost=P.boostUntil>P.day?2:1;
+  return{cash:(e*(1+.15*P.b.fac)+5*P.b.fac)*boost,oil:o+2*P.b.rig};
+}
+function armyAtk(){let s=0;for(const k in UNITS)s+=P.u[k]*UNITS[k].a;return s}
+function armyDef(){let s=0;for(const k in UNITS)s+=P.u[k]*UNITS[k].d;return s}
+function defOf(i){
+  const c=C[i];
+  if(mine(i))return c.g*(1+.25*P.b.bunk)+20*P.b.bunk+armyDef()*.5;
+  return c.g;
+}
+function attackPlan(t,frac){
+  const {from,d}=nearestMine(t);let atk=0,oil=1;
+  for(const k in UNITS){const n=Math.floor(P.u[k]*frac),f=1/(1+d/UNITS[k].range);atk+=n*UNITS[k].a*f}
+  oil+=Math.ceil(d/1000*(Math.floor(P.u.inf*frac)*.01+Math.floor(P.u.tank*frac)*.1+Math.floor(P.u.jet*frac)*.5));
+  const D=defOf(t),r=atk/Math.max(1,D),p=atk<=0?0:r*r/(r*r+1);
+  return{from,d,atk,oil,D,r,p};
+}
+
+// ---------- tasks ----------
+const TASKS=[
+  k=>({key:'inf',t:`Recruit ${20+10*k} infantry`,n:20+10*k}),
+  k=>({key:'tank',t:`Build ${2+k} tanks`,n:2+k}),
+  k=>({key:'build',t:`Upgrade any building ${1+Math.floor(k/4)} time${k>=4?'s':''}`,n:1+Math.floor(k/4)}),
+  k=>({key:'conq',t:`Conquer ${1+Math.floor(k/5)} countr${k>=5?'ies':'y'}`,n:1+Math.floor(k/5)}),
+  k=>({key:'earn',t:`Earn $${fmt(300*(1+k*.6))}`,n:Math.round(300*(1+k*.6))}),
+  k=>({key:'jet',t:`Build ${1+Math.floor(k/3)} fighter jet${k>=3?'s':''}`,n:1+Math.floor(k/3)}),
+  k=>({key:'missile',t:'Launch a missile strike',n:1}),
+  k=>({key:'def',t:'Survive an enemy attack',n:1})
+];
+function newTask(){
+  const k=P.done,used=P.tasks.filter(Boolean).map(t=>t.key);
+  let opts=TASKS.map(f=>f(k)).filter(t=>!used.includes(t.key));
+  if(P.stats.def===0&&P.day<40)opts=opts.filter(t=>t.key!=='def');
+  const t=opts[Math.floor(Math.random()*opts.length)];
+  t.base=P.stats[t.key]||0;t.cash=Math.round(120*(1+k*.6));t.oilR=10+5*k;return t;
+}
+function checkTasks(){
+  for(let i=0;i<P.tasks.length;i++){
+    const t=P.tasks[i];
+    if((P.stats[t.key]||0)-t.base>=t.n){
+      P.cash+=t.cash;P.oil+=t.oilR;P.done++;
+      log(`Task done: ${t.t}. +$${fmt(t.cash)}, +${t.oilR} oil`,'w');toast(`Task complete · +$${fmt(t.cash)}`);
+      P.tasks[i]=null;P.tasks[i]=newTask();
+    }
+  }
+}
+
+// ---------- map ----------
+fetch('countries-110m.json').then(r=>r.json()).then(topo=>{
+  const feats=topojson.feature(topo,topo.objects.countries).features.filter(f=>!/Antarctic/.test(f.properties.name));
+  proj.fitExtent([[6,6],[954,494]],{type:'FeatureCollection',features:feats});
+  C=feats.map((f,i)=>{
+    const n=f.properties.name,area=d3.geoArea(f)*6371*6371,size=Math.sqrt(area),tier=tierOf(n);
+    const def0=Math.round((20+size*.25)*tier);
+    return{i,n,f,tier,def0,g:def0,econ:+((2+size*.012)*tier**.8).toFixed(1),oil:OIL.includes(n),cen:d3.geoCentroid(f),owner:i,
+      hue:(i*137.5)%360};
+  });
+  gMap.selectAll('path').data(C).join('path').attr('class','c').attr('d',d=>path(d.f))
+    .on('click',(e,d)=>select(d.i)).append('title').text(d=>d.n);
+  $('load').remove();
+  svg.call(zoom);fitZoom();addEventListener('resize',fitZoom);
+  boot();
+}).catch(e=>{$('load').textContent='Could not load the map.'});
+
+const zoom=d3.zoom().translateExtent([[0,0],[960,500]]).on('zoom',e=>gRoot.attr('transform',e.transform));
+let minK=1;
+function fitZoom(){
+  const el=svg.node(),w=el.clientWidth||960,h=el.clientHeight||500;
+  let x0=0,y0=0,vw=960,vh=500;
+  if(w/h>960/500){vw=500*w/h;x0=(960-vw)/2}else{vh=960*h/w;y0=(500-vh)/2}
+  minK=Math.max(1,vh/500);
+  zoom.extent([[x0,y0],[x0+vw,y0+vh]]).scaleExtent([minK,14]);
+  svg.call(zoom.scaleBy,1);
+}
+function focus(i,k){
+  const [x,y]=proj(C[i].cen);k=Math.max(minK,k);
+  svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity.translate(480,250).scale(k).translate(-x,-y));
+}
+function paint(){
+  gMap.selectAll('path').attr('fill',d=>{
+    if(P&&d.owner===P.me)return 'var(--me)';
+    const o=C[d.owner];return `hsl(${o.hue},${o.i===d.i?22:38}%,${o.i===d.i?52:44}%)`;
+  }).classed('me',d=>P&&d.owner===P.me).classed('sel',d=>d.i===sel);
+  gFx.selectAll('.cap').remove();
+  if(P){const [x,y]=proj(C[P.cap].cen);gFx.append('path').attr('class','cap').attr('d',d3.symbol(d3.symbolStar,90)()).attr('transform',`translate(${x},${y})`).attr('fill','#fff').attr('stroke','#03132b')}
+}
+function arc(a,b,col,ms){
+  const ip=d3.geoInterpolate(C[a].cen,C[b].cen),pts=d3.range(0,1.001,.04).map(t=>proj(ip(t)));
+  const p=gFx.append('path').attr('class','arc').attr('stroke',col).attr('d',d3.line()(pts));
+  const [x,y]=proj(C[b].cen);
+  setTimeout(()=>{p.remove();const c=gFx.append('circle').attr('cx',x).attr('cy',y).attr('r',2).attr('fill',col).attr('opacity',.9);
+    c.transition().duration(600).attr('r',18).attr('opacity',0).remove()},ms);
+}
+
+// ---------- selection card ----------
+function select(i){sel=i;paint();card()}
+function card(){
+  const el=$('card');if(sel==null){el.classList.remove('on');el._h='';return}
+  const c=C[sel],own=C[c.owner],mineC=P&&mine(sel);
+  let h=`<button class="x" id="cx" aria-label="Close">×</button><h3>${esc(c.n)}</h3>`;
+  if(!P){
+    const diff=c.tier>=6?'Easy':c.tier>=3?'Normal':c.tier>=1.6?'Hard':'Very hard';
+    h+=`<div class="who">Difficulty: ${diff}</div><div class="stats"><div><b>${fmt(c.def0)}</b><span>Army strength</span></div><div><b>$${c.econ}/day</b><span>Economy</span></div><div><b>${c.oil?'Yes':'No'}</b><span>Oil fields</span></div><div><b>${c.tier>=3?'Major power':'Nation'}</b><span>Status</span></div></div>
+    <button class="go blue" id="lead">Lead ${esc(c.n)}</button>`;
+  }else if(mineC){
+    h+=`<div class="who">${sel===P.cap?'Your capital':'Your territory'}</div><div class="stats"><div><b>${fmt(defOf(sel))}</b><span>Defence</span></div><div><b>$${c.econ}/day</b><span>Economy</span></div><div><b>${c.oil?'+3/day':'None'}</b><span>Oil</span></div><div><b>${fmt(c.g)}</b><span>Garrison</span></div></div>
+    ${sel===P.cap?'<p class="note">Lose your capital and the war is over. Build bunkers and keep an army at home.</p>':''}`;
+  }else{
+    const pl=attackPlan(sel,commit);
+    h+=`<div class="who">${own.i===c.i?'Independent':'Occupied by '+esc(own.n)} · ${fmt(pl.d)} km away</div>
+    <div class="stats"><div><b>${fmt(pl.D)}</b><span>Their defence</span></div><div><b>${fmt(pl.atk)}</b><span>Your attack</span></div><div><b>$${c.econ}/day</b><span>Economy if taken</span></div><div><b>${pl.oil}</b><span>Oil needed</span></div></div>
+    <div class="seg" role="group" aria-label="Forces to send">${[.25,.5,1].map(f=>`<button data-f="${f}" aria-pressed="${commit===f}">${f*100}%</button>`).join('')}</div>
+    <div style="font-size:14px;color:var(--soft)">Win chance ${Math.round(pl.p*100)}%</div><div class="odds"><i style="width:${pl.p*100}%"></i></div>
+    <button class="go" id="atk" ${pl.atk<=0||P.oil<pl.oil?'disabled':''}>${P.oil<pl.oil?'Not enough oil':'Attack'}</button>
+    <button class="go ghost" id="strike" ${P.u.mis<1?'disabled':''}>Missile strike (−1 missile, −60 defence)</button>`;
+  }
+  el.classList.add('on');if(!setHTML(el,h))return;
+  $('cx').onclick=()=>{sel=null;paint();card()};
+  if($('lead'))$('lead').onclick=()=>startGame(sel);
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{commit=+b.dataset.f;card()});
+  if($('atk'))$('atk').onclick=()=>attack(sel);
+  if($('strike'))$('strike').onclick=()=>strike(sel);
+}
+
+// ---------- actions ----------
+function attack(t){
+  const pl=attackPlan(t,commit);if(P.oil<pl.oil||pl.atk<=0)return;
+  P.oil-=pl.oil;const sent={};for(const k in UNITS){sent[k]=Math.floor(P.u[k]*commit)}
+  $('atk').disabled=true;arc(pl.from,t,'#3d9bff',700);
+  setTimeout(()=>{
+    const c=C[t],win=Math.random()<pl.p,r=pl.r;
+    P.u.mis-=sent.mis;
+    const lossF=win?clamp(.35/r,.03,.6):clamp(.5+.2*(1-r),.4,.9);
+    for(const k of['inf','tank','jet'])P.u[k]-=Math.round(sent[k]*lossF);
+    if(win){
+      const prev=C[c.owner].n;c.owner=P.me;c.g=Math.round(c.def0*.3);P.stats.conq++;
+      log(prev===c.n?`Captured ${c.n}.`:`Captured ${c.n} from ${prev}.`,'w');toast(`Victory! ${c.n} is yours`);
+    }else{
+      c.g=Math.max(1,Math.round(c.g-pl.atk*.4));
+      log(`Attack on ${c.n} failed. Lost ${Math.round(lossF*100)}% of the force.`,'l');toast(`Defeat at ${c.n}`);
+    }
+    after();checkWin();
+  },750);
+}
+function strike(t){
+  if(P.u.mis<1)return;P.u.mis--;P.stats.missile++;
+  const {from}=nearestMine(t);arc(from,t,'#f2c14e',500);
+  setTimeout(()=>{C[t].g=Math.max(1,C[t].g-60);log(`Missile strike hit ${C[t].n}.`,'w');after()},550);
+}
+function buy(k,n){
+  const u=UNITS[k];n=Math.min(n,Math.floor(P.cash/u.c),u.o?Math.floor(P.oil/u.o):1e9);if(n<1)return;
+  P.cash-=n*u.c;P.oil-=n*u.o;P.u[k]+=n;P.stats[k]=(P.stats[k]||0)+n;after();
+}
+function build(k){const c=bCost(k,P.b[k]);if(P.cash<c)return;P.cash-=c;P.b[k]++;P.stats.build++;log(`${BLD[k].n} upgraded to level ${P.b[k]}.`);after()}
+function ad(){
+  // Android build: show an AdMob rewarded ad here and run the reward in its callback.
+  const b=$('adBtn');b.disabled=true;let n=3;
+  const tick=()=>{if(n>0){b.textContent=`Ad playing… ${n--}`;setTimeout(tick,1000);return}
+    const gain=Math.round(income().cash*30+100);P.cash+=gain;P.adReady=P.day+60;log(`Supply drop: +$${fmt(gain)}.`,'w');toast(`Supply drop · +$${fmt(gain)}`);after()};
+  tick();
+}
+
+// ---------- day tick ----------
+function day(){
+  P.day++;const inc=income();P.cash+=inc.cash;P.oil+=inc.oil;P.stats.earn+=inc.cash;
+  const threat=P.day/300;
+  for(const c of C){
+    const cap=c.def0*(1.5+threat);
+    if(!mine(c.i))c.g=Math.min(cap,c.g+c.econ*.15*(1+threat));
+    else c.g=Math.min(c.def0,c.g+c.econ*.05);
+  }
+  // AI vs AI wars
+  if(P.day%6===0){
+    const ai=C.filter(c=>!mine(c.i)),a=ai[Math.floor(Math.random()*ai.length)];
+    const tg=ai.filter(b=>b.owner!==a.owner&&distKm(a.i,b.i)<1800);
+    if(tg.length){const b=tg[Math.floor(Math.random()*tg.length)];
+      if(a.g*rnd(.6,1.4)>b.g){const was=C[b.owner].n;b.owner=a.owner;b.g=a.g*.3;a.g*=.6;log(`${C[a.owner].n} invaded ${b.n}${was!==b.n?' (held by '+was+')':''}.`)}
+      else a.g*=.7;
+    }
+  }
+  // enemy attack on player
+  if(P.pending&&P.day>=P.pending.day)resolveIncoming();
+  else if(!P.pending&&P.day>=P.nextAtk)planIncoming(threat);
+  if(P.pending)banner();
+  checkTasks();after();
+}
+function planIncoming(threat){
+  const my=myList();let best=null,bs=-1,to=null;
+  for(const c of C){if(mine(c.i))continue;
+    let near=null,nd=1e9;for(const m of my){const d=distKm(c.i,m.i);if(d<nd){nd=d;near=m.i}}
+    if(nd>6000)continue;const s=c.g*(1-nd/8000)*rnd(.6,1.4);if(s>bs){bs=s;best=c.i;to=near}}
+  if(best==null){P.nextAtk=P.day+20;return}
+  const str=Math.max(10,Math.round(Math.min(C[best].g*rnd(.4,.7),defOf(to)*rnd(.7,1.15)*(1+threat))));
+  P.pending={from:best,to,day:P.day+10,str};
+  log(`Intelligence: ${C[best].n} is massing ${fmt(str)} troops against ${C[to].n}!`,'l');toast(`Incoming attack on ${C[to].n} in 10 days`);
+  arc(best,to,'#ff4a3d',1200);
+}
+function resolveIncoming(){
+  const q=P.pending;P.pending=null;$('banner').classList.remove('on');
+  P.nextAtk=P.day+Math.round(rnd(22,38)*Math.max(.4,1-P.day/600));
+  if(!mine(q.to)||mine(q.from))return;
+  const D=defOf(q.to),r=D/Math.max(1,q.str),p=r*r/(r*r+1);arc(q.from,q.to,'#ff4a3d',600);
+  if(Math.random()<p){
+    C[q.from].g=Math.max(1,C[q.from].g-q.str*.5);
+    for(const k of['inf','tank','jet'])P.u[k]-=Math.round(P.u[k]*clamp(.08/r,.01,.2));
+    P.stats.def++;log(`You held ${C[q.to].n} against ${C[q.from].n}!`,'w');toast(`Defence held at ${C[q.to].n}`);
+  }else{
+    for(const k of['inf','tank','jet'])P.u[k]-=Math.round(P.u[k]*.15);
+    C[q.to].owner=C[q.from].owner;C[q.to].g=q.str*.4;
+    log(`${C[q.from].n} captured ${C[q.to].n}.`,'l');toast(`${C[q.to].n} has fallen`);
+    if(q.to===P.cap)return lose();
+  }
+}
+function banner(){const q=P.pending,b=$('banner');b.textContent=`⚠ ${C[q.from].n} attacks ${C[q.to].n} in ${q.day-P.day} day${q.day-P.day===1?"":"s"} with ~${fmt(q.str)} troops. Your defence there: ${fmt(defOf(q.to))}. Build bunkers and recruit!`;b.classList.add('on')}
+function checkWin(){if(myList().length===C.length){P.over=true;modal('World conquered',`You united all ${C.length} nations in ${P.day} days.`);clear()}}
+function lose(){P.over=true;modal('Capital fallen',`${C[P.cap].n} lasted ${P.day} days and held ${myList().length} countries at the end.`);clear()}
+function modal(t,p){$('mT').textContent=t;$('mP').textContent=p;$('modal').classList.add('on')}
+$('mB').onclick=()=>{$('modal').classList.remove('on');clear();location.reload()};
+
+// ---------- ui ----------
+function after(){P.u.inf=Math.max(0,P.u.inf);ui();card();paint();persist()}
+function ui(){
+  if(!P)return;const inc=income();
+  $('rCash').textContent=fmt(P.cash);$('rInc').textContent=`+${fmt(inc.cash)}/d`;
+  $('rOil').textContent=fmt(P.oil);$('rOilInc').textContent=`+${inc.oil}/d`;
+  $('rPow').textContent=fmt(armyAtk());$('rOwn').textContent=myList().length;$('rDay').textContent=P.day;
+  setHTML($('pArmy'),Object.entries(UNITS).map(([k,u])=>{
+    const steps=k==='inf'?[10,100]:[1,10];
+    return `<div class="row"><div><h4>${u.n}</h4><p>${u.info} Atk ${u.a} · Def ${u.d}</p></div><div class="n">${fmt(P.u[k])}</div>
+    <div class="btns">${steps.map(s=>`<button class="buy" data-u="${k}" data-n="${s}" ${P.cash<u.c||P.oil<u.o?'disabled':''}>+${s} · $${fmt(u.c*s)}${u.o?' · '+u.o*s+' oil':''}</button>`).join('')}</div></div>`}).join('')+
+    `<div class="row"><div><h4>Supply drop</h4><p>Watch a short ad for 30 days of income.</p></div><div></div><div class="btns"><button class="buy" id="adBtn" ${P.adReady>P.day?'disabled':''}>${P.adReady>P.day?`Ready in ${P.adReady-P.day} days`:'Watch ad · free cash'}</button></div></div>
+    <p class="note">Tap any country on the map to attack it. Jets and missiles reach far; infantry and tanks lose strength over long distances.</p>`);
+  setHTML($('pBuild'),Object.entries(BLD).map(([k,b])=>{const c=bCost(k,P.b[k]);
+    return `<div class="row"><div><h4>${b.n} · level ${P.b[k]}</h4><p>Now: ${P.b[k]?b.info(P.b[k]):'none'}. Next: ${b.info(P.b[k]+1)}</p></div><div></div>
+    <div class="btns"><button class="buy" data-b="${k}" ${P.cash<c?'disabled':''}>Upgrade · $${fmt(c)}</button></div></div>`}).join(''));
+  setHTML($('pTasks'),P.tasks.map(t=>{const pr=clamp(((P.stats[t.key]||0)-t.base)/t.n,0,1);
+    return `<div class="task"><h4>${esc(t.t)}</h4><div class="bar"><i style="width:${pr*100}%"></i></div><p>Reward: $${fmt(t.cash)} + ${t.oilR} oil · ${Math.round(pr*100)}%</p></div>`}).join('')+
+    `<p class="note">Completed: ${P.done}. New tasks get harder and pay more.</p>`);
+  $('pArmy').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>buy(b.dataset.u,+b.dataset.n));
+  $('pBuild').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>build(b.dataset.b));
+  if($('adBtn')&&!(P.adReady>P.day))$('adBtn').onclick=ad;
+}
+function log(t,cls){
+  if(!P)return;P.log.unshift([P.day,t,cls||'']);P.log.length=Math.min(P.log.length,60);drawLog();
+}
+function drawLog(){$('log').innerHTML=P.log.map(([d,t,c])=>`<li class="${c}"><span class="d">Day ${d}</span>${esc(t)}</li>`).join('')}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+});
+$('bPause').onclick=()=>{paused=!paused;$('bPause').setAttribute('aria-pressed',paused);$('bPause').textContent=paused?'▶':'II'};
+$('bSpeed').onclick=()=>{speed=speed===1?2:1;$('bSpeed').setAttribute('aria-pressed',speed===2)};
+
+// ---------- start / save ----------
+function startGame(i){
+  const c=C[i];picking=false;$('intro').remove();
+  P={me:i,cap:i,cash:300,oil:60,day:0,u:{inf:Math.round(c.def0*.6),tank:Math.round(c.def0/40),jet:Math.round(c.def0/300),mis:0},
+    b:{fac:0,rig:0,bunk:0},stats:{inf:0,tank:0,jet:0,mis:0,build:0,conq:0,def:0,earn:0,missile:0},tasks:[],done:0,
+    nextAtk:45,pending:null,adReady:0,boostUntil:0,log:[],over:false};
+  P.tasks=[newTask(),newTask(),newTask()];
+  log(`You now lead ${c.n}. Complete tasks, build your army and expand.`,'w');
+  sel=null;after();focus(i,2.5);
+}
+function snap(){return P&&!P.over?{P,own:C.map(c=>c.owner),g:C.map(c=>Math.round(c.g))}:null}
+function persist(){try{const s=snap();if(s)localStorage.setItem('ironatlas',JSON.stringify(s));else localStorage.removeItem('ironatlas')}catch(e){}}
+function clear(){try{localStorage.removeItem('ironatlas')}catch(e){}}
+function restore(s){
+  if(!s||!s.P||!Array.isArray(s.own)||s.own.length!==C.length)return false;
+  P=s.P;s.own.forEach((o,i)=>C[i].owner=o);s.g.forEach((g,i)=>C[i].g=g);picking=false;$('intro')?.remove();
+  if(P.pending)banner();drawLog();after();return true;
+}
+window.claude?.hot?.snapshot?.(()=>snap());
+function boot(){
+  const go=d=>{
+    let ok=restore(d&&d.P?d:null);
+    if(!ok){try{ok=restore(JSON.parse(localStorage.getItem('ironatlas')||'null'))}catch(e){}}
+    paint();
+    let last=performance.now();
+    (function loop(now){
+      const dt=(now-last)/1000;last=now;
+      if(P&&!P.over&&!paused&&!document.hidden){acc+=dt*speed;while(acc>=1){acc-=1;day()}}
+      requestAnimationFrame(loop);
+    })(last);
+  };
+  window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{});
+}
+}
+</script>
+</body>
+</html>
